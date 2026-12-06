@@ -16,3 +16,11 @@ reset
 startup
 
     Yana nuna rubutun farawa.
+
+terms
+
+	Yana nuna sharuɗɗa da ka'idojin wannan shafin, idan akwai. Yin rajista yana karɓarsu.
+
+app <key> <operation>
+
+	Yana gudanar da aiki na gefen uwar garken aikace-aikacen da aka shigar (wanda ke da app.php). Ayyukan al'amarin aikace-aikacen ne; tagoginsa suna kiran wannan a madadinka.

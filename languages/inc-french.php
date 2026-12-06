@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON invalide.");
 define("ERR_NOTYETIMPLEMENTED", "Pas encore implémenté.");
 define("ERR_PARAMETERSMISSING", "Paramètres manquants.");
 define("ERR_PASSWORDINVALIDNEW", "Nouveau mot de passe invalide. Le mot de passe doit comporter au moins 8 caractères.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Ancien mot de passe invalide.");
 define("ERR_REGISTRATION", "Erreur d'inscription.");
 define("ERR_SHAREKEYINVALID", "Clé de partage invalide.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Nom d'utilisateur indisponible.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% n'est pas défini.");
+
+// projects
+define("MSG_PROJECTCREATED", "Projet '%%NAME%%' créé. Tapez 'space %%NAME%%' pour y travailler.");
+define("MSG_PROJECTS", "Vos projets :");
+define("MSG_NOPROJECTS", "Vous n'avez pas encore de projets. Créez-en un avec 'project <nom>'.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% est enregistré.");
+define("MSG_TERMSNONE", "Ce site n'a pas de conditions générales.");
+define("MSG_ZWTOFF", "La connexion unique n'est pas configurée sur ce site.");
+define("MSG_ZWTSITES", "Sites partageant votre connexion (sites <numéro> vous y amène connecté) :");
+define("MSG_ZWTTHISSITE", "(ce site)");
+define("ERR_PROJECTEXISTS", "Vous avez déjà un espace nommé '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Vous n'avez aucun projet nommé '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Cet espace est en lecture seule.");
+define("ERR_ZWTHUBONLY", "Connectez-vous sur le site central : %%HUB%%");
+define("ERR_ZWTINVALID", "Cette connexion n'est plus valide sur aucun site associé.");
+define("ERR_COMMANDLOCKED", "Cette commande n'est pas disponible sur ce site.");
+define("ERR_KEYINVALID", "Cette signature n'est pas reconnue.");
+define("ERR_KEYSIGNATURE", "La signature n'est pas utilisable ; créez-en une autre.");
+define("ERR_JSCONNECT", "Connexion sécurisée perdue ; reconnexion en cours.");
+define("ERR_TERMSREQUIRED", "Acceptez les conditions générales pour vous inscrire.");
+define("ERR_ZWTOFF", "La connexion unique n'est pas configurée sur ce site.");
 
 ?>

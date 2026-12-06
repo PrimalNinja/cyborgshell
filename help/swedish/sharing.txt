@@ -13,6 +13,14 @@ newkey <keyname>
 
 	Skapar en ny sharekey med det angivna nyckelnamnet.
 
+project <namn>
+
+	Skapar ett projekt: ett eget filutrymme, delat med dig direkt och listat bland dina utrymmen under sitt namn. Använd 'space <namn>' för att arbeta i det, som i en mapp (program A i ett projekt, program B i ett annat). Ingen loggar in på ett projekt; det tillhör dig.
+
+projects
+
+	Listar de projekt du har skapat.
+
 revoke <sharekey>
 
 	Och delar ditt filutrymme från användaren som tillhandahöll sharekey.

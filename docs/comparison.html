@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyborgShell Feature Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #00ff88;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #1a1a1a;
+            border-radius: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-icon {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .better { color: #00ff88; }
+        .onpar { color: #ffaa00; }
+        .worse { color: #ff4444; }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 50px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: #2a2a2a;
+            color: #00ff88;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        th:first-child {
+            width: 25%;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #333;
+        }
+        
+        tr:hover {
+            background: #252525;
+        }
+        
+        .indicator {
+            display: inline-block;
+            width: 30px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .feature-name {
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .explanation {
+            display: block;
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .note {
+            background: #1a2a1a;
+            border-left: 4px solid #00ff88;
+            padding: 15px;
+            margin: 30px 0;
+            border-radius: 4px;
+        }
+        
+        .note-title {
+            color: #00ff88;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .category-header {
+            background: #2a2a2a !important;
+            color: #00ff88;
+            font-size: 1.2em;
+            padding: 15px !important;
+            font-weight: 700;
+        }
+        
+        .coming-soon {
+            color: #ffaa00;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            .legend { flex-direction: column; gap: 10px; }
+            table { font-size: 0.9em; }
+            td, th { padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CyborgShell Feature Comparison</h1>
+        <p class="subtitle">Honest assessment vs. VS Code, GitHub Codespaces, Replit, and traditional dev environments</p>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-icon better">✓</span>
+                <span>Better than competitors</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-icon onpar">=</span>
+                <span>On par with competitors</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-icon worse">✗</span>
+                <span>Worse than competitors (with reason/plan)</span>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Assessment</th>
+                        <th>CyborgShell</th>
+                        <th>Competitors (VS Code / Codespaces / Replit)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- ACCESSIBILITY & BARRIERS -->
+                    <tr>
+                        <td colspan="4" class="category-header">ACCESSIBILITY & BARRIERS TO ENTRY</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Setup Time</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            0 seconds - open URL
+                            <span class="explanation">Instant access, no downloads, no configuration</span>
+                        </td>
+                        <td>VS Code: 30+ min | Codespaces: 5 min | Replit: 2 min</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Registration Required</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            No (optional for private storage)
+                            <span class="explanation">Use immediately, register only if you want private files</span>
+                        </td>
+                        <td>VS Code: No | Codespaces: Yes | Replit: Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Works on Xbox</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Yes - full features
+                            <span class="explanation">Same experience on game consoles as PC</span>
+                        </td>
+                        <td>None support Xbox browsers</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Mobile Phone Experience</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Full feature parity - AI coding, pipelines, multi-LLM
+                            <span class="explanation">Same commands, same capabilities. Code in Swahili on your phone, continue in English on PC. Not a "mobile version" - the actual full environment.</span>
+                        </td>
+                        <td>All have mobile apps with limited features or mobile-optimized interfaces</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Xbox Gaming Console Experience</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Full feature parity on Xbox One/Series browsers
+                            <span class="explanation">Turn your game console into a dev workstation. Full AI, pipelines, everything. PlayStation browser doesn't support Enter key simulation (Sony limitation).</span>
+                        </td>
+                        <td>None work on gaming consoles</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Cross-Device Continuity</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Instant - same URL, cloud storage
+                            <span class="explanation">Start on phone, continue on Xbox, finish on PC - same files</span>
+                        </td>
+                        <td>VS Code: Manual sync | Codespaces: Account-based | Replit: Account-based</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Hardware Requirements</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Any device with browser
+                            <span class="explanation">Runs on 10-year-old phones, $50 tablets, game consoles</span>
+                        </td>
+                        <td>VS Code needs decent PC | Others need good internet</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Installation Size</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            0 bytes (70KB runtime)
+                            <span class="explanation">Nothing to install, entire shell is 70KB</span>
+                        </td>
+                        <td>VS Code: 200MB+ | Codespaces: Cloud-based | Replit: Cloud-based</td>
+                    </tr>
+
+                    <!-- INTERNATIONALIZATION -->
+                    <tr>
+                        <td colspan="4" class="category-header">INTERNATIONALIZATION & ACCESSIBILITY</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Language Support</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            25+ languages with full localization
+                            <span class="explanation">Arabic, Chinese, Swahili, Klingon, etc.</span>
+                        </td>
+                        <td>VS Code: 50+ (UI only) | Others: English-centric</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">RTL (Right-to-Left) Support</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Full RTL command parsing
+                            <span class="explanation">Commands reverse for Arabic/Hebrew - "help" becomes "pleh"</span>
+                        </td>
+                        <td>All: UI only, no command-level RTL</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">AI in Native Languages</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Yes - code in Swahili, get responses in Swahili
+                            <span class="explanation">Full AI development cycle in 25+ languages</span>
+                        </td>
+                        <td>None support non-English AI coding assistance</td>
+                    </tr>
+
+                    <!-- AI INTEGRATION -->
+                    <tr>
+                        <td colspan="4" class="category-header">AI INTEGRATION & ORCHESTRATION</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">AI Integration Cost</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Free (BYOK - bring your own key)
+                            <span class="explanation">Use your own API keys, no markup</span>
+                        </td>
+                        <td>Copilot: $10/mo | Cursor: $20/mo | Others: Paid tiers</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Multi-LLM Support</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            4 providers (OpenAI, Claude, Gemini, Ollama)
+                            <span class="explanation">Switch between models mid-conversation</span>
+                        </td>
+                        <td>All: Single provider or paid extensions</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Multi-Agent Workflows</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Native - isolated sessions per AI
+                            <span class="explanation">OpenAI generates → Claude reviews → Gemini translates</span>
+                        </td>
+                        <td>Requires custom code or frameworks</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Session Persistence</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Unlimited, saveable, shareable
+                            <span class="explanation">Train AI sessions, save as files, share with team</span>
+                        </td>
+                        <td>Copilot: No | Cursor: Limited | ChatGPT: Per-chat only</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">AI Agent Native Integration</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            AI agents use the SAME environment as humans
+                            <span class="explanation">manus.im can open cyborgshell.com, read help, register, code, save - using the exact same interface humans use. No separate API needed.</span>
+                        </td>
+                        <td>All require custom API integration for agent access</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Local AI (Ollama)</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Built-in support, zero external calls
+                            <span class="explanation">Air-gap capable AI development</span>
+                        </td>
+                        <td>None have native local LLM integration</td>
+                    </tr>
+
+                    <!-- DAG ORCHESTRATION -->
+                    <tr>
+                        <td colspan="4" class="category-header">WORKFLOW & ORCHESTRATION</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">DAG Orchestration</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Native - files as nodes, links as edges
+                            <span class="explanation">Auto-cascade on file edit, instant execution</span>
+                        </td>
+                        <td>Requires Airflow/Prefect/dbt (separate tools)</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Auto-Execute on Change</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Yes - instant cascade
+                            <span class="explanation">Edit source file → entire pipeline re-executes automatically</span>
+                        </td>
+                        <td>Manual triggers required</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Pipeline Definition</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Visual - link commands
+                            <span class="explanation">link 2 1 process | link 3 2 analyze - done</span>
+                        </td>
+                        <td>YAML configs or Python code</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Quality Gates</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Native - blocker transformer
+                            <span class="explanation">Stop pipeline if quality check fails</span>
+                        </td>
+                        <td>Custom code required</td>
+                    </tr>
+
+                    <!-- CODE EDITING -->
+                    <tr>
+                        <td colspan="4" class="category-header">CODE EDITING & DEVELOPMENT</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Syntax Highlighting</td>
+                        <td><span class="indicator worse">✗</span></td>
+                        <td>
+                            Basic (line-numbered text)
+                            <span class="explanation">Trade-off: 70KB size vs IDE features. <span class="coming-soon">Fullscreen editor 90% complete</span></span>
+                        </td>
+                        <td>All: Advanced syntax highlighting</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">IntelliSense / Autocomplete</td>
+                        <td><span class="indicator worse">✗</span></td>
+                        <td>
+                            Via AI assistance instead
+                            <span class="explanation">Trade-off: Ask AI for completions vs built-in autocomplete</span>
+                        </td>
+                        <td>All: Advanced IntelliSense</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Debugging (Breakpoints)</td>
+                        <td><span class="indicator worse">✗</span></td>
+                        <td>
+                            Console output + AI analysis
+                            <span class="explanation">Philosophy: Browser environment limits traditional debugging</span>
+                        </td>
+                        <td>All: Full debugging tools</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Multi-File Editing</td>
+                        <td><span class="indicator onpar">=</span></td>
+                        <td>
+                            Yes - switch between files
+                            <span class="explanation">Different paradigm: file command vs tabs</span>
+                        </td>
+                        <td>All: Tabbed interface</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Command-Line Environment</td>
+                        <td><span class="indicator onpar">=</span></td>
+                        <td>
+                            Simulated command-line (not true bash)
+                            <span class="explanation">80s BASIC-style command interface with modern JS. Familiar paradigm, browser-safe execution. Can call bash_tool for some system commands when deployed with backend.</span>
+                        </td>
+                        <td>VS Code: Integrated terminal | Codespaces: Full Linux shell | Replit: Full shell</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Transformer/Plugin System</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Edit transformers directly in the system
+                            <span class="explanation">Transformers are JS files. Load one, edit it, save it, use it. No build step, no SDK, just edit and run. Example: file 4, list, edit line 100, save.</span>
+                        </td>
+                        <td>All require external plugin development with SDKs and build processes</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Version Control (Git)</td>
+                        <td><span class="indicator worse">✗</span></td>
+                        <td>
+                            Manual export + external Git
+                            <span class="explanation">Philosophy: Keep core simple, use external VCS. Could add git integration via bash tool.</span>
+                        </td>
+                        <td>All: Built-in Git GUI</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Fullscreen Editor</td>
+                        <td><span class="indicator onpar">=</span></td>
+                        <td>
+                            <span class="coming-soon">90% developed, integration pending</span>
+                            <span class="explanation">Fullscreen mode with enhanced editing ready to integrate</span>
+                        </td>
+                        <td>All: Native fullscreen</td>
+                    </tr>
+
+                    <!-- SECURITY & PRIVACY -->
+                    <tr>
+                        <td colspan="4" class="category-header">SECURITY & PRIVACY</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Code Execution Model</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Client-side (browser sandbox)
+                            <span class="explanation">More secure than downloading .exe files</span>
+                        </td>
+                        <td>VS Code: Local | Codespaces: Cloud VMs | Replit: Cloud VMs</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">API Key Storage</td>
+                        <td><span class="indicator onpar">=</span></td>
+                        <td>
+                            Browser local storage (currently plain text)
+                            <span class="explanation"><span class="coming-soon">ZOSCII ITS encoding 80% complete</span> - quantum-proof encoding</span>
+                        </td>
+                        <td>VS Code: OS keychain | Others: Server-side encrypted</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Air-Gap Capability</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Yes - self-host + Ollama
+                            <span class="explanation">Zero external data transfer possible</span>
+                        </td>
+                        <td>VS Code: Possible (complex) | Codespaces: No | Replit: No</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Self-Hostable</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Yes - MIT license, simple deployment
+                            <span class="explanation">Host on internal servers, full control</span>
+                        </td>
+                        <td>VS Code: Yes (complex) | Codespaces: No | Replit: Education only</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Privacy Policy</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            3 sentences: "We don't guarantee privacy"
+                            <span class="explanation">Honest, transparent, no legal obfuscation</span>
+                        </td>
+                        <td>All: 50+ page legal documents</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Vendor Lock-in</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            None - MIT license, standard formats
+                            <span class="explanation">Export everything, self-host, fork, modify freely</span>
+                        </td>
+                        <td>Codespaces: High | Replit: High | VS Code: Moderate</td>
+                    </tr>
+
+                    <!-- COST -->
+                    <tr>
+                        <td colspan="4" class="category-header">COST STRUCTURE</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Platform Cost</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            $0 - MIT license, free forever
+                            <span class="explanation">No subscriptions, no user fees, no enterprise tier</span>
+                        </td>
+                        <td>Codespaces: $10-60/mo | Replit: $7-25/mo | Copilot: $10/mo</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">AI Cost</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Pay only your API provider
+                            <span class="explanation">Or $0 with Ollama (local AI)</span>
+                        </td>
+                        <td>Marked up in subscriptions</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Team Licensing</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Unlimited users, no per-seat fees
+                            <span class="explanation">MIT license - use commercially, modify, distribute</span>
+                        </td>
+                        <td>All: Per-user or team pricing</td>
+                    </tr>
+
+                    <!-- AUTOMATION & WORKFLOWS -->
+                    <tr>
+                        <td colspan="4" class="category-header">AUTOMATION & RESEARCH WORKFLOWS</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Automated Research Pipeline</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Complete data → publication workflow automation
+                            <span class="explanation">Generate data, run parallel analyses (stats, outliers, regression), create Python/R code, LaTeX formatting, quality assessment, final publication. 14 files auto-process from 5-line prompt.</span>
+                        </td>
+                        <td>Jupyter: Manual cell execution | R Studio: Manual workflow | None have automated quality gates</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Batch AI Processing (Drag & Drop)</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Drag 16 files → AI analyzes all in parallel
+                            <span class="explanation">Set event (link drop chatgpt claude security audit), drag files, get AI analysis of each file automatically. Example: Security audit entire codebase in 30 seconds.</span>
+                        </td>
+                        <td>All require manual file-by-file processing or custom scripting</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">AI-Enforced Quality Gates</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Pipeline stops if quality threshold not met
+                            <span class="explanation">AI assesses output quality (1-10 scale). If score < 8, blocks publication with "BLOCKED - Quality score too low". Ensures standards before delivery.</span>
+                        </td>
+                        <td>None have AI-enforced quality standards in pipelines</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Session-Based Training Data Collection</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Every trainee decision auto-captured in sessions
+                            <span class="explanation">Run 100 students through medical scenario, save as medical-001 through medical-100, analyze patterns, identify weaknesses, improve training. Automatic institutional knowledge building.</span>
+                        </td>
+                        <td>Requires manual data collection or separate analytics tools</td>
+                    </tr>
+
+                    <!-- ADVANCED FEATURES -->
+                    <tr>
+                        <td colspan="4" class="category-header">ADVANCED / UNIQUE FEATURES</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Multi-User Collaborative Touchscreen Environment</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            CyborgDesktop - non-blocking collaborative system
+                            <span class="explanation">Large touchscreen tabletop for: education, museums, battleship command, war simulations, logistics, emergency response, tabletop gaming. (Not yet open-sourced)</span>
+                        </td>
+                        <td>None have this paradigm</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">ZOSCII Quantum-Proof Encoding</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            <span class="coming-soon">80% complete</span> - Information Theoretic Security
+                            <span class="explanation">Address-based indirection vs encryption - immune to quantum computing</span>
+                        </td>
+                        <td>None have quantum-resistant storage</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">3D Graphics (WebGL/Three.js)</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Full Three.js r128 support via CDN
+                            <span class="explanation">Create 3D scenes, animations, games. Example: 100 rotating cubes with camera animation. Full WebGL in browser.</span>
+                        </td>
+                        <td>VS Code: Preview via extensions | Codespaces: Preview in browser | Replit: Built-in preview</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Interactive Fiction / RPG Engine</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Built-in rpggpt command for AI-powered games
+                            <span class="explanation">Create text adventures with persistent character state, multilingual (play zombie survival RPG in Swahili). Session-based narrative memory.</span>
+                        </td>
+                        <td>None have built-in interactive fiction engines</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">80s BASIC Paradigm</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Line numbers + immediate mode
+                            <span class="explanation">Familiar to older devs, educational for new ones</span>
+                        </td>
+                        <td>All: Modern IDE paradigm only</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Runs on Game Consoles</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            Xbox One, PS5 browser
+                            <span class="explanation">Turn entertainment devices into dev workstations</span>
+                        </td>
+                        <td>None support console browsers</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Package Management GUI</td>
+                        <td><span class="indicator worse">✗</span></td>
+                        <td>
+                            Command-line via bash tool
+                            <span class="explanation">Philosophy: Use standard tools (npm, pip) via CLI. Could add GUI wrapper.</span>
+                        </td>
+                        <td>All: Integrated package managers with GUI</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Extensions Marketplace</td>
+                        <td><span class="indicator worse">✗</span></td>
+                        <td>
+                            Transformers (limited)
+                            <span class="explanation">Philosophy: Core functionality built-in, not extension-dependent. Transformer system is extensible but no marketplace yet.</span>
+                        </td>
+                        <td>VS Code: 40,000+ extensions | Others: Plugin ecosystems</td>
+                    </tr>
+
+                    <!-- PERFORMANCE -->
+                    <tr>
+                        <td colspan="4" class="category-header">PERFORMANCE & SCALE</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Initial Load Time</td>
+                        <td><span class="indicator better">✓</span></td>
+                        <td>
+                            &lt;1 second
+                            <span class="explanation">70KB total, uses F5 as reset because it's so fast</span>
+                        </td>
+                        <td>VS Code: 5-10s | Codespaces: 30-60s | Replit: 3-5s</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">JavaScript Execution Performance</td>
+                        <td><span class="indicator onpar">=</span></td>
+                        <td>
+                            Native browser JS engine speed
+                            <span class="explanation">Example benchmark: Generate 9,592 prime numbers in 180ms, matrix multiplication in 18ms. Browser V8/SpiderMonkey performance - fast enough for most tasks.</span>
+                        </td>
+                        <td>VS Code: Node.js speed (slightly faster) | Codespaces/Replit: Server-side (varies)</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Large File Handling</td>
+                        <td><span class="indicator worse">✗</span></td>
+                        <td>
+                            Limited by browser memory
+                            <span class="explanation">Trade-off: Browser-based vs native performance. Fine for most projects, struggles with GB-sized files.</span>
+                        </td>
+                        <td>All: Native OS limits (much higher)</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Large Project Handling</td>
+                        <td><span class="indicator worse">✗</span></td>
+                        <td>
+                            Best for small-medium projects
+                            <span class="explanation">Philosophy: Not competing with enterprise IDE for massive codebases. Optimized for rapid prototyping, learning, automation.</span>
+                        </td>
+                        <td>All: Handle massive codebases well</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="note">
+            <div class="note-title">🎯 The CyborgShell Philosophy on "Worse" Features</div>
+            <p><strong>We're not worse at things by accident - we made deliberate trade-offs:</strong></p>
+            <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                <li><strong>70KB over feature bloat:</strong> VS Code is 200MB+ with extensions. We prioritized universal accessibility over IDE completeness.</li>
+                <li><strong>Browser sandbox over native power:</strong> More secure execution model, works everywhere, instant startup. Trade: Can't handle GB files, but handles MB files just fine.</li>
+                <li><strong>Simulated CLI over true shell:</strong> Browser-safe command environment vs full bash. Safer, more controlled, but not a replacement for systems administration.</li>
+                <li><strong>AI assistance over autocomplete:</strong> Why build IntelliSense when you have GPT-4/Claude/Gemini for code completion, explanation, and review?</li>
+                <li><strong>Simple + extensible over complex + integrated:</strong> Transformers are editable JS files - just load, edit, save, use. No SDK, no build process.</li>
+                <li><strong>Same experience everywhere:</strong> Phone = Xbox = PC. Not "mobile version" or "lite version" - the actual full environment works identically.</li>
+                <li><strong>Human-AI parity:</strong> AI agents like manus.im use the same interface humans use. No separate API needed - they read help, type commands, code.</li>
+                <li><strong>Learning curve over feature count:</strong> 5-minute onboarding vs 5-day mastery. You can be productive immediately.</li>
+            </ul>
+        </div>
+
+        <div class="note">
+            <div class="note-title">🚀 Coming Soon / In Development</div>
+            <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                <li><strong>ZOSCII ITS Encoding (80% complete):</strong> Quantum-proof local storage encoding using information-theoretic security</li>
+                <li><strong>Fullscreen Editor (90% complete):</strong> Enhanced editing experience with syntax highlighting, ready for integration</li>
+                <li><strong>CyborgDesktop (Complete, not yet open-sourced):</strong> Multi-user collaborative touchscreen environment for education, simulations, command centers</li>
+            </ul>
+        </div>
+
+        <div class="note">
+            <div class="note-title">💡 What CyborgShell IS and ISN'T</div>
+            <p style="margin-top: 10px;"><strong>CyborgShell IS:</strong></p>
+            <ul style="margin-left: 20px; margin-top: 5px; line-height: 1.8;">
+                <li>A universal, zero-barrier programming environment that works identically on phones, Xbox, tablets, and PCs</li>
+                <li>A multi-LLM orchestration platform where AI agents and humans use the same interface</li>
+                <li>A DAG workflow engine with auto-cascading pipelines and quality gates</li>
+                <li>A democratization of computing - Swahili speakers can code with AI assistance in their native language</li>
+                <li>A live, editable system - transformers are JS files you can view, edit, and save while using them</li>
+                <li>An interactive fiction engine (rpggpt) for creating text adventures and educational games</li>
+                <li>A 3D graphics platform (Three.js support) that runs on game consoles</li>
+                <li>A philosophy: computing should be accessible, transparent, and empowering</li>
+                <li>Fast: 180ms to generate 9,592 prime numbers, instant startup, sub-1s load time</li>
+            </ul>
+            <p style="margin-top: 15px;"><strong>CyborgShell ISN'T:</strong></p>
+            <ul style="margin-left: 20px; margin-top: 5px; line-height: 1.8;">
+                <li>A VS Code replacement for massive enterprise codebases (use both!)</li>
+                <li>A native performance competitor for computational heavy lifting (GB-sized files)</li>
+                <li>A feature-complete IDE trying to do everything</li>
+                <li>A true bash/Linux shell (it's a simulated command-line environment)</li>
+                <li>A version control system (export to Git externally)</li>
+                <li>Compatible with PlayStation browsers (Sony doesn't simulate Enter key properly)</li>
+            </ul>
+            <p style="margin-top: 15px;"><strong>Use CyborgShell when you need:</strong></p>
+            <ul style="margin-left: 20px; margin-top: 5px; line-height: 1.8;">
+                <li>Rapid prototyping and experimentation with AI assistance</li>
+                <li>Learning to code in your native language (25+ languages including Swahili, Arabic, etc.)</li>
+                <li>Automation pipelines that cascade automatically on file changes</li>
+                <li>Cross-device work (start on phone, continue on Xbox, finish on PC)</li>
+                <li>Air-gapped development with local AI (Ollama)</li>
+                <li>Programming on devices that don't support traditional IDEs (game consoles, tablets)</li>
+                <li>Multi-LLM workflows (OpenAI generates → Claude reviews → Gemini translates)</li>
+                <li>Zero-setup development (share a URL, start coding immediately)</li>
+            </ul>
+        </div>
+
+        <h2 style="color: #00ff88; margin: 60px 0 30px 0; text-align: center; font-size: 2em;">Training & Simulation Platform Comparison</h2>
+        <p style="text-align: center; color: #888; margin-bottom: 30px; font-size: 1.1em;">How CyborgShell compares to traditional simulation training platforms</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>SimMan / Medical Sim</th>
+                        <th>Business Simulations</th>
+                        <th>Military Simulators</th>
+                        <th>CyborgShell</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="feature-name">Initial Cost</td>
+                        <td>$500K+ hardware<br>$2M+ facility</td>
+                        <td>$50K+ licenses<br>Harvard cases</td>
+                        <td>$5M+ custom<br>Anduril contracts</td>
+                        <td style="background: #1a2a1a;">**$0 hardware**<br>Runs on existing devices</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Annual Maintenance</td>
+                        <td>$50K+</td>
+                        <td>$10K-50K</td>
+                        <td>$500K+</td>
+                        <td style="background: #1a2a1a;">**$0 platform**<br>Pay only AI usage</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Deployment Time</td>
+                        <td>6-12 months</td>
+                        <td>3-6 months</td>
+                        <td>12-24 months</td>
+                        <td style="background: #1a2a1a;">**Hours**<br>URL-based access</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Concurrent Users</td>
+                        <td>10-20 per mannequin</td>
+                        <td>50-100 typical</td>
+                        <td>20-50 per simulator</td>
+                        <td style="background: #1a2a1a;">**Unlimited**<br>Infinite scale</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Scenario Creation</td>
+                        <td>Pre-programmed<br>Expensive updates</td>
+                        <td>Pre-written cases<br>Annual updates</td>
+                        <td>Pre-scripted<br>Custom development</td>
+                        <td style="background: #1a2a1a;">**AI-generated**<br>Infinite scenarios</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Language Support</td>
+                        <td>English only</td>
+                        <td>English, some translations</td>
+                        <td>English, limited others</td>
+                        <td style="background: #1a2a1a;">**25+ languages**<br>Full RTL support</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Access Location</td>
+                        <td>Dedicated facility only</td>
+                        <td>Classroom / Computer lab</td>
+                        <td>Training facility only</td>
+                        <td style="background: #1a2a1a;">**Anywhere**<br>Phone, Xbox, PC, tablet</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Training Data Collection</td>
+                        <td>Manual observation</td>
+                        <td>Quiz scores, surveys</td>
+                        <td>Custom analytics</td>
+                        <td style="background: #1a2a1a;">**Automatic**<br>Every decision captured</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Quality Assessment</td>
+                        <td>Instructor judgment</td>
+                        <td>Pass/fail tests</td>
+                        <td>Performance metrics</td>
+                        <td style="background: #1a2a1a;">**AI-enforced gates**<br>Objective scoring</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">24/7 Availability</td>
+                        <td>No (facility hours)</td>
+                        <td>Limited (lab access)</td>
+                        <td>No (facility hours)</td>
+                        <td style="background: #1a2a1a;">**Yes**<br>Always accessible</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Air-Gap Capable</td>
+                        <td>Yes (offline)</td>
+                        <td>No (cloud-based)</td>
+                        <td>Yes (custom)</td>
+                        <td style="background: #1a2a1a;">**Yes**<br>Ollama local AI</td>
+                    </tr>
+                    <tr>
+                        <td class="feature-name">Multi-Actor Orchestration</td>
+                        <td>No (single patient)</td>
+                        <td>Limited roles</td>
+                        <td>Pre-scripted actors</td>
+                        <td style="background: #1a2a1a;">**Yes**<br>Multiple AIs simultaneously</td>
+                    </tr>
+                    <tr style="background: #1a2a1a; font-weight: bold;">
+                        <td class="feature-name">Total 5-Year Cost (1000 users)</td>
+                        <td>$3M+</td>
+                        <td>$500K+</td>
+                        <td>$10M+</td>
+                        <td style="color: #00ff88;">**$50K-200K**<br>(100x-200x cheaper)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="note" style="margin-top: 30px;">
+            <div class="note-title">💰 ROI Example: Australian Hospital Network</div>
+            <p><strong>Traditional Approach:</strong></p>
+            <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                <li>3 SimMan mannequins across network: $1.5M</li>
+                <li>Dedicated simulation facilities: $3M</li>
+                <li>Annual maintenance: $150K</li>
+                <li>Training capacity: 60 nurses/day maximum</li>
+                <li>5-year cost: $4.5M + $750K maintenance = **$5.25M**</li>
+            </ul>
+            <p style="margin-top: 15px;"><strong>CyborgShell Approach:</strong></p>
+            <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                <li>Zero hardware costs (staff use existing devices)</li>
+                <li>Deployment: 1 week vs 12 months</li>
+                <li>Training capacity: Unlimited concurrent users</li>
+                <li>Enterprise license: $100K one-time + $20K/year support</li>
+                <li>5-year cost: $100K + $100K support = **$200K**</li>
+                <li>**Savings: $5.05M (96% cost reduction)**</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 50px; padding: 30px; background: #1a1a1a; border-radius: 8px;">
+            <h2 style="color: #00ff88; margin-bottom: 15px;">CyborgShell Use Cases</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 30px 0; text-align: left;">
+                <div style="background: #252525; padding: 20px; border-radius: 8px;">
+                    <h3 style="color: #00ff88; margin-bottom: 10px;">🏥 Medical Training</h3>
+                    <p>AI Game Master runs patient scenarios in 25+ languages. Persistent sessions capture every decision. Train 1000 students simultaneously on phones vs $500K SimMan + facility.</p>
+                </div>
+                
+                <div style="background: #252525; padding: 20px; border-radius: 8px;">
+                    <h3 style="color: #00ff88; margin-bottom: 10px;">🔬 Research Automation</h3>
+                    <p>5-line prompt → complete statistical analysis with Python/R code, LaTeX formatting, quality gates. Compete with $2000/year SPSS on $50 phones.</p>
+                </div>
+                
+                <div style="background: #252525; padding: 20px; border-radius: 8px;">
+                    <h3 style="color: #00ff88; margin-bottom: 10px;">🛡️ Defense Training</h3>
+                    <p>AI-powered tactical scenarios, air-gap capable, export-friendly (not encryption). Train coalition forces in native languages. Zero infrastructure.</p>
+                </div>
+                
+                <div style="background: #252525; padding: 20px; border-radius: 8px;">
+                    <h3 style="color: #00ff88; margin-bottom: 10px;">🔒 Code Security</h3>
+                    <p>Drag-drop entire codebase → AI security audit of all files in parallel. Batch processing beats manual review. Free alternative to Snyk/Veracode.</p>
+                </div>
+                
+                <div style="background: #252525; padding: 20px; border-radius: 8px;">
+                    <h3 style="color: #00ff88; margin-bottom: 10px;">🚨 Emergency Response</h3>
+                    <p>Train EMTs, fire departments, disaster response teams with AI-orchestrated crisis scenarios. Multi-language, zero hardware costs, measurable competency.</p>
+                </div>
+                
+                <div style="background: #252525; padding: 20px; border-radius: 8px;">
+                    <h3 style="color: #00ff88; margin-bottom: 10px;">💼 Corporate Training</h3>
+                    <p>Business simulations, crisis management, compliance training. AI Game Master adapts scenarios based on trainee responses. Beats $50K Harvard case licenses.</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 50px; padding: 30px; background: #1a1a1a; border-radius: 8px;">
+            <h2 style="color: #00ff88; margin-bottom: 15px;">Try CyborgShell</h2>
+            <p style="margin-bottom: 20px;">No installation. No registration. No credit card.</p>
+            <a href="https://cyborgshell.com" style="display: inline-block; background: #00ff88; color: #0a0a0a; padding: 15px 40px; text-decoration: none; border-radius: 4px; font-weight: 600; font-size: 1.1em;">Open CyborgShell →</a>
+            <p style="margin-top: 20px; color: #888;">Open source: <a href="https://github.com/PrimalNinja/cyborgshell" style="color: #00ff88;">github.com/PrimalNinja/cyborgshell</a></p>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px; padding: 20px; color: #666;">
+            <p>Made with 🦄 by Cyborg Unicorn Pty Ltd | MIT License</p>
+        </div>
+    </div>
+</body>
+</html>

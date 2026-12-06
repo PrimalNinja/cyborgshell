@@ -1,0 +1,31 @@
+Projecten
+
+Een project is een eigen bestandsruimte, als een map: zet programma A in het ene project en programma B in het andere. Het is van jou, niemand logt erop in en alleen jij kunt het delen.
+
+project <naam>
+
+	Maakt een project en voegt het onder zijn naam toe aan je ruimtes.
+
+projects
+
+	Toont je projecten en met wie elk project gedeeld is.
+
+space <naam>
+
+	Gaat een project (of een van je ruimtes) in om erin te werken. 'space home' brengt je terug.
+
+grant <sharekey> <project>
+
+	Deelt je project met de gebruiker die je de deelsleutel gaf. Het verschijnt in diens ruimtes onder de naam van het project.
+
+revoke <sharekey> <project>
+
+	Stopt met het delen van je project met die gebruiker.
+
+Voorbeeld
+
+	1. Wilma wil aan het spel van Fred werken, dus typt ze 'newkey fredsgame' en geeft Fred de deelsleutel.
+	2. Fred typt 'grant <sharekey> gameA'.
+	3. Wilma typt 'space gameA' en werkt samen met Fred aan het spel.
+
+Alleen de eigenaar kan een project delen of het delen stoppen; niemand anders kan het verder delen of verwijderen.

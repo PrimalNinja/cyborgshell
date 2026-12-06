@@ -1,0 +1,31 @@
+Projekt
+
+Ett projekt är ett eget filutrymme, som en mapp: lägg program A i ett projekt och program B i ett annat. Det tillhör dig, ingen loggar in på det och bara du kan dela det.
+
+project <namn>
+
+	Skapar ett projekt och lägger till det bland dina utrymmen under sitt namn.
+
+projects
+
+	Listar dina projekt och vem varje projekt delas med.
+
+space <namn>
+
+	Går in i ett projekt (eller något av dina utrymmen) för att arbeta i det. 'space home' tar dig tillbaka.
+
+grant <sharekey> <projekt>
+
+	Delar ditt projekt med användaren som gav dig delningsnyckeln. Det syns bland dennes utrymmen under projektets namn.
+
+revoke <sharekey> <projekt>
+
+	Slutar dela ditt projekt med den användaren.
+
+Exempel
+
+	1. Wilma vill arbeta med Freds spel, så hon skriver 'newkey fredsgame' och ger Fred delningsnyckeln.
+	2. Fred skriver 'grant <sharekey> gameA'.
+	3. Wilma skriver 'space gameA' och arbetar med spelet tillsammans med Fred.
+
+Bara ägaren kan dela ett projekt eller sluta dela det; ingen annan kan dela det vidare eller ta bort det.

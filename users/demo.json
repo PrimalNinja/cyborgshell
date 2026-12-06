@@ -1,7 +1,7 @@
 {
 	"jsonversion": 1,
 	"username": "demo",
-	"password": "$2y$10$bKmQ5fb5ZZbt5qntoZ3Rrei3SdMQgD2FdHJwnRPQcvvl6CDBCE.W6",
+	"password": "$2y$10$oqutHv6/CuN2T205VHsbIOyNZ6r/xAjch6QPyHgMGz/GAkPz5M.lm",
 	"alias": "Demo",
 	"emailaddress": "",
 	"about": "",
@@ -20,8 +20,7 @@
 			"isactive": true
 		}
 	],
-	"shares": [
-	],
+	"shares": [],
 	"spaces": [
 		{
 			"key": "home",

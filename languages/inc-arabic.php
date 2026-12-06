@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON غير صالح.");
 define("ERR_NOTYETIMPLEMENTED", "لم يتم التنفيذ بعد.");
 define("ERR_PARAMETERSMISSING", "المعلمات مفقودة.");
 define("ERR_PASSWORDINVALIDNEW", "كلمة المرور الجديدة غير صالحة. يجب أن تتكون من 8 أحرف على الأقل.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "كلمة المرور السابقة غير صالحة.");
 define("ERR_REGISTRATION", "خطأ في التسجيل.");
 define("ERR_SHAREKEYINVALID", "مفتاح المشاركة غير صالح.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "اسم المستخدم غير متاح.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% غير معرف.");
+
+// projects
+define("MSG_PROJECTCREATED", "تم إنشاء المشروع '%%NAME%%'. اكتب '%%NAME%% ecaps' للعمل فيه.");
+define("MSG_PROJECTS", "مشاريعك:");
+define("MSG_NOPROJECTS", "ليس لديك مشاريع بعد. أنشئ واحدًا باستخدام '<eman> tcejorp'.");
+define("MSG_KEYREGISTERED", "تم تسجيل %%USERNAME%%.");
+define("MSG_TERMSNONE", "لا توجد شروط وأحكام لهذا الموقع.");
+define("MSG_ZWTOFF", "تسجيل الدخول الموحد غير مُعدّ على هذا الموقع.");
+define("MSG_ZWTSITES", "المواقع التي تشارك تسجيل دخولك (sites <رقم> ينقلك إليه مسجّل الدخول):");
+define("MSG_ZWTTHISSITE", "(هذا الموقع)");
+define("ERR_PROJECTEXISTS", "لديك بالفعل مساحة باسم '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "ليس لديك مشروع باسم '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "هذه المساحة للقراءة فقط.");
+define("ERR_ZWTHUBONLY", "سجّل الدخول من الموقع الرئيسي: %%HUB%%");
+define("ERR_ZWTINVALID", "تسجيل الدخول هذا ليس ساريًا على أي موقع مرتبط.");
+define("ERR_COMMANDLOCKED", "هذا الأمر غير متاح على هذا الموقع.");
+define("ERR_KEYINVALID", "التوقيع غير معروف.");
+define("ERR_KEYSIGNATURE", "التوقيع غير صالح للاستخدام؛ أنشئ توقيعًا آخر.");
+define("ERR_JSCONNECT", "انقطع الاتصال الآمن؛ جارٍ إعادة الاتصال.");
+define("ERR_TERMSREQUIRED", "اقبل الشروط والأحكام للتسجيل.");
+define("ERR_ZWTOFF", "تسجيل الدخول الموحد غير مُعدّ على هذا الموقع.");
 
 ?>

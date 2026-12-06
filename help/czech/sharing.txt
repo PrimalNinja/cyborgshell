@@ -13,6 +13,14 @@ newkey <keyname>
 
 	Vytvoří nový sharekey s daným názvem klíče.
 
+project <název>
+
+	Vytvoří projekt: vlastní souborový prostor, ihned sdílený s vámi a uvedený mezi vašimi prostory pod svým názvem. Pomocí 'space <název>' v něm pracujete jako ve složce (program A do jednoho projektu, program B do druhého). Do projektu se nikdo nepřihlašuje; patří vám.
+
+projects
+
+	Vypíše projekty, které jste vytvořili.
+
 revoke <sharekey>
 
 	Zruší sdílení vašeho prostoru souborů s uživatelem, který poskytl sharekey.

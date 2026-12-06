@@ -13,6 +13,14 @@ newkey <keyname>
 
 	Crea un nuovo sharekey con il nome della chiave fornito.
 	
+project <nome>
+
+	Crea un progetto: uno spazio file tutto suo, condiviso subito con te ed elencato tra i tuoi spazi con il suo nome. Usa 'space <nome>' per lavorarci, come in una cartella (il programma A in un progetto, il programma B in un altro). Nessuno accede a un progetto; appartiene a te.
+
+projects
+
+	Elenca i progetti che hai creato.
+
 revoke <sharekey>
 
 	Revoca la condivisione del tuo spazio file dall'utente che ha fornito il sharekey.

@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON invalid.");
 define("ERR_NOTYETIMPLEMENTED", "Nu este încă implementat.");
 define("ERR_PARAMETERSMISSING", "Parametrii lipsă.");
 define("ERR_PASSWORDINVALIDNEW", "Parola nouă este invalidă. Parola trebuie să aibă cel puțin 8 caractere.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Parola anterioară este invalidă.");
 define("ERR_REGISTRATION", "Eroare la înregistrare.");
 define("ERR_SHAREKEYINVALID", "Cheia de partajare este invalidă.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Numele de utilizator nu este disponibil.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% nu este definit.");
+
+// projects
+define("MSG_PROJECTCREATED", "Proiectul '%%NAME%%' a fost creat. Tastați 'space %%NAME%%' pentru a lucra în el.");
+define("MSG_PROJECTS", "Proiectele dvs.:");
+define("MSG_NOPROJECTS", "Nu aveți încă proiecte. Creați unul cu 'project <nume>'.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% a fost înregistrat.");
+define("MSG_TERMSNONE", "Acest site nu are termeni și condiții.");
+define("MSG_ZWTOFF", "Autentificarea unică nu este configurată pe acest site.");
+define("MSG_ZWTSITES", "Site-uri care partajează autentificarea dvs. (sites <număr> vă duce acolo autentificat):");
+define("MSG_ZWTTHISSITE", "(acest site)");
+define("ERR_PROJECTEXISTS", "Aveți deja un spațiu numit '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Nu aveți niciun proiect numit '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Acest spațiu este doar pentru citire.");
+define("ERR_ZWTHUBONLY", "Autentificați-vă pe site-ul central: %%HUB%%");
+define("ERR_ZWTINVALID", "Acea autentificare nu este valabilă pe niciun site asociat.");
+define("ERR_COMMANDLOCKED", "Această comandă nu este disponibilă pe acest site.");
+define("ERR_KEYINVALID", "Semnătura nu este recunoscută.");
+define("ERR_KEYSIGNATURE", "Semnătura nu poate fi folosită; creați alta.");
+define("ERR_JSCONNECT", "Conexiunea securizată s-a pierdut; se reconectează.");
+define("ERR_TERMSREQUIRED", "Acceptați termenii și condițiile pentru a vă înregistra.");
+define("ERR_ZWTOFF", "Autentificarea unică nu este configurată pe acest site.");
 
 ?>

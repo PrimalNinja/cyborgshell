@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
     Skapar ett nytt användarkonto. Obs: Detta loggar inte in dig på det nyss skapade kontot.
 
+sites [<number>]
+
+	Listar de relaterade webbplatser som delar din inloggning, numrerade; sites <nummer> tar dig dit inloggad. Inloggningen bärs av länken själv, inte av en kaka eller något som skickas av sig självt, och finns bara för att en inloggning ska täcka dessa relaterade webbplatser - inget spåras. Utloggning på någon av dem loggar ut dig från alla.
+	
 username [<username>]
 
     Visar ditt användarnamn eller sätter ett nytt.

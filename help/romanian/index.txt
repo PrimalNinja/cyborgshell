@@ -34,6 +34,10 @@ help sharing
 
 	Afișează ajutor pentru comenzile de partajare.
 
+help projects
+
+	Afișează ajutorul despre proiecte: spații de fișiere proprii, ca dosarele, pe care le puteți partaja.
+
 help about
 
 	Afișează informații despre acest produs.

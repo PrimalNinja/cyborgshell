@@ -1,0 +1,31 @@
+Projeler
+
+Proje, klasör gibi kendine ait bir dosya alanıdır: program A'yı bir projeye, program B'yi başka bir projeye koyun. Size aittir, kimse ona giriş yapmaz ve onu yalnızca siz paylaşabilirsiniz.
+
+project <ad>
+
+	Bir proje oluşturur ve onu adıyla alanlarınıza ekler.
+
+projects
+
+	Projelerinizi ve her birinin kiminle paylaşıldığını listeler.
+
+space <ad>
+
+	İçinde çalışmak için bir projeye (veya alanlarınızdan herhangi birine) girer. 'space home' sizi geri götürür.
+
+grant <sharekey> <proje>
+
+	Projenizi size paylaşım anahtarını veren kullanıcıyla paylaşır. Proje, onun alanlarında projenin adıyla görünür.
+
+revoke <sharekey> <proje>
+
+	Projenizi o kullanıcıyla paylaşmayı durdurur.
+
+Örnek
+
+	1. Wilma, Fred'in oyunu üzerinde çalışmak istiyor; bu yüzden 'newkey fredsgame' yazar ve paylaşım anahtarını Fred'e verir.
+	2. Fred 'grant <sharekey> gameA' yazar.
+	3. Wilma 'space gameA' yazar ve oyun üzerinde Fred ile birlikte çalışır.
+
+Bir projeyi yalnızca sahibi paylaşabilir veya paylaşmayı durdurabilir; başka hiç kimse onu yeniden paylaşamaz veya kaldıramaz.

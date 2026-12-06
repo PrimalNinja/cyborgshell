@@ -16,3 +16,11 @@ reset
 startup
 
 	Visualizza il testo di avvio.
+
+terms
+
+	Mostra i termini e le condizioni di questo sito, se ne ha. Registrarsi significa accettarli.
+
+app <key> <operation>
+
+	Esegue un'operazione del lato server proprio di un'applicazione installata (una con app.php). Quali siano le operazioni è affare dell'applicazione; le sue finestre lo chiamano per te.

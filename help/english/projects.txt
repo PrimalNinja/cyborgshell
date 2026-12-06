@@ -1,0 +1,31 @@
+Projects
+
+A project is a file space of its own, like a folder: put program A in one project and program B in another. It belongs to you, nobody logs into it, and only you can share it.
+
+project <name>
+
+	Creates a project and adds it to your spaces under its name.
+
+projects
+
+	Lists your projects and who each one is shared with.
+
+space <name>
+
+	Goes into a project (or any of your spaces) to work in it. 'space home' takes you back.
+
+grant <sharekey> <project>
+
+	Shares your project with the user who gave you the sharekey. It appears in their spaces under the project's name.
+
+revoke <sharekey> <project>
+
+	Stops sharing your project with that user.
+
+Example
+
+	1. Wilma wants to work on Fred's game, so she types 'newkey fredsgame' and gives Fred the sharekey.
+	2. Fred types 'grant <sharekey> gameA'.
+	3. Wilma types 'space gameA' and works on the game with Fred.
+
+Only the owner can share or stop sharing a project; nobody else can share it on or remove it.

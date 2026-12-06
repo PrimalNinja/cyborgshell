@@ -13,6 +13,14 @@ newkey <keyname>
 
 	Gumagawa ng bagong sharekey gamit ang ibinigay na pangalan ng susi.
 	
+project <pangalan>
+
+	Gumagawa ng proyekto: sariling espasyo ng file, agad na ibinabahagi sa iyo at nakalista sa iyong mga espasyo sa pangalan nito. Gamitin ang 'space <pangalan>' para magtrabaho rito, parang folder (ang program A sa isang proyekto, ang program B sa iba). Walang nagla-log in sa isang proyekto; sa iyo ito.
+
+projects
+
+	Inililista ang mga proyektong ginawa mo.
+
 revoke <sharekey>
 
 	Alisin ang pagbabahagi ng iyong file space mula sa gumagamit na nagbigay ng sharekey.

@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
     Crea un nuovo account utente. Nota: Questo non ti accede all'account appena creato.
 
+sites [<number>]  
+
+	Elenca i siti collegati che condividono il tuo accesso, numerati; sites <numero> ti porta su quel sito già connesso. L'accesso è portato dal link stesso, non da un cookie né da qualcosa inviato da solo, ed esiste solo perché un accesso valga su questi siti collegati - nulla viene tracciato. Uscire da uno di essi ti fa uscire da tutti.
+	
 username [<username>]  
 
     Mostra il tuo nome utente o ne imposta uno nuovo.

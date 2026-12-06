@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
 	Cria uma nova conta de usuário. Nota: Isso não faz login na conta recém-criada.
 
+sites [<number>]
+
+	Lista os sites relacionados que partilham o seu login, numerados; sites <número> leva-o a esse site já autenticado. O login vai no próprio link, não num cookie nem em nada enviado por si só, e existe apenas para que um login cubra estes sites relacionados - nada é rastreado. Sair de qualquer um deles faz sair de todos.
+	
 username [<username>]
 
 	Mostra seu nome de usuário ou define um novo.

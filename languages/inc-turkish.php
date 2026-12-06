@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "Geçersiz JSON.");
 define("ERR_NOTYETIMPLEMENTED", "Henüz uygulanmadı.");
 define("ERR_PARAMETERSMISSING", "Eksik parametreler.");
 define("ERR_PASSWORDINVALIDNEW", "Geçersiz yeni şifre. Şifre en az 8 karakter uzunluğunda olmalıdır.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Geçersiz önceki şifre.");
 define("ERR_REGISTRATION", "Kayıt hatası.");
 define("ERR_SHAREKEYINVALID", "Geçersiz paylaşım anahtarı.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Kullanıcı adı mevcut değil.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% tanımlı değil.");
+
+// projects
+define("MSG_PROJECTCREATED", "'%%NAME%%' projesi oluşturuldu. İçinde çalışmak için 'space %%NAME%%' yazın.");
+define("MSG_PROJECTS", "Projeleriniz:");
+define("MSG_NOPROJECTS", "Henüz projeniz yok. 'project <ad>' ile bir tane oluşturun.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% kaydedildi.");
+define("MSG_TERMSNONE", "Bu sitenin şartlar ve koşulları yok.");
+define("MSG_ZWTOFF", "Bu sitede tek oturum açma ayarlı değil.");
+define("MSG_ZWTSITES", "Oturumunuzu paylaşan siteler (sites <numara> sizi oturum açık olarak oraya götürür):");
+define("MSG_ZWTTHISSITE", "(bu site)");
+define("ERR_PROJECTEXISTS", "Zaten '%%NAME%%' adında bir alanınız var.");
+define("ERR_NOSUCHPROJECT", "'%%NAME%%' adında bir projeniz yok.");
+define("ERR_SPACEREADONLY", "Bu alan salt okunurdur.");
+define("ERR_ZWTHUBONLY", "Merkez sitede oturum açın: %%HUB%%");
+define("ERR_ZWTINVALID", "Bu oturum ilgili hiçbir sitede geçerli değil.");
+define("ERR_COMMANDLOCKED", "Bu komut bu sitede kullanılamaz.");
+define("ERR_KEYINVALID", "Bu imza tanınmıyor.");
+define("ERR_KEYSIGNATURE", "İmza kullanılamıyor; başka bir tane oluşturun.");
+define("ERR_JSCONNECT", "Güvenli bağlantı kesildi; yeniden bağlanılıyor.");
+define("ERR_TERMSREQUIRED", "Kaydolmak için şartlar ve koşulları kabul edin.");
+define("ERR_ZWTOFF", "Bu sitede tek oturum açma ayarlı değil.");
 
 ?>

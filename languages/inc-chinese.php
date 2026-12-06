@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "无效的 JSON。");
 define("ERR_NOTYETIMPLEMENTED", "尚未实现。");
 define("ERR_PARAMETERSMISSING", "缺少参数。");
 define("ERR_PASSWORDINVALIDNEW", "新密码无效。密码必须至少为 8 个字符。");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "上一个密码无效。");
 define("ERR_REGISTRATION", "注册错误。");
 define("ERR_SHAREKEYINVALID", "共享密钥无效。");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "用户名不可用。");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% 未定义。");
+
+// projects
+define("MSG_PROJECTCREATED", "项目 '%%NAME%%' 已创建。输入 'space %%NAME%%' 进入该项目工作。");
+define("MSG_PROJECTS", "您的项目：");
+define("MSG_NOPROJECTS", "您还没有项目。使用 'project <名称>' 创建一个。");
+define("MSG_KEYREGISTERED", "已注册 %%USERNAME%%。");
+define("MSG_TERMSNONE", "此站点没有条款和条件。");
+define("MSG_ZWTOFF", "本站未设置统一登录。");
+define("MSG_ZWTSITES", "共享您登录状态的站点（sites <编号> 以登录状态前往）：");
+define("MSG_ZWTTHISSITE", "（本站）");
+define("ERR_PROJECTEXISTS", "您已经有一个名为 '%%NAME%%' 的空间。");
+define("ERR_NOSUCHPROJECT", "您没有名为 '%%NAME%%' 的项目。");
+define("ERR_SPACEREADONLY", "此空间为只读。");
+define("ERR_ZWTHUBONLY", "请在中心站点登录：%%HUB%%");
+define("ERR_ZWTINVALID", "该登录在任何关联站点上都不再有效。");
+define("ERR_COMMANDLOCKED", "此站点不提供该命令。");
+define("ERR_KEYINVALID", "无法识别该签名。");
+define("ERR_KEYSIGNATURE", "该签名不可用；请另建一个。");
+define("ERR_JSCONNECT", "安全连接已中断；正在重新连接。");
+define("ERR_TERMSREQUIRED", "请接受条款和条件以注册。");
+define("ERR_ZWTOFF", "本站未设置统一登录。");
 
 ?>

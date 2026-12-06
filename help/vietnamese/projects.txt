@@ -1,0 +1,31 @@
+Dự án
+
+Dự án là một không gian tệp riêng, giống như một thư mục: đặt chương trình A vào một dự án và chương trình B vào dự án khác. Nó thuộc về bạn, không ai đăng nhập vào nó và chỉ bạn mới có thể chia sẻ nó.
+
+project <tên>
+
+	Tạo một dự án và thêm nó vào các không gian của bạn theo tên của nó.
+
+projects
+
+	Liệt kê các dự án của bạn và mỗi dự án được chia sẻ với ai.
+
+space <tên>
+
+	Vào một dự án (hoặc bất kỳ không gian nào của bạn) để làm việc trong đó. 'space home' đưa bạn quay lại.
+
+grant <sharekey> <dự án>
+
+	Chia sẻ dự án của bạn với người dùng đã đưa cho bạn khóa chia sẻ. Nó xuất hiện trong các không gian của họ theo tên dự án.
+
+revoke <sharekey> <dự án>
+
+	Ngừng chia sẻ dự án của bạn với người dùng đó.
+
+Ví dụ
+
+	1. Wilma muốn cùng làm trò chơi của Fred, nên cô ấy gõ 'newkey fredsgame' và đưa khóa chia sẻ cho Fred.
+	2. Fred gõ 'grant <sharekey> gameA'.
+	3. Wilma gõ 'space gameA' và cùng Fred làm trò chơi.
+
+Chỉ chủ sở hữu mới có thể chia sẻ hoặc ngừng chia sẻ một dự án; không ai khác có thể chia sẻ tiếp hoặc xóa nó.

@@ -34,6 +34,10 @@ help sharing
 
 	Visa hjälp om delningskommandon.
 
+help projects
+
+	Visar hjälp om projekt: egna filutrymmen, som mappar, som du kan dela.
+
 help about
 
 	Visa viss information om denna produkt.

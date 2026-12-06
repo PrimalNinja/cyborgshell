@@ -1,0 +1,31 @@
+Ayyuka
+
+Aiki wurin fayiloli ne na kansa, kamar babban fayil: saka shiri A a cikin aiki ɗaya da shiri B a cikin wani. Naka ne, babu wanda ke shiga cikinsa, kuma kai kaɗai za ka iya raba shi.
+
+project <suna>
+
+	Yana ƙirƙirar aiki kuma yana ƙara shi cikin wuraren ka da sunansa.
+
+projects
+
+	Yana jera ayyukanka da waɗanda aka raba kowanne da su.
+
+space <suna>
+
+	Yana shiga aiki (ko kowane wurin ka) don yin aiki a ciki. 'space home' yana mayar da kai.
+
+grant <mabuɗin rabawa> <aiki>
+
+	Yana raba aikinka da mai amfani da ya ba ka mabuɗin rabawa. Yana bayyana a cikin wuraren sa da sunan aikin.
+
+revoke <mabuɗin rabawa> <aiki>
+
+	Yana dakatar da raba aikinka da wannan mai amfani.
+
+Misali
+
+	1. Wilma tana son yin aiki a wasan Fred, don haka ta rubuta 'newkey fredsgame' kuma ta ba Fred mabuɗin rabawa.
+	2. Fred ya rubuta 'grant <mabuɗin rabawa> gameA'.
+	3. Wilma ta rubuta 'space gameA' kuma tana aiki a wasan tare da Fred.
+
+Mai shi kaɗai zai iya raba aiki ko dakatar da raba shi; babu wani da zai iya sake raba shi ko cire shi.

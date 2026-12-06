@@ -17,3 +17,11 @@ reset
 startup
 
     Ó ń fi ìkọ̀wé ìbẹ̀rẹ̀ hàn.
+
+terms
+
+	Ó ń fi òfin àti ìpèsè ojúlé yìí hàn, tí ó bá ní. Fíforúkọsílẹ̀ ni gbígbà wọn.
+
+app <key> <operation>
+
+	Ó ń ṣe iṣẹ́ kan ti ẹ̀gbẹ́ olupin ti ohun èlò tí a fi sílẹ̀ (èyí tí ó ní app.php). Àwọn iṣẹ́ náà jẹ́ ọ̀rọ̀ ohun èlò; àwọn fèrèsé rẹ̀ ń pè é fún ọ.

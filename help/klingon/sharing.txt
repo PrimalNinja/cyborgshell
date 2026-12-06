@@ -13,6 +13,16 @@ newkey <keyname>
 
 	Creates a new sharekey with the given key name.
 	
+project <name>
+
+	Creates a project: a file space of its own, shared with you straight away and listed in
+	your spaces under its name. Use 'space <name>' to work in it, like a folder (put program A
+	in one project and program B in another). Nobody logs into a project; it belongs to you.
+
+projects
+
+	Lists the projects you have created.
+
 revoke <sharekey>
 
 	Unshares your file space from the user who provided the sharekey.

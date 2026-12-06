@@ -13,6 +13,14 @@ newkey <keyname>
 
 	Tạo một sharekey mới với tên khóa đã cho.
 	
+project <tên>
+
+	Tạo một dự án: một không gian tệp riêng, được chia sẻ với bạn ngay lập tức và liệt kê trong các không gian của bạn theo tên của nó. Dùng 'space <tên>' để làm việc trong đó, giống như một thư mục (chương trình A trong một dự án, chương trình B trong dự án khác). Không ai đăng nhập vào dự án; nó thuộc về bạn.
+
+projects
+
+	Liệt kê các dự án bạn đã tạo.
+
 revoke <sharekey>
 
 	Ngừng chia sẻ không gian tệp của bạn với người dùng đã cung cấp sharekey.

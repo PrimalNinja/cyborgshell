@@ -16,3 +16,11 @@ reset
 startup  
 
 	Ipinapakita ang startup na teksto.  
+
+terms
+
+	Ipinapakita ang mga tuntunin at kundisyon ng site na ito, kung mayroon. Ang pag-sign up ay pagtanggap sa mga ito.
+
+app <key> <operation>
+
+	Nagpapatakbo ng isang operasyon ng sariling server side ng isang naka-install na application (na may app.php). Kung ano ang mga operasyon ay usapin ng application; tinatawag ito ng mga window nito para sa iyo.

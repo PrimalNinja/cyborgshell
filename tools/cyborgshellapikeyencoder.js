@@ -153,7 +153,7 @@ function displayAnalysis(objEncodingResult_a)
         strFilterRomButtonText = "Full Range";
     }
     strHtml += "<button class='btn btn-success me-2' id='generateFilterRomBtn'>Generate Filter ROM (" + strFilterRomButtonText + ")</button>";
-    strHtml += "<button class='btn btn-success' id='downloadAddressesBtn'>Download Key/Address List</button>";
+    strHtml += "<button class='btn btn-success' id='downloadZOSCIIFileBtn'>Download ZOSCII File</button>";
     strHtml += "<div id='viewerResult' class='mt-3'></div>";
     strHtml += "</div>";
     
@@ -162,20 +162,28 @@ function displayAnalysis(objEncodingResult_a)
     strHtml += "<h5>Individual Encoded Keys (Addresses)</h5>";
     strHtml += "<textarea id='individualEncodedKeys' class='form-control' style='height: 150px; font-size:12px; font-family: monospace;' readonly>";
 
-    var strEncodedKeys = g_arrIndividualResults.map(function(objResult_a) 
-    {
-        var strEncodedAddressStream = objResult_a.addresses.map(function(intAddr_a) 
-        {
-            return intAddr_a.toString(16).toUpperCase().padStart(4, '0');
-        }).join('');
-        
-        return objResult_a.originalText + " | " + strEncodedAddressStream; 
-    }).join('\n');
+	var strEncodedKeys = g_arrIndividualResults.map(function(objResult_a) 
+	{
+		var strEncodedAddressStream = objResult_a.addresses.map(function(intAddr_a) 
+		{
+			// Little-endian: low byte first, high byte second
+			var intLowByte = intAddr_a & 0xFF;
+			var intHighByte = (intAddr_a >> 8) & 0xFF;
+			var strLow = intLowByte.toString(16).toUpperCase().padStart(2, '0');
+			var strHigh = intHighByte.toString(16).toUpperCase().padStart(2, '0');
+			return strLow + strHigh;
+		}).join('');
+		
+		return strEncodedAddressStream;  // Use label instead of originalText
+	}).join('\n');
     
     strHtml += strEncodedKeys;
-    strHtml += "</textarea>";
-    strHtml += "<small class='text-muted'>Each line shows: [Original Key] | [Encoded Address Stream]</small>";
+	strHtml += "</textarea>";
+    strHtml += "<div class='mt-2'>";
+    strHtml += "<button class='btn btn-secondary btn-sm' id='copyJsonBtn'>Copy as JSON</button>";
     strHtml += "</div>";
+    strHtml += "<small class='text-muted'>Each line shows: [label]:[Encoded Address Stream]</small>";
+    strHtml += "</div>";	
     
     // --- Character Usage Section ---
 	strHtml += "<div class='mt-4'>";
@@ -301,37 +309,49 @@ function displayAnalysis(objEncodingResult_a)
     });
 
     // --- Setup Download Encoded Addresses Button ---
-    document.getElementById("downloadAddressesBtn").addEventListener("click", function() 
+	document.getElementById("downloadZOSCIIFileBtn").addEventListener("click", function() 
+	{
+		this.disabled = true;
+		this.textContent = "Preparing...";
+
+		// Convert addresses array to binary (little-endian)
+		var binAddresses = new Uint8Array(g_objEncodingResult.addresses.length * 2);
+		var intI;
+		
+		for (intI = 0; intI < g_objEncodingResult.addresses.length; intI++)
+		{
+			var intAddress = g_objEncodingResult.addresses[intI];
+			binAddresses[intI * 2] = intAddress & 0xFF;              // Low byte
+			binAddresses[intI * 2 + 1] = (intAddress >> 8) & 0xFF;   // High byte
+		}
+		
+		downloadFile(binAddresses, 'zoscii-apikeys_' + g_strDateTime + '.bin', 'application/octet-stream');
+
+		var strResultHtml = "<div class='alert alert-success'>";
+		strResultHtml += "<strong>Binary file generated!</strong><br>";
+		strResultHtml += "Import this binary into CyborgShell";
+		strResultHtml += "</div>";
+		document.getElementById("viewerResult").innerHTML = strResultHtml;
+		
+		this.disabled = false;
+		this.textContent = "Download Key/Address List";
+	});
+
+	// Setup Copy as JSON button
+    document.getElementById("copyJsonBtn").addEventListener("click", function() 
     {
-        this.disabled    = true;
-        this.textContent = "Preparing List...";
-
-        var strDownloadContent = "";
+        // Just stringify the stored object
+        var strJSON = JSON.stringify(g_objEncodingResult.apiKeys, null, 2);
         
-        g_arrIndividualResults.forEach(function(objResult_a) 
-        {
-            var strOriginalKey = objResult_a.originalText;
-            
-            var strEncodedKey = objResult_a.addresses.map(function(intAddr_a) 
-            {
-                return intAddr_a.toString(16).toUpperCase().padStart(4, '0');
-            }).join('');
-            
-            strDownloadContent += strOriginalKey + "\n"; 
-            strDownloadContent += strEncodedKey + "\n"; 
-            strDownloadContent += "\n"; 
-        });
-
-        downloadFile(strDownloadContent, 'zoscii_key_address_list_' + g_strDateTime + '.txt', 'text/plain');
-
-        var strResultHtml = "<div class='alert alert-success'>";
-        strResultHtml += "<strong>Key/Address List generated successfully!</strong><br>";
-        strResultHtml += "Text file downloaded. Contains [Original Key, Encoded Address Line (2-byte hex stream), Blank Line] for all inputs.";
-        strResultHtml += "</div>";
-        document.getElementById("viewerResult").innerHTML = strResultHtml;
+        // Copy to clipboard
+        var objTextArea = document.createElement('textarea');
+        objTextArea.value = strJSON;
+        document.body.appendChild(objTextArea);
+        objTextArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(objTextArea);
         
-        this.disabled    = false;
-        this.textContent = "Download Key/Address List";
+        alert("JSON copied to clipboard!");
     });
 }
 
@@ -467,126 +487,124 @@ function setupButtons()
 		checkEncodeReady();
 	});
  
-	document.getElementById("verifyBtn").addEventListener("click", function()
+	document.getElementById("verifyBtn").addEventListener("click", function() 
 	{
 		if (!g_arrRomData || g_strTextData.trim().length === 0)
 		{
-            // Do nothing if not ready
 			return; 
 		}
 
-        this.disabled = true;
-        this.textContent = "Verifying...";
-   
-        // 1. Split keys and handle empty input (ES5 Compliant)
-        var arrKeys = g_strTextData.split('\n').map(function(strKey_a) 
-        {
-            return strKey_a.trim();
-        }).filter(function(strKey_a) 
-        {
-            return strKey_a.length > 0;
-        });
-            
-        if (arrKeys.length === 0) 
-        {
-            this.disabled = false;
-            this.textContent = "Verify ROM";
-            return;
-        }
+		this.disabled = true;
+		this.textContent = "Encoding...";
+	   
+		var objKeys = {};
+		var intSkippedLines = 0;
+		var strInput = g_strTextData.trim();
+		
+		var strJSONError = '';
 
-        g_arrIndividualResults = [];
-
-        // 2. Determine ROM size (16-bit or 32-bit logic)
-        var intMaxSize;
-        if (g_BITTAGE === 16)
-        {
-            intMaxSize = 65536;
-        }
-        else if (g_BITTAGE === 32)
-        {
-            intMaxSize = 4294967296;
-        } 
-        else 
-        {
-            intMaxSize = 65536;
-        }
-        
-        var intSize = g_arrRomData.length;
-        if (intSize > intMaxSize)
-        {
-            intSize = intMaxSize;
-        }
-        
-        var arrMemoryBlocks = [
-            {start: 0, size: intSize}
-        ];
-
-        // 3. Initialize combined counters and unique address tracker
-        var arrCombinedRomCounts = new Array(256).fill(0);
-        var arrCombinedInputCounts = new Array(256).fill(0);
-        var objSupersetAddresses = {}; // Used to track unique addresses
-        var intCombinedInputLength = 0;
-        
-        // Initial call to get full ROM counts only once
-        // This is inefficient but necessary to get the RomCounts before the loop starts
-        var arrInputBytesInitial = new TextEncoder().encode(arrKeys[0]);
-        var objInitialResult = toZOSCII(g_arrRomData, arrInputBytesInitial, arrMemoryBlocks, null, 42);
-        
-        // Slice() is ES5-safe
-        arrCombinedRomCounts = objInitialResult.romCounts.slice();
-
-        // 4. Loop through individual keys and aggregate results
-        arrKeys.forEach(function(strKey_a) 
-        {
-            var arrInputBytes = new TextEncoder().encode(strKey_a);
-            
-            // Execute ZOSCII conversion for the single key
-            var objResult = toZOSCII(g_arrRomData, arrInputBytes, arrMemoryBlocks, null, 42); 
-            
-            // Populate individual result list
-            g_arrIndividualResults.push({
-                addresses: objResult.addresses,
-                originalText: strKey_a,
-                inputCounts: objResult.inputCounts,
-                addressCount: objResult.addresses.length
-            });
-            
-            // Aggregate totals
-            intCombinedInputLength += arrInputBytes.length;
-            
-            // FIX: Collect unique addresses into the superset object (ES5 Compliant)
-            objResult.addresses.forEach(function(intAddr_a) 
-            {
-                objSupersetAddresses[intAddr_a] = true;
-            });
-            
-            for (var intI = 0; intI < 256; intI++)
-            {
-                arrCombinedInputCounts[intI] += objResult.inputCounts[intI];
-            }
-        });
-        
-        // 5. Convert superset addresses object keys back to an array of integers (ES5 Compliant)
-        var arrSupersetAddresses = Object.keys(objSupersetAddresses).map(function(strKey_a) 
-        {
-            return parseInt(strKey_a, 10);
-        });
-
-        // 6. Set the final aggregated result
-        g_objEncodingResult = {
-            addresses: arrSupersetAddresses,
-            inputCounts: arrCombinedInputCounts,
-            romCounts: arrCombinedRomCounts,
-            originalText: g_strTextData,
-            inputLength: intCombinedInputLength,
-            addressCount: arrSupersetAddresses.length,
-            encoding: "UTF-8"
-        };
-
-        displayAnalysis(g_objEncodingResult);
-        document.getElementById("analysis-tab").click();
-        this.disabled = false;
-        this.textContent = "Verify ROM";
+		// JSON is the way (what's typed is exactly what's encoded); the older service: key lines are still read
+		try
+		{
+			objKeys = JSON.parse(strInput);
+			if ((objKeys === null) || (typeof objKeys !== 'object') || Array.isArray(objKeys))
+			{
+				objKeys = {};
+				strJSONError = 'the keys must be one JSON object: { "service": "key", ... }';
+			}
+		}
+		catch (objException_a)
+		{
+			if (strInput.charAt(0) === '{')
+			{
+				// meant as JSON but not quite right: say so rather than guess
+				strJSONError = objException_a.message;
+			}
+		}
+		if (strJSONError.length > 0)
+		{
+			alert('The JSON isn\'t right: ' + strJSONError + '\n\nIt should look like:\n{\n  "openai": "sk-...",\n  "claude": "sk-ant-..."\n}\n(quotes round names and keys, commas between entries)');
+		}
+		else if (strInput.charAt(0) !== '{')
+		{
+			// Not JSON, parse as line format
+			var arrLines = strInput.split('\n');
+			var intI;
+			
+			for (intI = 0; intI < arrLines.length; intI++)
+			{
+				var strLine = arrLines[intI].trim();
+				if (strLine.length > 0)
+				{
+					var intColonPos = strLine.indexOf(':');
+					if (intColonPos > 0)
+					{
+						var strKey = strLine.substring(0, intColonPos).trim();
+						var strValue = strLine.substring(intColonPos + 1).trim();
+						objKeys[strKey] = strValue;
+					}
+					else
+					{
+						// a line without a "service:" name can't be told apart from the others: skipped, and said so
+						intSkippedLines++;
+					}
+				}
+			}
+		}
+		
+		// Convert to JSON string
+		if (intSkippedLines > 0)
+		{
+			alert(intSkippedLines + ' line(s) had no service name and were skipped. Type the keys as JSON: { "openai": "sk-...", "claude": "sk-ant-..." }');
+		}
+		if (Object.keys(objKeys).length === 0)
+		{
+			// nothing named to encode: say so, and leave the button ready again
+			if (strJSONError.length === 0)
+			{
+				alert('No keys to encode. Type them as JSON: { "openai": "sk-...", "claude": "sk-ant-..." }');
+			}
+		}
+		else
+		{
+			var strJSON = JSON.stringify(objKeys);
+		
+			// Determine ROM size
+			var intMaxSize = (g_BITTAGE === 32) ? 4294967296 : 65536;
+			var intSize = Math.min(g_arrRomData.length, intMaxSize);
+		
+			var arrMemoryBlocks = [
+				{start: 0, size: intSize}
+			];
+		
+			// Encode the ENTIRE JSON string
+			var arrInputBytes = new TextEncoder().encode(strJSON);
+			var objResult = toZOSCII(g_arrRomData, arrInputBytes, arrMemoryBlocks, null, 42);
+		
+			// Store for display
+			g_arrIndividualResults = [{
+				addresses: objResult.addresses,
+				originalText: strJSON,
+				inputCounts: objResult.inputCounts,
+				addressCount: objResult.addresses.length
+			}];
+		
+			g_objEncodingResult = {
+				addresses: objResult.addresses,
+				inputCounts: objResult.inputCounts,
+				romCounts: objResult.romCounts,
+				originalText: strJSON,
+				apiKeys: objKeys,  // Store the parsed object
+				inputLength: arrInputBytes.length,
+				encoding: "UTF-8",
+				addressCount: objResult.addresses.length
+			};
+		
+			displayAnalysis(g_objEncodingResult);
+			document.getElementById("analysis-tab").click();
+		}
+		this.disabled = false;
+		this.textContent = "Verify ROM";
 	});
 }
 
@@ -674,14 +692,14 @@ function showTab(strTabName_a)
 	var intI;
 	
     // Hide all tab panes
-    var arrTabPanes = document.querySelectorAll('.tab-pane');
+    var arrTabPanes = document.querySelectorAll('.ge-tabpane');
     for (intI = 0; intI < arrTabPanes.length; intI++) 
     {
         arrTabPanes[intI].classList.remove('active');
     }
     
     // Remove active class from all nav links
-    var arrNavLinks = document.querySelectorAll('.nav-link');
+    var arrNavLinks = document.querySelectorAll('.ge-navlink');
     for (intI = 0; intI < arrNavLinks.length; intI++) 
     {
         arrNavLinks[intI].classList.remove('active');

@@ -1,0 +1,31 @@
+Projekte
+
+Ein Projekt ist ein eigener Dateibereich, wie ein Ordner: Programm A kommt in ein Projekt, Programm B in ein anderes. Es gehört Ihnen, niemand meldet sich daran an, und nur Sie können es teilen.
+
+project <name>
+
+	Erstellt ein Projekt und fügt es unter seinem Namen Ihren Bereichen hinzu.
+
+projects
+
+	Listet Ihre Projekte auf und mit wem jedes geteilt ist.
+
+space <name>
+
+	Wechselt in ein Projekt (oder einen Ihrer Bereiche), um darin zu arbeiten. 'space home' bringt Sie zurück.
+
+grant <sharekey> <projekt>
+
+	Teilt Ihr Projekt mit dem Benutzer, der Ihnen den Freigabeschlüssel gegeben hat. Es erscheint in seinen Bereichen unter dem Namen des Projekts.
+
+revoke <sharekey> <projekt>
+
+	Beendet die Freigabe Ihres Projekts für diesen Benutzer.
+
+Beispiel
+
+	1. Wilma möchte an Freds Spiel mitarbeiten, also gibt sie 'newkey fredsgame' ein und gibt Fred den Freigabeschlüssel.
+	2. Fred gibt 'grant <sharekey> gameA' ein.
+	3. Wilma gibt 'space gameA' ein und arbeitet mit Fred am Spiel.
+
+Nur der Eigentümer kann ein Projekt teilen oder die Freigabe beenden; niemand sonst kann es weitergeben oder entfernen.

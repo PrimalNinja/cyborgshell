@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
 	Vytvoří nový uživatelský účet. Poznámka: Toto vás nepřihlásí do nově vytvořeného účtu.  
 
+sites [<number>]  
+
+	Vypíše očíslované související weby, které sdílejí vaše přihlášení; sites <číslo> vás na ten web přenese přihlášené. Přihlášení nese sám odkaz, ne cookie ani nic odesílaného samo od sebe, a existuje jen proto, aby jedno přihlášení platilo na těchto souvisejících webech - nic se nesleduje. Odhlášení na kterémkoli z nich vás odhlásí ze všech.
+	
 username [<username>]  
 
 	Zobrazí vaše uživatelské jméno nebo nastaví nové.  

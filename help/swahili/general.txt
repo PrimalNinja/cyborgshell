@@ -16,3 +16,11 @@ reset
 startup  
 
     Inaonyesha maandiko ya kuanzisha.  
+
+terms
+
+	Huonyesha sheria na masharti ya tovuti hii, ikiwa ipo. Kujisajili ni kuyakubali.
+
+app <key> <operation>
+
+	Huendesha operesheni ya upande wa seva wa programu iliyosakinishwa (yenye app.php). Operesheni ni jambo la programu; madirisha yake huita hii kwa niaba yako.

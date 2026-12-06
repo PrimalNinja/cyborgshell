@@ -45,6 +45,10 @@ register <nombredeusuario> <contraseña> [<alias>]
 
 	Crea una nueva cuenta de usuario. Nota: Esto no te inicia sesión en la cuenta recién creada.
 	
+sites [<number>]
+
+	Lista numerados los sitios relacionados que comparten tu inicio de sesión; sites <número> te lleva a ese sitio conectado. El inicio de sesión viaja en el propio enlace, no en una cookie ni en nada que se envíe por sí solo, y existe solo para que un inicio de sesión cubra estos sitios relacionados - no se rastrea nada. Cerrar sesión en cualquiera de ellos la cierra en todos.
+	
 username [<nombredeusuario>]
 
 	Muestra tu nombre de usuario o establece uno nuevo.

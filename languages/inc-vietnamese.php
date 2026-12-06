@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON không hợp lệ.");
 define("ERR_NOTYETIMPLEMENTED", "Chưa được triển khai.");
 define("ERR_PARAMETERSMISSING", "Thiếu tham số.");
 define("ERR_PASSWORDINVALIDNEW", "Mật khẩu mới không hợp lệ. Mật khẩu phải có ít nhất 8 ký tự.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Mật khẩu trước không hợp lệ.");
 define("ERR_REGISTRATION", "Lỗi đăng ký.");
 define("ERR_SHAREKEYINVALID", "Khóa chia sẻ không hợp lệ.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Tên người dùng không khả dụng.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% không được định nghĩa.");
+
+// projects
+define("MSG_PROJECTCREATED", "Đã tạo dự án '%%NAME%%'. Gõ 'space %%NAME%%' để làm việc trong đó.");
+define("MSG_PROJECTS", "Các dự án của bạn:");
+define("MSG_NOPROJECTS", "Bạn chưa có dự án nào. Hãy tạo một dự án bằng 'project <tên>'.");
+define("MSG_KEYREGISTERED", "Đã đăng ký %%USERNAME%%.");
+define("MSG_TERMSNONE", "Trang này không có điều khoản và điều kiện.");
+define("MSG_ZWTOFF", "Đăng nhập một lần chưa được thiết lập trên trang này.");
+define("MSG_ZWTSITES", "Các trang dùng chung đăng nhập của bạn (sites <số> đưa bạn đến đó đã đăng nhập):");
+define("MSG_ZWTTHISSITE", "(trang này)");
+define("ERR_PROJECTEXISTS", "Bạn đã có một không gian tên là '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Bạn không có dự án nào tên là '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Không gian này chỉ đọc.");
+define("ERR_ZWTHUBONLY", "Đăng nhập tại trang trung tâm: %%HUB%%");
+define("ERR_ZWTINVALID", "Đăng nhập đó không còn hiệu lực trên bất kỳ trang liên quan nào.");
+define("ERR_COMMANDLOCKED", "Lệnh đó không có trên trang này.");
+define("ERR_KEYINVALID", "Chữ ký đó không được nhận ra.");
+define("ERR_KEYSIGNATURE", "Chữ ký không dùng được; hãy tạo chữ ký khác.");
+define("ERR_JSCONNECT", "Mất kết nối an toàn; đang kết nối lại.");
+define("ERR_TERMSREQUIRED", "Chấp nhận điều khoản và điều kiện để đăng ký.");
+define("ERR_ZWTOFF", "Đăng nhập một lần chưa được thiết lập trên trang này.");
 
 ?>

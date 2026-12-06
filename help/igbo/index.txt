@@ -34,6 +34,10 @@ help sharing
 
     Ọ na-egosi enyemaka gbasara iwu nke ịkekọrịta.
 
+help projects
+
+	Na-egosi enyemaka gbasara ọrụ: ohere faịlụ nke gị, dị ka nchekwa, ị nwere ike ịkekọrịta.
+
 help about
 
     Ọ na-egosi ụfọdụ ozi gbasara ngwaahịa a.

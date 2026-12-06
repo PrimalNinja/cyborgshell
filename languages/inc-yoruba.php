@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON ko tọ.");
 define("ERR_NOTYETIMPLEMENTED", "Kò tí í ṣe é titi di isinsinyi.");
 define("ERR_PARAMETERSMISSING", "Àwọn paramita ti sọnu.");
 define("ERR_PASSWORDINVALIDNEW", "Ọrọ aṣínà tuntun ko tọ. Ọrọ aṣínà gbọdọ jẹ ti o kere ju 8 àmì.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Ọrọ aṣínà ti tẹlẹ ko tọ.");
 define("ERR_REGISTRATION", "Aṣiṣe ìforúkọsílẹ.");
 define("ERR_SHAREKEYINVALID", "Bọtini pinpin ko tọ.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Orukọ olumulo ko si.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% ko ti sọ.");
+
+// projects
+define("MSG_PROJECTCREATED", "A ti ṣẹda iṣẹ akanṣe '%%NAME%%'. Tẹ 'space %%NAME%%' lati ṣiṣẹ ninu rẹ.");
+define("MSG_PROJECTS", "Awọn iṣẹ akanṣe rẹ:");
+define("MSG_NOPROJECTS", "O ko ni iṣẹ akanṣe kankan sibẹsibẹ. Ṣẹda ọkan pẹlu 'project <orúkọ>'.");
+define("MSG_KEYREGISTERED", "A ti forúkọ %%USERNAME%% sílẹ̀.");
+define("MSG_TERMSNONE", "Ojúlé yìí kò ní òfin àti ìpèsè.");
+define("MSG_ZWTOFF", "A kò ṣètò ìwọlé ẹyọkan lórí ojúlé yìí.");
+define("MSG_ZWTSITES", "Àwọn ojúlé tí ó ń pín ìwọlé rẹ (sites <nọ́mbà> máa gbé ọ lọ síbẹ̀ pẹ̀lú ìwọlé):");
+define("MSG_ZWTTHISSITE", "(ojúlé yìí)");
+define("ERR_PROJECTEXISTS", "O ti ni aaye kan ti a npe ni '%%NAME%%' tẹlẹ.");
+define("ERR_NOSUCHPROJECT", "O ko ni iṣẹ akanṣe kan ti a npe ni '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Àyè yìí jẹ́ fún kíkà nìkan.");
+define("ERR_ZWTHUBONLY", "Wọlé ní ojúlé àárín: %%HUB%%");
+define("ERR_ZWTINVALID", "Ìwọlé yẹn kò wúlò lórí ojúlé tí ó jẹmọ́ kankan.");
+define("ERR_COMMANDLOCKED", "Àṣẹ yẹn kò sí lórí ojúlé yìí.");
+define("ERR_KEYINVALID", "A kò mọ ìbuwọ́lù yẹn.");
+define("ERR_KEYSIGNATURE", "Ìbuwọ́lù náà kò ṣeé lò; ṣẹ̀dá òmíràn.");
+define("ERR_JSCONNECT", "Ìsopọ̀ ààbò ti sọnù; ń tún sopọ̀.");
+define("ERR_TERMSREQUIRED", "Gba àwọn òfin àti ìpèsè láti forúkọ sílẹ̀.");
+define("ERR_ZWTOFF", "A kò ṣètò ìwọlé ẹyọkan lórí ojúlé yìí.");
 
 ?>

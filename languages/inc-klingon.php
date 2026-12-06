@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "mIw ghotlIj vISuchbe'.");
 define("ERR_NOTYETIMPLEMENTED", "taHbe' 'ej vIghoS.");
 define("ERR_PARAMETERSMISSING", "mIw ghotlIj vIje'be' 'ej vItlhutlhbe'.");
 define("ERR_PASSWORDINVALIDNEW", "mIw ghotlIj vISuchbe' 'ej 8 ghotpu' 'ej vIje'be'.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "mIw ghotlIj vISuchbe' 'ej vItlhutlhbe'.");
 define("ERR_REGISTRATION", "mIw ghotlIj vISuchbe'.");
 define("ERR_SHAREKEYINVALID", "mIw ghotlIj vISuchbe'.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "mIw ghotlIj vISuchbe'.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% vIje'be'.");
+
+// projects
+define("MSG_PROJECTCREATED", "jInmol '%%NAME%%' chenmoH. 'space %%NAME%%' yIghItlh."); // Project '%%NAME%%' created. Type 'space %%NAME%%' to work in it.
+define("MSG_PROJECTS", "jInmolmeylIj:"); // Your projects:
+define("MSG_NOPROJECTS", "jInmol Daghajbe'. 'project <pong>' yIlo'."); // You have no projects yet. Create one with 'project <name>'.
+define("MSG_KEYREGISTERED", "%%USERNAME%% gheSlu'pu'.");
+define("MSG_TERMSNONE", "naDev mIw tu'lu'be'.");
+define("MSG_ZWTOFF", "naDevvo' wa' 'el lo'laHbe'.");
+define("MSG_ZWTSITES", "'el bIlo'bogh Daq (sites <mI'> pa' Daghom, bI'elpu'):");
+define("MSG_ZWTTHISSITE", "(naDev)");
+define("ERR_PROJECTEXISTS", "'%%NAME%%' Daq Daghaj."); // You already have a space called '%%NAME%%'.
+define("ERR_NOSUCHPROJECT", "'%%NAME%%' jInmol Daghajbe'."); // You have no project called '%%NAME%%'.
+define("ERR_SPACEREADONLY", "naDev Daj neH; ghItlhlu'be'.");
+define("ERR_ZWTHUBONLY", "qachDaq yI'el: %%HUB%%");
+define("ERR_ZWTINVALID", "'elvam lo'laHbe' Daq Hoch.");
+define("ERR_COMMANDLOCKED", "naDev ra'meH mu' vIlo'laHbe'.");
+define("ERR_KEYINVALID", "qI'meH ngoq ghovlu'be'.");
+define("ERR_KEYSIGNATURE", "qI'meH ngoq lo'laHbe'; latlh yIchenmoH.");
+define("ERR_JSCONNECT", "QaD rarwI' chIl; rarqa'lu'.");
+define("ERR_TERMSREQUIRED", "bIghojmeH lutlhoblu'pu'bogh mIw yIlaj.");
+define("ERR_ZWTOFF", "naDevvo' wa' 'el lo'laHbe'.");
 
 ?>

@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON לא תקף.");
 define("ERR_NOTYETIMPLEMENTED", "עדיין לא יושם.");
 define("ERR_PARAMETERSMISSING", "פרמטרים חסרים.");
 define("ERR_PASSWORDINVALIDNEW", "סיסמה חדשה לא תקפה. הסיסמה חייבת להיות באורך של לפחות 8 תווים.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "סיסמה קודמת לא תקפה.");
 define("ERR_REGISTRATION", "שגיאת רישום.");
 define("ERR_SHAREKEYINVALID", "מפתח שיתוף לא תקף.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "שם המשתמש אינו זמין.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% אינו מוגדר.");
+
+// projects
+define("MSG_PROJECTCREATED", "הפרויקט '%%NAME%%' נוצר. הקלד '%%NAME%% ecaps' כדי לעבוד בו.");
+define("MSG_PROJECTS", "הפרויקטים שלך:");
+define("MSG_NOPROJECTS", "אין לך עדיין פרויקטים. צור אחד עם '<eman> tcejorp'.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% נרשם.");
+define("MSG_TERMSNONE", "לאתר זה אין תנאים והגבלות.");
+define("MSG_ZWTOFF", "כניסה אחידה אינה מוגדרת באתר זה.");
+define("MSG_ZWTSITES", "אתרים החולקים את הכניסה שלך (sites <מספר> מעביר אותך לשם מחובר):");
+define("MSG_ZWTTHISSITE", "(אתר זה)");
+define("ERR_PROJECTEXISTS", "כבר יש לך מרחב בשם '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "אין לך פרויקט בשם '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "מרחב זה לקריאה בלבד.");
+define("ERR_ZWTHUBONLY", "התחבר באתר המרכזי: %%HUB%%");
+define("ERR_ZWTINVALID", "כניסה זו אינה תקפה באף אתר קשור.");
+define("ERR_COMMANDLOCKED", "פקודה זו אינה זמינה באתר זה.");
+define("ERR_KEYINVALID", "החתימה אינה מזוהה.");
+define("ERR_KEYSIGNATURE", "החתימה אינה שמישה; צור חתימה אחרת.");
+define("ERR_JSCONNECT", "החיבור המאובטח אבד; מתחבר מחדש.");
+define("ERR_TERMSREQUIRED", "קבל את התנאים וההגבלות כדי להירשם.");
+define("ERR_ZWTOFF", "כניסה אחידה אינה מוגדרת באתר זה.");
 
 ?>

@@ -45,6 +45,10 @@ register <aha onye ọrụ> <okwu nzuzo> [<aha njirimara>]
 
 	O na-emepụta akaụntụ onye ọrụ ọhụrụ. Nọtụ: Nke a anaghị edebanye gị na akaụntụ ọhụrụ e kere.
 
+sites [<number>]
+
+	Ọ na-edepụta saịtị ndị metụtara na-ekekọrịta mbanye gị, nwere nọmba; sites <nọmba> na-ebuga gị saịtị ahụ abanyela. Mbanye ahụ dị n'ime njikọ n'onwe ya, ọ bụghị cookie ma ọ bụ ihe ọ bụla a na-eziga n'onwe ya, ọ dịkwa naanị ka otu mbanye kpuchie saịtị ndị a metụtara - enweghị ihe a na-eso. Ịpụ na nke ọ bụla n'ime ha na-ewepụ gị na ha niile.
+	
 username [<aha onye ọrụ>]
 
 	O na-egosi aha onye ọrụ gị ma ọ bụ na-ahazi aha ọhụrụ.

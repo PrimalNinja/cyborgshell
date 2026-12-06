@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "Di wastong JSON.");
 define("ERR_NOTYETIMPLEMENTED", "Hindi pa naipapatupad.");
 define("ERR_PARAMETERSMISSING", "Nawawalang mga parameter.");
 define("ERR_PASSWORDINVALIDNEW", "Di wastong bagong password. Ang password ay dapat hindi bababa sa 8 karakter ang haba.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Di wastong nakaraang password.");
 define("ERR_REGISTRATION", "Error sa pagpaparehistro.");
 define("ERR_SHAREKEYINVALID", "Di wastong share key.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Hindi magagamit ang username.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "Ang %%COMMAND%% ay hindi nakatakda.");
+
+// projects
+define("MSG_PROJECTCREATED", "Nagawa ang proyektong '%%NAME%%'. I-type ang 'space %%NAME%%' para magtrabaho rito.");
+define("MSG_PROJECTS", "Ang iyong mga proyekto:");
+define("MSG_NOPROJECTS", "Wala ka pang mga proyekto. Gumawa ng isa gamit ang 'project <pangalan>'.");
+define("MSG_KEYREGISTERED", "Nairehistro si %%USERNAME%%.");
+define("MSG_TERMSNONE", "Walang mga tuntunin at kundisyon ang site na ito.");
+define("MSG_ZWTOFF", "Hindi naka-set up ang single login sa site na ito.");
+define("MSG_ZWTSITES", "Mga site na nagbabahagi ng iyong login (dadalhin ka ng sites <numero> doon na naka-login):");
+define("MSG_ZWTTHISSITE", "(ang site na ito)");
+define("ERR_PROJECTEXISTS", "Mayroon ka nang espasyong tinatawag na '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Wala kang proyektong tinatawag na '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Ang espasyong ito ay pambasa lamang.");
+define("ERR_ZWTHUBONLY", "Mag-log in sa hub: %%HUB%%");
+define("ERR_ZWTINVALID", "Hindi na balido ang login na iyon sa alinmang kaugnay na site.");
+define("ERR_COMMANDLOCKED", "Hindi available ang utos na iyon sa site na ito.");
+define("ERR_KEYINVALID", "Hindi kilala ang lagdang iyon.");
+define("ERR_KEYSIGNATURE", "Hindi magagamit ang lagda; gumawa ng iba.");
+define("ERR_JSCONNECT", "Nawala ang ligtas na koneksyon; muling kumokonekta.");
+define("ERR_TERMSREQUIRED", "Tanggapin ang mga tuntunin at kundisyon upang mag-sign up.");
+define("ERR_ZWTOFF", "Hindi naka-set up ang single login sa site na ito.");
 
 ?>

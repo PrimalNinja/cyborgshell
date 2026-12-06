@@ -34,6 +34,10 @@ help sharing
 
     O n ṣe afihan iranlọwọ nipa awọn ofin ti pinpin.
 
+help projects
+
+	Ó ṣe afihan iranlọwọ nipa awọn iṣẹ akanṣe: awọn aaye faili tirẹ, bii awọn folda, ti o le pín.
+
 help about
 
     O n ṣe afihan diẹ ninu alaye nipa ọja yii.

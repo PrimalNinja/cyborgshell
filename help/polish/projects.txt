@@ -1,0 +1,31 @@
+Projekty
+
+Projekt to własna przestrzeń plików, jak folder: umieść program A w jednym projekcie, a program B w innym. Należy do ciebie, nikt się do niego nie loguje i tylko ty możesz go udostępnić.
+
+project <nazwa>
+
+	Tworzy projekt i dodaje go do twoich przestrzeni pod jego nazwą.
+
+projects
+
+	Wyświetla twoje projekty i komu każdy z nich jest udostępniony.
+
+space <nazwa>
+
+	Przechodzi do projektu (lub dowolnej twojej przestrzeni), aby w nim pracować. 'space home' zabiera cię z powrotem.
+
+grant <sharekey> <projekt>
+
+	Udostępnia twój projekt użytkownikowi, który dał ci klucz udostępniania. Pojawia się w jego przestrzeniach pod nazwą projektu.
+
+revoke <sharekey> <projekt>
+
+	Przestaje udostępniać twój projekt temu użytkownikowi.
+
+Przykład
+
+	1. Wilma chce pracować nad grą, którą ma Fred, więc wpisuje 'newkey fredsgame' i daje klucz użytkownikowi Fred.
+	2. Fred wpisuje 'grant <sharekey> gameA'.
+	3. Wilma wpisuje 'space gameA' i pracuje nad grą razem z Fred.
+
+Tylko właściciel może udostępnić projekt lub przestać go udostępniać; nikt inny nie może udostępnić go dalej ani go usunąć.

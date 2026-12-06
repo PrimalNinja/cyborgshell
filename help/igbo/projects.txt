@@ -1,0 +1,31 @@
+Ọrụ
+
+Ọrụ bụ ohere faịlụ nke ya, dị ka nchekwa: tinye mmemme A n'otu ọrụ na mmemme B n'ọzọ. Ọ bụ nke gị, ọ dịghị onye na-abanye n'ime ya, naanị gị nwere ike ịkekọrịta ya.
+
+project <aha>
+
+	Na-emepụta ọrụ ma tinye ya n'ime ohere gị site n'aha ya.
+
+projects
+
+	Na-edepụta ọrụ gị na ndị e kekọrịtara nke ọ bụla.
+
+space <aha>
+
+	Na-abanye n'ọrụ (ma ọ bụ ohere ọ bụla nke gị) iji rụọ ọrụ n'ime ya. 'space home' na-akpọghachi gị.
+
+grant <igodo nkekọrịta> <ọrụ>
+
+	Na-ekekọrịta ọrụ gị na onye ọrụ nyere gị igodo nkekọrịta. Ọ na-apụta n'ime ohere ya site n'aha ọrụ ahụ.
+
+revoke <igodo nkekọrịta> <ọrụ>
+
+	Na-akwụsị ịkekọrịta ọrụ gị na onye ọrụ ahụ.
+
+Ọmụmaatụ
+
+	1. Wilma chọrọ ịrụ ọrụ n'egwuregwu Fred, ya mere ọ pịa 'newkey fredsgame' ma nye Fred igodo nkekọrịta.
+	2. Fred pịa 'grant <igodo nkekọrịta> gameA'.
+	3. Wilma pịa 'space gameA' ma soro Fred rụọ ọrụ n'egwuregwu ahụ.
+
+Naanị onye nwe ya nwere ike ịkekọrịta ọrụ ma ọ bụ ịkwụsị ịkekọrịta ya; ọ dịghị onye ọzọ nwere ike ịkekọrịta ya ọzọ ma ọ bụ wepụ ya.

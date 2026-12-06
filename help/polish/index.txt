@@ -34,6 +34,10 @@ help sharing
 
 	Wyświetla pomoc dotyczącą poleceń udostępniania.
 
+help projects
+
+	Pokazuje pomoc dotyczącą projektów: własnych przestrzeni plików, jak foldery, które możesz udostępniać.
+
 help about
 
 	Wyświetla informacje o tym produkcie.

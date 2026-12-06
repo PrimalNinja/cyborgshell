@@ -1,0 +1,31 @@
+Projekty
+
+Projekt je vlastní souborový prostor, jako složka: program A dejte do jednoho projektu a program B do druhého. Patří vám, nikdo se do něj nepřihlašuje a sdílet ho můžete jen vy.
+
+project <název>
+
+	Vytvoří projekt a přidá ho do vašich prostorů pod jeho názvem.
+
+projects
+
+	Vypíše vaše projekty a s kým je každý sdílen.
+
+space <název>
+
+	Přejde do projektu (nebo kteréhokoli vašeho prostoru), abyste v něm pracovali. 'space home' vás vrátí zpět.
+
+grant <sharekey> <projekt>
+
+	Nasdílí váš projekt uživateli, který vám dal sdílecí klíč. Objeví se v jeho prostorech pod názvem projektu.
+
+revoke <sharekey> <projekt>
+
+	Přestane sdílet váš projekt s tímto uživatelem.
+
+Příklad
+
+	1. Wilma chce pracovat na hře, kterou má Fred, a tak zadá 'newkey fredsgame' a dá klíč uživateli Fred.
+	2. Fred zadá 'grant <sharekey> gameA'.
+	3. Wilma zadá 'space gameA' a pracuje na hře s uživatelem Fred.
+
+Projekt může sdílet nebo sdílení zrušit jen jeho vlastník; nikdo jiný ho nemůže sdílet dál ani odstranit.

@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON adịghị mma.");
 define("ERR_NOTYETIMPLEMENTED", "Emeghị ya ruo ugbu a.");
 define("ERR_PARAMETERSMISSING", "Parameta efu.");
 define("ERR_PASSWORDINVALIDNEW", "Okwuntughe ọhụrụ adịghị mma. Okwuntughe ga-abụ opekata mpe 8 mkpụrụedemede.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Okwuntughe gara aga adịghị mma.");
 define("ERR_REGISTRATION", "Njehie ndebanye.");
 define("ERR_SHAREKEYINVALID", "Igodo ịkekọrịta adịghị mma.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Aha onye ọrụ adịghị.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% adịghị akọwapụtara.");
+
+// projects
+define("MSG_PROJECTCREATED", "E mepụtala ọrụ '%%NAME%%'. Pịa 'space %%NAME%%' iji rụọ ọrụ n'ime ya.");
+define("MSG_PROJECTS", "Ọrụ gị:");
+define("MSG_NOPROJECTS", "Ị nweghị ọrụ ọ bụla ugbu a. Mepụta otu site na 'project <aha>'.");
+define("MSG_KEYREGISTERED", "Edebanyela %%USERNAME%%.");
+define("MSG_TERMSNONE", "Saịtị a enweghị usoro na ọnọdụ.");
+define("MSG_ZWTOFF", "Edoghị mbanye otu na saịtị a.");
+define("MSG_ZWTSITES", "Saịtị ndị na-ekekọrịta mbanye gị (sites <nọmba> na-ebuga gị ebe ahụ abanyela):");
+define("MSG_ZWTTHISSITE", "(saịtị a)");
+define("ERR_PROJECTEXISTS", "Ị nweelarị ohere a na-akpọ '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Ị nweghị ọrụ a na-akpọ '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Ohere a bụ naanị maka ịgụ.");
+define("ERR_ZWTHUBONLY", "Banye na saịtị isi: %%HUB%%");
+define("ERR_ZWTINVALID", "Mbanye ahụ adịghị arụ ọrụ na saịtị ọ bụla metụtara.");
+define("ERR_COMMANDLOCKED", "Iwu ahụ adịghị na saịtị a.");
+define("ERR_KEYINVALID", "Amataghị mbinye aka ahụ.");
+define("ERR_KEYSIGNATURE", "Mbinye aka a agaghị arụ ọrụ; mepụta ọzọ.");
+define("ERR_JSCONNECT", "Njikọ nchekwa furu efu; na-ejikọghachi.");
+define("ERR_TERMSREQUIRED", "Nabata usoro na ọnọdụ iji debanye aha.");
+define("ERR_ZWTOFF", "Edoghị mbanye otu na saịtị a.");
 
 ?>

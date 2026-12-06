@@ -1,0 +1,1086 @@
+function chatgpt_xfrm(objAPI_a, objGlobals_a, objXFrmAPI_a, strArgs_a, cb_a)
+{
+	var m_TRANSFORMER = 'chatgpt';	// lowercase for provider settings
+
+	console.log(m_TRANSFORMER + " plugin called with:");
+	console.log("objAPI_a:", typeof objAPI_a);
+	console.log("objGlobals_a:", typeof objGlobals_a);
+	console.log("objXFrmAPI_a:", typeof objXFrmAPI_a);
+	console.log("strArgs_a:", strArgs_a);
+	console.log("cb_a:", typeof cb_a);
+
+	var m_DEFAULTTIMEOUT = 120;	// in seconds
+	var m_MAXSESSIONSIZE = 256; // megabytes
+	var m_MAXPROMPTSIZE = 100000; // characters
+
+	var m_EDIT_HEX = "hex";
+	var m_EDIT_TEXT = "text";
+
+	var api = objAPI_a;
+	var globals = objGlobals_a;
+	var xfrmapi = objXFrmAPI_a;
+
+	// Concatenate all input sources
+	var m_strRaw = '';
+	var m_arrCode = [];
+	var m_strSourceFilenames = '';
+
+	// helpers
+	function endsWith(str_a, strSuffix_a) 
+	{
+		return str_a.indexOf(strSuffix_a, str_a.length - strSuffix_a.length) !== -1;
+	}
+
+	function startsWith(str_a, strPrefix_a) 
+	{
+		return str_a.indexOf(strPrefix_a) === 0;
+	}
+
+	if (xfrmapi.sources && xfrmapi.sources.length > 0) 
+	{
+		var blnRenumber = xfrmapi.sources.length > 1;
+		var intLineNumber = 10;
+		
+		for (var intI = 0; intI < xfrmapi.sources.length; intI++) 
+		{
+			var objSource = xfrmapi.sources[intI];
+			
+			// Concatenate raw (binary or text string)
+			if (objSource.raw)
+			{
+				if (intI > 0)  // input is text, so we need a \n
+				{
+					m_strRaw += '\n';
+				}
+				m_strRaw += objSource.raw;
+			}
+			
+			// Concatenate cd arrays
+			if (objSource.cd)
+			{
+				for (var intJ = 0; intJ < objSource.cd.length; intJ++)
+				{
+					if (blnRenumber)
+					{
+						var objLine = {
+							ln: intLineNumber,
+							lc: objSource.cd[intJ].lc
+						};
+						m_arrCode.push(objLine);
+						intLineNumber += 10;
+					}
+					else
+					{
+						m_arrCode.push(objSource.cd[intJ]);
+					}
+				}
+			}
+			
+			// Build filename list for messages
+			if (intI > 0)
+			{
+				m_strSourceFilenames += ', ';
+			}
+			m_strSourceFilenames += (objSource.fn || 'Unnamed File');
+		}
+	} 
+	else 
+	{
+		// Single source (backwards compatibility)
+		m_strRaw = xfrmapi.raw || '';
+		m_arrCode = xfrmapi.cd || [];
+		m_strSourceFilenames = xfrmapi.sfn || 'Source';
+	}
+	
+	var m_strArgs = strArgs_a;
+
+	var m_strOverrideProvider = null;
+	var m_strOverrideSession = null;
+	var m_strProcessedArgs = strArgs_a;
+
+	var m_strProvider = '';
+	var m_strAPIKey = '';
+	var m_strEndpoint = '';
+	var m_strFlavour = '';
+	var m_strModel = '';
+	var m_strParallel = '';
+	var m_strMaxTokens = '';
+	var m_strTemperature = '';
+	var m_strProxy = '';
+	var m_strJSONBearer = '';
+	
+	if (strArgs_a && strArgs_a.trim().length > 0)
+	{
+		var parts = strArgs_a.trim().split(' ');
+
+		// First word is always provider when args provided
+		m_strOverrideProvider = parts[0];
+
+		// Check if second part is session (ends with colon)
+		if (parts.length > 1 && endsWith(parts[1], ':'))
+		{
+			m_strOverrideSession = parts[1].slice(0, -1); // remove colon
+			m_strProcessedArgs = parts.slice(2).join(' '); // rest is prompt
+		}
+		else
+		{
+			m_strProcessedArgs = parts.slice(1).join(' '); // rest is prompt
+		}
+
+		// Update m_strArgs to be the processed prompt only
+		m_strArgs = m_strProcessedArgs;
+	}
+
+	// helpers
+
+	function loadProviderSettings(strProvider_a, cb_a)
+	{
+		// Load provider-specific configs
+		api.getAPIKey(strProvider_a, function(strAPIKey_a)
+		{
+			api.loadLocalData(strProvider_a + '-endpoint', function(strEndpoint_a)
+			{
+				api.loadLocalData(strProvider_a + '-flavour', function(strFlavour_a)
+				{
+					api.loadLocalData(strProvider_a + '-model', function(strModel_a)
+					{
+						api.loadLocalData(strProvider_a + '-parallel', function(strParallel_a)
+						{
+							api.loadLocalData(strProvider_a + '-maxtokens', function(strMaxTokens_a)
+							{
+								api.loadLocalData(strProvider_a + '-temperature', function(strTemperature_a)
+								{
+									api.loadLocalData(strProvider_a + '-proxy', function(strProxy_a)
+									{
+										api.loadLocalData(strProvider_a + '-jsonbearer', function(strJSONBearer_a)
+										{
+											if ((strProvider_a !== null && strProvider_a.length > 0) &&
+											(strEndpoint_a !== null && strEndpoint_a.length > 0) &&
+											(strModel_a !== null && strModel_a.length > 0))
+											{
+												m_strProvider = strProvider_a;
+												m_strAPIKey = strAPIKey_a;
+												m_strEndpoint = strEndpoint_a;
+												m_strFlavour = strFlavour_a;
+												m_strModel = strModel_a;
+												m_strParallel = strParallel_a;
+												m_strMaxTokens = strMaxTokens_a;
+												m_strTemperature = strTemperature_a;
+												m_strProxy = strProxy_a;
+												m_strJSONBearer = strJSONBearer_a;
+
+												cb_a();
+											}
+											else
+											{
+												api.errorOutput('Transformer ' + m_TRANSFORMER + ' is not configured for provider: ' + strProvider_a);
+											}
+										});
+									});
+								});
+							});
+						});
+					});
+				});
+			});
+		});
+	}
+
+	function addToProviderQueue(fnExecution_a)
+	{
+		// Initialize global queue structure
+		if (!globals.providerQueues)
+		{
+			globals.providerQueues = {};
+		}
+
+		if (!globals.providerQueues[m_strProvider])
+		{
+			globals.providerQueues[m_strProvider] = {
+				queue: [],
+				processing: false
+			};
+		}
+
+		var objQueue = globals.providerQueues[m_strProvider];
+
+		// Add to queue
+		objQueue.queue.push(fnExecution_a);
+
+		// Process if not already processing
+		if (!objQueue.processing)
+		{
+			processNextInQueue();
+		}
+	}
+
+	function addToSession(strSessionID_a, strText_a)
+	{
+		if (!globals.chatgpt.sessions[strSessionID_a])
+		{
+			globals.chatgpt.sessions[strSessionID_a] = [];
+		}
+
+		var arrSession = globals.chatgpt.sessions[strSessionID_a];
+		var intTextSize = strText_a.length * 2; // 2 bytes per character (UTF-16)
+		var intMaxSizeBytes = m_MAXSESSIONSIZE * 1024 * 1024; // Convert MB to bytes
+
+		// Add new text
+		arrSession.push(strText_a);
+		globals.chatgpt.sessionsize += intTextSize;
+
+		// Remove oldest entries if we exceed the total size limit
+		while (globals.chatgpt.sessionsize > intMaxSizeBytes)
+		{
+			var blnRemovedAny = false;
+
+			// Find the session with the oldest entry and remove it
+			var strOldestSessionID = null;
+			var intOldestIndex = -1;
+
+			for (var strSessionKey in globals.chatgpt.sessions)
+			{
+				var arrCurrentSession = globals.chatgpt.sessions[strSessionKey];
+				if (arrCurrentSession.length > 0)
+				{
+					// Use array index as timestamp (first added = oldest)
+					if (strOldestSessionID === null || intOldestIndex === -1)
+					{
+						strOldestSessionID = strSessionKey;
+						intOldestIndex = 0;
+					}
+				}
+			}
+
+			// Remove the oldest entry
+			if (strOldestSessionID && globals.chatgpt.sessions[strOldestSessionID].length > 0)
+			{
+				var strRemovedText = globals.chatgpt.sessions[strOldestSessionID].shift();
+				var intRemovedSize = strRemovedText.length * 2;
+				globals.chatgpt.sessionsize -= intRemovedSize;
+				blnRemovedAny = true;
+
+				// Clean up empty sessions
+				if (globals.chatgpt.sessions[strOldestSessionID].length === 0)
+				{
+					delete globals.chatgpt.sessions[strOldestSessionID];
+				}
+			}
+
+			// Safety break to avoid infinite loops
+			if (!blnRemovedAny)
+			{
+				break;
+			}
+		}
+	}
+
+	function processNextInQueue()
+	{
+		var objQueue = globals.providerQueues[m_strProvider];
+
+		if (objQueue.queue.length === 0)
+		{
+			objQueue.processing = false;
+			return;
+		}
+
+		objQueue.processing = true;
+		var fnNext = objQueue.queue.shift();
+
+		// Execute with completion callback
+		fnNext(function()
+		{
+			// After completion, process next with optional delay
+			setTimeout(function()
+			{
+				processNextInQueue();
+			}, 500); // 500ms delay for rate limiting
+		});
+	}
+
+	function getSessionContext(strSessionID_a, intMaxSize_a)
+	{
+		var strResult = '';
+
+		if (globals.chatgpt.sessions[strSessionID_a])
+		{
+			var arrSession = globals.chatgpt.sessions[strSessionID_a];
+			var strContext = '';
+
+			for (var intI = arrSession.length - 1; intI >= 0; intI--)
+			{
+				var strEntry = arrSession[intI];
+				if (strContext.length + strEntry.length > intMaxSize_a)
+				{
+					break;
+				}
+				strContext = strEntry + '\n' + strContext;
+			}
+
+			strResult = strContext.trim();
+		}
+
+		return strResult;
+	}
+
+	function toBoolean(str_a)
+	{
+		var strResult = str_a;
+		if (strResult === undefined || strResult === null) { strResult = 'N'; }
+
+		strResult = strResult.toUpperCase();
+
+		return (strResult === 'Y' || strResult === 'YES' || strResult === 'T' || strResult === 'TRUE' ||
+		strResult === '1' || strResult === 'ON' || strResult === 'ENABLE' || strResult === 'ENABLED');
+	}
+
+	// call chatgpt
+
+	function invokeChatGPT(strPrompt_a, strSessionContext_a, cbInternal_a)
+	{
+		// defaults
+		var strFlavour = m_strFlavour;
+		if (!strFlavour || strFlavour.length === 0) { strFlavour = "chatgpt"; }
+
+		var strMaxTokens = m_strMaxTokens;
+		if (!strMaxTokens || strMaxTokens.length === 0) { strMaxTokens = "2000"; }
+
+		var strTemperature = m_strTemperature;
+		if (!strTemperature || strTemperature.length === 0) { strTemperature = ""; }	// blank: left to the model (newer Claude and OpenAI models reject a temperature)
+
+		var strProxy = m_strProxy;
+		if (!strProxy || strProxy.length === 0) { strProxy = ""; }
+
+		var strEndpoint = m_strEndpoint;
+
+		if (strProxy.length > 0)
+		{
+			strEndpoint = strProxy + strEndpoint;
+		}
+
+		var arrMessages = [];
+
+		if (strSessionContext_a && strSessionContext_a.length > 0)
+		{
+			arrMessages.push({
+				role: 'system',
+				content: 'Context:\n' + strSessionContext_a
+			});
+		}
+
+		arrMessages.push({
+			role: 'user',
+			content: strPrompt_a
+		});
+
+		var objFlavour;
+		var objHeaders;
+		var objPayload;
+		if (strFlavour.toLowerCase() === 'claude')
+		{
+			// Claude takes the context as the top-level system prompt, a "system" message is rejected
+			var strSystemMessage = '';
+			var arrUserMessages = [];
+			for (var intI = 0; intI < arrMessages.length; intI++)
+			{
+				if (arrMessages[intI].role === 'system')
+				{
+					strSystemMessage = arrMessages[intI].content;
+				}
+				else
+				{
+					arrUserMessages.push(arrMessages[intI]);
+				}
+			}
+
+			objPayload = {
+				model: m_strModel,
+				max_tokens: parseInt(strMaxTokens, 10),
+				messages: arrUserMessages
+			};
+
+			if (strSystemMessage.length > 0)
+			{
+				objPayload.system = strSystemMessage;
+			}
+
+			if (strTemperature.length > 0)
+			{
+				objPayload.temperature = parseFloat(strTemperature);
+			}
+
+			if (toBoolean(m_strJSONBearer))
+			{
+				objPayload.bearer = m_strAPIKey;		// <-- avoid CORS problems
+			}
+
+			objHeaders = {
+				'x-api-key': m_strAPIKey,
+				'Content-Type': 'application/json',
+				'anthropic-version': '2023-06-01',
+				'anthropic-dangerous-direct-browser-access': 'true'
+			};
+
+			objFlavour = {
+				url: strEndpoint,
+				method: 'POST',
+				headers: objHeaders,
+				data: JSON.stringify(objPayload),
+				timeout: (m_DEFAULTTIMEOUT * 1000)
+			};
+		}
+		else if (strFlavour.toLowerCase() === 'gemini')
+		{
+			var strFullPrompt = strPrompt_a;
+			if (strSessionContext_a && strSessionContext_a.length > 0) {
+				strFullPrompt = 'Context:\n' + strSessionContext_a + '\n\nUser: ' + strPrompt_a;
+			}
+
+			objPayload = {
+				"contents": [
+					{
+						"role": "user",
+						"parts": [
+							{
+								"text": strFullPrompt  // ← FIX: Use full prompt with context
+							}
+						]
+					}
+				],
+				"generationConfig":
+				{
+					"maxOutputTokens": parseInt(strMaxTokens, 10)
+				}
+			};
+
+			// Correct header syntax
+			objHeaders = {
+				'Content-Type': 'application/json'
+			};
+
+			if (strTemperature.length > 0)
+			{
+				objPayload.generationConfig.temperature = parseFloat(strTemperature);
+			}
+
+			// the model named in the endpoint follows the model setting
+			if (m_strModel && m_strModel.length > 0)
+			{
+				strEndpoint = strEndpoint.replace(/\/models\/[^\/:?&]+:generateContent/, '/models/' + m_strModel + ':generateContent');
+			}
+
+			strEndpoint = strEndpoint + '?key=' + m_strAPIKey;
+
+			objFlavour = {
+				url: strEndpoint,
+				method: 'POST',
+				headers: objHeaders,
+				data: JSON.stringify(objPayload),
+				timeout: (m_DEFAULTTIMEOUT * 1000),
+				dataType: 'json'
+			};
+		}
+		else
+		{
+			objPayload = {
+				model: m_strModel,
+				messages: arrMessages
+			};
+
+			// api.openai.com takes max_completion_tokens (GPT-5 and later reject max_tokens), other compatible servers (e.g. ollama) take max_tokens
+			if (strEndpoint.indexOf('api.openai.com') !== -1)
+			{
+				objPayload.max_completion_tokens = parseInt(strMaxTokens, 10);
+			}
+			else
+			{
+				objPayload.max_tokens = parseInt(strMaxTokens, 10);
+			}
+
+			if (strTemperature.length > 0)
+			{
+				objPayload.temperature = parseFloat(strTemperature);
+			}
+
+			if (toBoolean(m_strJSONBearer))
+			{
+				objPayload.bearer = m_strAPIKey;		// <-- avoid CORS problems
+			}
+
+			objHeaders = {
+				'Content-Type': 'application/json'
+			};
+
+			if (m_strAPIKey !== null && m_strAPIKey.length > 0)
+			{
+				objHeaders['Authorization'] = 'Bearer ' + m_strAPIKey;
+			}
+
+			objFlavour = {
+				url: strEndpoint,
+				method: 'POST',
+				headers: objHeaders,
+				data: JSON.stringify(objPayload),
+				timeout: (m_DEFAULTTIMEOUT * 1000)
+			};
+		}
+
+		var strResponse;
+		api.ajax(objFlavour).done(function(objResponse_a)
+		{
+			if (strFlavour.toLowerCase() === 'claude')
+			{
+				if (objResponse_a.content && objResponse_a.content.length > 0)
+				{
+					strResponse = '';
+					for (var intBlock = 0; intBlock < objResponse_a.content.length; intBlock++)
+					{
+						if (objResponse_a.content[intBlock].type === 'text')
+						{
+							strResponse += objResponse_a.content[intBlock].text;
+						}
+					}
+					cbInternal_a(null, strResponse);
+				}
+				else
+				{
+					cbInternal_a('No response from ' + m_strProvider, null);
+				}
+			}
+else if (strFlavour.toLowerCase() === 'gemini')
+{
+    console.log('Gemini response:', objResponse_a);
+    
+    // Gemini 2.5+ response handling
+    // New format: candidates[0].content.parts[0].text
+    // OR: candidates[0].text (direct text property)
+    if (objResponse_a.candidates && objResponse_a.candidates.length > 0)
+    {
+        var objCandidate = objResponse_a.candidates[0];
+        
+        // Try new format: content.parts[0].text
+        if (objCandidate.content && 
+            objCandidate.content.parts && 
+            objCandidate.content.parts.length > 0 &&
+            objCandidate.content.parts[0].text)
+        {
+            strResponse = '';
+            for (var intPart = 0; intPart < objCandidate.content.parts.length; intPart++)
+            {
+                if (objCandidate.content.parts[intPart].text && !objCandidate.content.parts[intPart].thought)
+                {
+                    strResponse += objCandidate.content.parts[intPart].text;
+                }
+            }
+            cbInternal_a(null, strResponse);
+        }
+        // Try alternate format: direct text property
+        else if (objCandidate.text)
+        {
+            strResponse = objCandidate.text;
+            cbInternal_a(null, strResponse);
+        }
+        // Try message property
+        else if (objCandidate.message && objCandidate.message.content)
+        {
+            strResponse = objCandidate.message.content;
+            cbInternal_a(null, strResponse);
+        }
+        else
+        {
+            console.error('Gemini unexpected format:', objCandidate);
+            cbInternal_a('No response from ' + m_strProvider + ' - unexpected format', null);
+        }
+    }
+    else
+    {
+        cbInternal_a('No response from ' + m_strProvider, null);
+    }
+}
+			else
+			{
+				if (objResponse_a.choices && objResponse_a.choices.length > 0)
+				{
+					strResponse = objResponse_a.choices[0].message.content;
+					cbInternal_a(null, strResponse);
+				}
+				else
+				{
+					cbInternal_a('No response from ' + m_strProvider, null);
+				}
+			}
+		}).fail(function(objXHR_a, strStatus_a, strError_a)
+		{
+			var strErrorMessage = m_strProvider + ' API error: ';
+			if (objXHR_a.responseJSON && objXHR_a.responseJSON.error)
+			{
+				strErrorMessage += objXHR_a.responseJSON.error.message;
+			}
+			else if (strStatus_a === 'timeout')
+			{
+				strErrorMessage += 'Request timed out';
+			}
+			else
+			{
+				strErrorMessage += strStatus_a + ' - ' + strError_a;
+			}
+			cbInternal_a(strErrorMessage, null);
+		});
+	}
+
+	// prompt setup
+
+	function invokeChatGPTWithArgs(cb_a)
+	{
+		var blnParallel = toBoolean(m_strParallel);
+
+		// Initialize session storage
+		if (!globals.chatgpt)
+		{
+			globals.chatgpt = {};
+		}
+
+		if (!globals.chatgpt.sessions)
+		{
+			globals.chatgpt.sessionsize = 0;
+			globals.chatgpt.sessions = {};
+		}
+
+		function executeTransform(cbComplete_a)
+		{
+			var strSessionContext = '';
+			if (m_strOverrideSession)
+			{
+				console.log('session:' + m_strOverrideSession);
+				var intPromptSize = m_strArgs.length + 100; // rough estimate
+				var intAvailableSpace = m_MAXPROMPTSIZE - intPromptSize;
+				strSessionContext = getSessionContext(m_strOverrideSession, intAvailableSpace);
+			}
+
+			var strPromptPrefix =
+			"Do not include any explanation." +
+			" Do not use Markdown, code fences, triple backticks, or any markup unless I specifically ask for it." +
+			" Output only plain code." +
+			" " + m_strArgs + " ";
+
+			var strPrompt = strPromptPrefix;
+			if (m_strRaw && m_strRaw.trim().length > 0)
+			{
+				strPrompt += "\n" + m_strRaw;
+			}
+
+			invokeChatGPT(strPrompt, strSessionContext, function(strError_a, strResponse_a)
+			{
+				var strSessionToSave = m_strOverrideSession || 'default';
+
+				if (strSessionToSave && !strError_a)
+				{
+					addToSession(strSessionToSave, 'PROMPT: ' + strPrompt);
+					addToSession(strSessionToSave, 'RESPONSE: ' + strResponse_a);
+				}
+
+				if ($.isFunction(cb_a))
+				{
+					cb_a({
+						mte: m_EDIT_TEXT,
+						raw: strError_a ? ('Error: ' + strError_a) : strResponse_a,
+						cd: null,
+						message: strError_a ? '' : m_strProvider + ' processed argument prompt ' + m_strArgs,
+						error: strError_a || ''
+					});
+				}
+
+				// Signal completion for queue processing
+				if ($.isFunction(cbComplete_a))
+				{
+					cbComplete_a();
+				}
+			});
+		}
+
+		if (blnParallel)
+		{
+			// Direct execution (parallel)
+			executeTransform();
+		}
+		else
+		{
+			// Queue execution (sequential)
+			addToProviderQueue(executeTransform);
+		}
+	}
+
+	function invokeChatGPTWithScan(cb_a)
+	{
+		var blnParallel = toBoolean(m_strParallel);
+
+		function executeTransform(cbComplete_a)
+		{
+
+			var strPromptPrefix =
+			"Do not include any explanation." +
+			" Do not use Markdown, code fences, triple backticks, or any markup unless I specifically ask for it." +
+			" Output only plain code.";
+
+			// Initialize session storage
+			if (!globals)
+			{
+				globals = {};
+			}
+
+			if (!globals.chatgpt)
+			{
+				globals.chatgpt = {};
+			}
+
+			if (!globals.chatgpt.sessions)
+			{
+				globals.chatgpt.sessionsize = 0;
+				globals.chatgpt.sessions = {};
+			}
+
+			var arrLines = m_strRaw.split('\n');
+
+			// FIRST SCAN: Process session commands and collect session data
+			var blnAIIgnore = false;
+			var blnInPromptBlock = false;  // NEW: Track if we're inside a prompt block
+			var blnInSession = false;
+			var intI;
+			var intJ;
+			var strSessionID;
+			var strCurrentSessionID = null;
+			var strLine;
+			var strSessionData = '';
+			var strTrimmedLine;
+
+			for (intI = 0; intI < arrLines.length; intI++)
+			{
+				strLine = arrLines[intI];
+				strTrimmedLine = strLine.trim();
+
+				if (endsWith(strTrimmedLine, 'AI IGNORE'))
+				{
+					blnAIIgnore = true;
+				}
+				else if (strTrimmedLine.indexOf('AI SESSION CLEAR') === 0)
+				{
+					var tokens = strTrimmedLine.split(' ');
+					if (tokens.length === 3 && tokens[2].length > 0)
+					{
+						// AI SESSION CLEAR <blah> - clear single session
+						strSessionID = tokens[2];
+						if (globals.chatgpt.sessions[strSessionID])
+						{
+							for (intJ = 0; intJ < globals.chatgpt.sessions[strSessionID].length; intJ++)
+							{
+								globals.chatgpt.sessionsize -= globals.chatgpt.sessions[strSessionID][intJ].length * 2;
+							}
+							globals.chatgpt.sessions[strSessionID] = [];
+						}
+					}
+					else
+					{
+						// AI SESSION CLEAR - clear all sessions
+						for (var sess in globals.chatgpt.sessions)
+						{
+							if (globals.chatgpt.sessions.hasOwnProperty(sess))
+							{
+								for (intJ = 0; intJ < globals.chatgpt.sessions[sess].length; intJ++)
+								{
+									globals.chatgpt.sessionsize -= globals.chatgpt.sessions[sess][intJ].length * 2;
+								}
+								globals.chatgpt.sessions[sess] = [];
+							}
+						}
+					}
+				}
+				else if (startsWith(strTrimmedLine, 'AI SESSION START '))
+				{
+					strSessionID = strTrimmedLine.substring(17).trim();
+					strCurrentSessionID = strSessionID;
+					blnInSession = true;
+					strSessionData = '';
+				}
+				else if (startsWith(strTrimmedLine, 'AI SESSION END '))
+				{
+					strSessionID = strTrimmedLine.substring(15).trim();
+					if (blnInSession && strCurrentSessionID === strSessionID)
+					{
+						blnInSession = false;
+						// Add collected session data to global storage
+						if (strSessionData.trim())
+						{
+							addToSession(strSessionID, strSessionData.trim());
+						}
+						strCurrentSessionID = null;
+						strSessionData = '';
+					}
+				}
+				else if (startsWith(strTrimmedLine, 'AI PROMPT START '))
+				{
+					if (blnInSession)
+					{
+						blnInPromptBlock = true;  // Mark that we're in a prompt block
+					}
+				}
+				else if (startsWith(strTrimmedLine, 'AI PROMPT END '))
+				{
+					if (blnInSession && blnInPromptBlock)
+					{
+						blnInPromptBlock = false;  // End of prompt block
+					}
+				}
+				else if (blnInSession && !blnInPromptBlock)
+				{
+					// Only collect session data if we're NOT inside a prompt block
+					if (strSessionData)
+					{
+						strSessionData += '\n';
+					}
+					strSessionData += strLine;
+				}
+			}
+
+			if (blnAIIgnore)
+			{
+				if ($.isFunction(cb_a))
+				{
+					cb_a({
+						raw: null,
+						cd: null,
+						message: '',
+						error: ''
+					});
+				}
+
+				if ($.isFunction(cbComplete_a))
+				{
+					cbComplete_a();
+				}
+				return;
+			}
+
+			// SECOND SCAN: Process ALL prompts (inside and outside sessions)
+			var arrPrompts = [];
+			var arrResult = [];
+			var blnInPrompt = false;
+			var intPromptStartLine = -1;
+			var strCurrentPrompt = '';
+			var strCurrentPromptSessionID = '';
+
+			for (intI = 0; intI < arrLines.length; intI++)
+			{
+				strLine = arrLines[intI];
+				strTrimmedLine = strLine.trim();
+
+				if (startsWith(strTrimmedLine, 'AI PROMPT START '))
+				{
+					var strRemainder = strTrimmedLine.substring(16);
+					var intSpaceIndex = strRemainder.indexOf(' ');
+
+					if (intSpaceIndex !== -1)
+					{
+						strCurrentPromptSessionID = strRemainder.substring(0, intSpaceIndex);
+						strCurrentPrompt = strRemainder.substring(intSpaceIndex + 1);
+					}
+					else
+					{
+						strCurrentPromptSessionID = strRemainder;
+						strCurrentPrompt = '';
+					}
+
+					blnInPrompt = true;
+					intPromptStartLine = intI;
+					arrResult.push(''); // Placeholder for response
+				}
+				else if (startsWith(strTrimmedLine, 'AI PROMPT END '))
+				{
+					strSessionID = strTrimmedLine.substring(14).trim();
+
+					if (blnInPrompt && strCurrentPromptSessionID === strSessionID)
+					{
+						arrPrompts.push({
+							prompt: strCurrentPrompt,
+							sessionID: strSessionID,
+							lineIndex: intPromptStartLine
+						});
+						blnInPrompt = false;
+						strCurrentPrompt = '';
+						strCurrentPromptSessionID = '';
+						intPromptStartLine = -1;
+					}
+					// Skip the AI PROMPT END line in output
+				}
+				else if (blnInPrompt)
+				{
+					if (strCurrentPrompt.length > 0)
+					{
+						strCurrentPrompt += '\n';
+					}
+					strCurrentPrompt += strLine;
+				}
+				else if (!startsWith(strTrimmedLine, 'AI SESSION'))
+				{
+					// Regular line (not a session or prompt command), keep as-is
+					arrResult.push(strLine);
+				}
+				// Skip all AI SESSION and AI PROMPT commands in output
+			}
+
+			if (arrPrompts.length === 0)
+			{
+				// No prompts found, return original content
+				if ($.isFunction(cb_a))
+				{
+					cb_a({
+						raw: m_strRaw,
+						cd: m_arrCode,
+						message: '',
+						error: ''
+					});
+				}
+
+				if ($.isFunction(cbComplete_a))
+				{
+					cbComplete_a();
+				}
+				return;
+			}
+
+			// Process prompts sequentially
+			var intCurrentPromptIndex = 0;
+			var arrResponses = [];
+
+			function processNextPrompt()
+			{
+				if (intCurrentPromptIndex >= arrPrompts.length)
+				{
+					// All prompts processed, build final result
+					var intResponseIndex = 0;
+					var strFinalResult = '';
+
+					for (var intI = 0; intI < arrResult.length; intI++)
+					{
+						if (arrResult[intI] === '')
+						{
+							// This is a placeholder for a response
+							if (intResponseIndex < arrResponses.length)
+							{
+								strFinalResult += arrResponses[intResponseIndex];
+								intResponseIndex++;
+							}
+						}
+						else
+						{
+							strFinalResult += arrResult[intI];
+						}
+
+						if (intI < arrResult.length - 1)
+						{
+							strFinalResult += '\n';
+						}
+					}
+
+					if ($.isFunction(cb_a))
+					{
+						cb_a({
+							mte: m_EDIT_TEXT,
+							raw: strFinalResult,
+							cd: null,
+							message: 'ChatGPT processed ' + arrPrompts.length + ' prompt(s)',
+							error: ''
+						});
+					}
+
+					if ($.isFunction(cbComplete_a))
+					{
+						cbComplete_a();
+					}
+					return;
+				}
+
+				var objCurrentPrompt = arrPrompts[intCurrentPromptIndex];
+
+				// Calculate available space for session context
+				var intPromptSize = (strPromptPrefix + objCurrentPrompt.prompt).length;
+				var intAvailableSpace = m_MAXPROMPTSIZE - intPromptSize;
+
+				// Get session context if available
+				var strSessionContext = '';
+				if (objCurrentPrompt.sessionID && intAvailableSpace > 0)
+				{
+					strSessionContext = getSessionContext(objCurrentPrompt.sessionID, intAvailableSpace);
+				}
+
+				invokeChatGPT(strPromptPrefix + objCurrentPrompt.prompt, strSessionContext, function(strError_a, strResponse_a)
+				{
+					if (strError_a)
+					{
+						arrResponses.push('Error: ' + strError_a);
+					}
+					else
+					{
+						arrResponses.push(strResponse_a);
+
+						// Add the prompt and response to the session for future context
+						if (objCurrentPrompt.sessionID)
+						{
+							addToSession(objCurrentPrompt.sessionID, 'PROMPT: ' + objCurrentPrompt.prompt);
+							addToSession(objCurrentPrompt.sessionID, 'RESPONSE: ' + strResponse_a);
+						}
+					}
+
+					intCurrentPromptIndex++;
+					processNextPrompt();
+				});
+			}
+
+			processNextPrompt();
+		}
+
+		if (blnParallel)
+		{
+			executeTransform();
+		}
+		else
+		{
+			addToProviderQueue(executeTransform);
+		}
+	}
+
+	api.loadLocalData(m_TRANSFORMER + '-provider', function(strProvider_a)
+	{
+		if (m_strOverrideProvider)
+		{
+			m_strOverrideProvider = m_strOverrideProvider.replace(/%PROVIDER%/g, strProvider_a);
+			loadProviderSettings(m_strOverrideProvider, function()
+			{
+				api.print('Provider: ' + m_strProvider);
+				if (m_strArgs !== null && m_strArgs.length > 0)
+				{
+					invokeChatGPTWithArgs(cb_a);
+				}
+				else
+				{
+					invokeChatGPTWithScan(cb_a);
+				}
+			});
+		}
+		else
+		{
+			loadProviderSettings(strProvider_a, function()
+			{
+				api.print('Provider: ' + m_strProvider);
+				if (m_strArgs !== null && m_strArgs.length > 0)
+				{
+					invokeChatGPTWithArgs(cb_a);
+				}
+				else
+				{
+					invokeChatGPTWithScan(cb_a);
+				}
+			});
+		}
+	});
+}

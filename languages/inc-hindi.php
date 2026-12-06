@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "अमान्य JSON।");
 define("ERR_NOTYETIMPLEMENTED", "अभी तक लागू नहीं किया गया है।");
 define("ERR_PARAMETERSMISSING", "पैरामीटर गायब हैं।");
 define("ERR_PASSWORDINVALIDNEW", "अमान्य नया पासवर्ड। पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "अमान्य पूर्व पासवर्ड।");
 define("ERR_REGISTRATION", "पंजीकरण त्रुटि।");
 define("ERR_SHAREKEYINVALID", "अमान्य शेयर कुंजी।");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "उपयोगकर्ता नाम उ�
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% परिभाषित नहीं है।");
+
+// projects
+define("MSG_PROJECTCREATED", "प्रोजेक्ट '%%NAME%%' बनाया गया। इसमें काम करने के लिए 'space %%NAME%%' टाइप करें।");
+define("MSG_PROJECTS", "आपके प्रोजेक्ट:");
+define("MSG_NOPROJECTS", "आपके पास अभी कोई प्रोजेक्ट नहीं है। 'project <नाम>' से एक बनाएं।");
+define("MSG_KEYREGISTERED", "%%USERNAME%% पंजीकृत हुआ।");
+define("MSG_TERMSNONE", "इस साइट की कोई नियम और शर्तें नहीं हैं।");
+define("MSG_ZWTOFF", "इस साइट पर एकल लॉगिन सेट नहीं है।");
+define("MSG_ZWTSITES", "आपका लॉगिन साझा करने वाली साइटें (sites <संख्या> आपको लॉगिन सहित वहाँ ले जाता है):");
+define("MSG_ZWTTHISSITE", "(यह साइट)");
+define("ERR_PROJECTEXISTS", "आपके पास पहले से '%%NAME%%' नाम का एक स्पेस है।");
+define("ERR_NOSUCHPROJECT", "आपके पास '%%NAME%%' नाम का कोई प्रोजेक्ट नहीं है।");
+define("ERR_SPACEREADONLY", "यह स्थान केवल पढ़ने के लिए है।");
+define("ERR_ZWTHUBONLY", "हब पर लॉगिन करें: %%HUB%%");
+define("ERR_ZWTINVALID", "वह लॉगिन किसी भी संबंधित साइट पर मान्य नहीं है।");
+define("ERR_COMMANDLOCKED", "यह कमांड इस साइट पर उपलब्ध नहीं है।");
+define("ERR_KEYINVALID", "यह हस्ताक्षर पहचाना नहीं गया।");
+define("ERR_KEYSIGNATURE", "हस्ताक्षर उपयोग योग्य नहीं है; दूसरा बनाएँ।");
+define("ERR_JSCONNECT", "सुरक्षित कनेक्शन टूट गया; पुनः कनेक्ट हो रहा है।");
+define("ERR_TERMSREQUIRED", "साइन अप करने के लिए नियम और शर्तें स्वीकार करें।");
+define("ERR_ZWTOFF", "इस साइट पर एकल लॉगिन सेट नहीं है।");
 
 ?>

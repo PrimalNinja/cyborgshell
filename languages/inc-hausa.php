@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON ba daidai ba ne.");
 define("ERR_NOTYETIMPLEMENTED", "Ba a aiwatar da shi har yanzu.");
 define("ERR_PARAMETERSMISSING", "Paramita ba ta nan.");
 define("ERR_PASSWORDINVALIDNEW", "Sabuwar kalmar sirri ba daidai ba ce. Kalmar sirri ya kamata ta kasance aƙalla haruffa 8.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Kalmar sirri ta baya ba daidai ba ce.");
 define("ERR_REGISTRATION", "Kuskuren rajista.");
 define("ERR_SHAREKEYINVALID", "Mabuɗin raba ba daidai ba ne.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Sunan mai amfani ba ya nan.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% ba a bayyana ba.");
+
+// projects
+define("MSG_PROJECTCREATED", "An ƙirƙiri aikin '%%NAME%%'. Rubuta 'space %%NAME%%' don yin aiki a ciki.");
+define("MSG_PROJECTS", "Ayyukanka:");
+define("MSG_NOPROJECTS", "Ba ka da wani aiki tukuna. Ƙirƙiri ɗaya da 'project <suna>'.");
+define("MSG_KEYREGISTERED", "An yi rajistar %%USERNAME%%.");
+define("MSG_TERMSNONE", "Wannan shafin ba shi da sharuɗɗa da ka'idoji.");
+define("MSG_ZWTOFF", "Ba a saita shiga guda ɗaya a wannan shafin ba.");
+define("MSG_ZWTSITES", "Shafukan da ke raba shigarka (sites <lamba> yana kai ka can a shige):");
+define("MSG_ZWTTHISSITE", "(wannan shafin)");
+define("ERR_PROJECTEXISTS", "Kana da wuri mai suna '%%NAME%%' tuni.");
+define("ERR_NOSUCHPROJECT", "Ba ka da wani aiki mai suna '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Wannan sararin karatu ne kawai.");
+define("ERR_ZWTHUBONLY", "Shiga daga babban shafin: %%HUB%%");
+define("ERR_ZWTINVALID", "Wannan shiga ba ta aiki a kowane shafi mai alaƙa.");
+define("ERR_COMMANDLOCKED", "Wannan umarni ba ya samuwa a wannan shafin.");
+define("ERR_KEYINVALID", "Ba a gane wannan sa hannu ba.");
+define("ERR_KEYSIGNATURE", "Ba za a iya amfani da sa hannun ba; ƙirƙiri wani.");
+define("ERR_JSCONNECT", "An rasa amintaccen haɗi; ana sake haɗawa.");
+define("ERR_TERMSREQUIRED", "Karɓi sharuɗɗa da ka'idoji don yin rajista.");
+define("ERR_ZWTOFF", "Ba a saita shiga guda ɗaya a wannan shafin ba.");
 
 ?>

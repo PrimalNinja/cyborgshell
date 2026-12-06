@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "Ongeldige JSON.");
 define("ERR_NOTYETIMPLEMENTED", "Nog niet geïmplementeerd.");
 define("ERR_PARAMETERSMISSING", "Ontbrekende parameters.");
 define("ERR_PASSWORDINVALIDNEW", "Ongeldig nieuw wachtwoord. Wachtwoord moet minimaal 8 tekens lang zijn.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Ongeldig vorig wachtwoord.");
 define("ERR_REGISTRATION", "Registratiefout.");
 define("ERR_SHAREKEYINVALID", "Ongeldige deel-sleutel.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Gebruikersnaam niet beschikbaar.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% is niet gedefinieerd.");
+
+// projects
+define("MSG_PROJECTCREATED", "Project '%%NAME%%' aangemaakt. Typ 'space %%NAME%%' om erin te werken.");
+define("MSG_PROJECTS", "Je projecten:");
+define("MSG_NOPROJECTS", "Je hebt nog geen projecten. Maak er een met 'project <naam>'.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% is geregistreerd.");
+define("MSG_TERMSNONE", "Deze site heeft geen voorwaarden.");
+define("MSG_ZWTOFF", "Eenmalig inloggen is op deze site niet ingesteld.");
+define("MSG_ZWTSITES", "Sites die uw login delen (sites <nummer> brengt u er ingelogd heen):");
+define("MSG_ZWTTHISSITE", "(deze site)");
+define("ERR_PROJECTEXISTS", "Je hebt al een ruimte met de naam '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Je hebt geen project met de naam '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Deze ruimte is alleen-lezen.");
+define("ERR_ZWTHUBONLY", "Log in op de hub: %%HUB%%");
+define("ERR_ZWTINVALID", "Die login is op geen enkele verwante site meer geldig.");
+define("ERR_COMMANDLOCKED", "Die opdracht is niet beschikbaar op deze site.");
+define("ERR_KEYINVALID", "Die handtekening wordt niet herkend.");
+define("ERR_KEYSIGNATURE", "De handtekening is niet bruikbaar; maak een andere.");
+define("ERR_JSCONNECT", "Beveiligde verbinding verbroken; opnieuw verbinden.");
+define("ERR_TERMSREQUIRED", "Accepteer de voorwaarden om je aan te melden.");
+define("ERR_ZWTOFF", "Eenmalig inloggen is op deze site niet ingesteld.");
 
 ?>

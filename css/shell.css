@@ -30,7 +30,7 @@ hr:first-of-type {
 hr:last-of-type {
     bottom: 48px !important;
     left: 0 !important;
-	margin-bottom: -10px !important; 
+    margin-bottom: -10px !important; 
     position: fixed !important;
     right: 0 !important;
     width: 100% !important;
@@ -68,13 +68,20 @@ a {
     width: 100%; 
 }
 
+/* =================================================================
+   DEFAULT MODE: Fixed positioning for OLPC/Standalone
+   ================================================================= */
+
 .gs-clicontainer { 
-    height: 99%; 
+    position: fixed;
+    bottom: 50px;
+    left: 0;
+    right: 0;
+    top: 40px;
     overflow-x: hidden; 
     overflow-y: auto; 
-    padding-bottom: 5px;
-    padding-top: 5px;
-    width: 100%; 
+    padding: 5px 10px;
+    width: auto;
 }
 
 .gs-clicontent { 
@@ -85,9 +92,39 @@ a {
 }
 
 .gs-clidesktop { 
+    position: fixed;
+    bottom: 50px;
+    left: 0;
+    right: 0;
+    top: 40px;
+}
+
+/* =================================================================
+   DESKTOP MODE: Remove positioning, use flexbox (like working version)
+   Applied when desktop.js adds 'desktop-mode' class
+   ================================================================= */
+
+body.desktop-mode .gs-clicontainer { 
+    position: static;  /* Explicitly set to static (no positioning) */
+    top: auto;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    height: 99%;
+    padding-bottom: 5px;
+    padding-top: 5px;
+    width: 100%;
+}
+
+body.desktop-mode .gs-clidesktop { 
+    position: static;  /* Explicitly set to static (no positioning) */
+    top: auto;
+    bottom: auto;
+    left: auto;
+    right: auto;
     display: flex; 
     flex-direction: column; 
-    height: calc(100vh - 94px); 
+    height: calc(100vh - 94px);
 }
 
 .gs-ocr-container { 
@@ -108,9 +145,9 @@ a {
     font-family: monospace; 
     font-size: 16px; 
     font-weight: bold; 
-	margin-top: 5px;
+    margin-top: 5px;
     overflow: hidden; 
-	padding-left: 10px;
+    padding-left: 10px;
     tab-size: 4; 
     white-space: pre-wrap; 
     width: 100%; 
@@ -127,11 +164,14 @@ a {
 
 @media only screen and (max-width: 650px) { 
     .gs-clicontainer { 
-        height: 90%; 
         padding-left: 3mm;
         padding-right: 3mm;
-	} 
-	
+    } 
+    
+    body.desktop-mode .gs-clicontainer {
+        height: 90%;
+    }
+    
     .gs-clitaskbar {
         position: fixed;
         bottom: 0;          
@@ -143,8 +183,123 @@ a {
 }
 
 @media only screen and (max-height: 650px) { 
-    .gs-clicontainer { 
+    body.desktop-mode .gs-clicontainer { 
         height: 85%; 
     } 
 }
+/* a locked-down site's gate (inc-lockdown.php "gate"): login / sign-up over the terminal until logged in */
+.gs-gate {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 30% 20%, rgba(0, 229, 255, 0.10), transparent 55%), radial-gradient(ellipse at 80% 80%, rgba(255, 215, 0, 0.10), transparent 50%), #04070f;
+    z-index: 50;
+    font-family: monospace;
+}
+.gs-gatepanel {
+    width: 420px;
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 24px);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 22px 24px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    border-radius: 14px;
+    box-shadow: 0 0 24px rgba(0, 229, 255, 0.18), inset 0 0 40px rgba(0, 0, 0, 0.5);
+    color: #FFD700;
+}
+.gs-gatetitle { font-size: 22px; font-weight: bold; letter-spacing: 2px; text-align: center; color: #FFD700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); margin-bottom: 14px; }
+.gs-gatetabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.gs-gatetab { flex: 1; text-align: center; padding: 8px 0; border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 8px; cursor: pointer; color: rgba(255, 215, 0, 0.7); }
+.gs-gatetabon { background: rgba(255, 215, 0, 0.15); color: #FFD700; border-color: #FFD700; }
+.gs-gatepage { display: flex; flex-direction: column; gap: 10px; }
+.gs-gateinput { box-sizing: border-box; width: 100%; padding: 10px 12px; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 229, 255, 0.4); border-radius: 8px; color: #fff; font-family: monospace; font-size: 14px; outline: none; }
+.gs-gateinput:focus { border-color: #00E5FF; box-shadow: 0 0 8px rgba(0, 229, 255, 0.4); }
+.gs-gatebutton { padding: 10px 12px; background: #FFD700; color: #000; border: 0; border-radius: 8px; font-family: monospace; font-weight: bold; font-size: 14px; cursor: pointer; }
+.gs-gatebutton:hover { background: #ffe14d; }
+.gs-gateterms { max-height: 160px; overflow: auto; padding: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 215, 0, 0.25); border-radius: 8px; color: #ddd; font-size: 12px; white-space: pre-wrap; }
+.gs-gateaccept { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: #ddd; cursor: pointer; }
+.gs-gatebutton:disabled { opacity: 0.4; cursor: default; }
+.gs-gatebutton:disabled:hover { background: #FFD700; }
+.gs-gatebuttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.gs-gatebuttons .gs-gatebutton { flex: 1; white-space: nowrap; }
+.gs-gateslots { display: flex; gap: 10px; }
+.gs-gateslot { flex: 1; box-sizing: border-box; min-height: 64px; padding: 10px; display: flex; align-items: center; justify-content: center; text-align: center; border: 1px dashed rgba(0, 229, 255, 0.6); border-radius: 8px; background: rgba(0, 0, 0, 0.45); color: #cdefff; font-size: 12px; cursor: pointer; word-break: break-all; }
+.gs-gateslot:hover { border-color: #00E5FF; }
+.gs-gateslotset { border-style: solid; border-color: #FFD700; color: #FFD700; }
+.gs-gatedim { opacity: 0.4; cursor: default; }
+.gs-gatehint { font-size: 11px; color: #9ab; text-align: center; }
+.gs-gatemessage { min-height: 18px; margin-top: 12px; font-size: 13px; text-align: center; }
 
+/* ============================================
+   TOOLBARS FITTED TO THEIR WIDTH (api.toolbarFit): the buttons that do not fit go under More
+   ============================================ */
+.gs-toolbarfitted {
+	display: flex;
+	flex-wrap: nowrap !important;
+	min-width: 0;
+}
+
+.gs-toolbarfitted > button,
+.gs-toolbarfitted > .btn {
+	flex: 0 0 auto;
+	white-space: nowrap;
+}
+
+.gs-toolbarmore {
+	position: relative;
+	flex: 0 0 auto;
+}
+
+.gs-toolbarmore-none {
+	display: none;
+}
+
+.gs-toolbarmore-button {
+	white-space: nowrap;
+}
+
+.gs-toolbarmore-menu {
+	display: none;
+	position: absolute;
+	top: 100%;
+	right: 0;
+	z-index: 9500;
+	margin-top: 4px;
+	padding: 6px;
+	min-width: 150px;
+	max-height: 60vh;
+	overflow-y: auto;
+	background: #0a1238;
+	border: 1px solid #FFD700;
+	border-radius: 6px;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.gs-toolbarmore-left .gs-toolbarmore-menu {
+	left: 0;
+	right: auto;
+}
+
+.gs-toolbarmore-open .gs-toolbarmore-menu {
+	display: block;
+}
+
+.gs-toolbarmore-menu > button,
+.gs-toolbarmore-menu > .btn {
+	display: block;
+	width: 100%;
+	margin: 0 0 4px 0;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.gs-toolbarmore-menu > :last-child {
+	margin-bottom: 0;
+}

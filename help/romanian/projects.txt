@@ -1,0 +1,31 @@
+Proiecte
+
+Un proiect este un spațiu de fișiere propriu, ca un dosar: puneți programul A într-un proiect și programul B în altul. Vă aparține, nimeni nu se autentifică în el și numai dvs. îl puteți partaja.
+
+project <nume>
+
+	Creează un proiect și îl adaugă în spațiile dvs. sub numele său.
+
+projects
+
+	Afișează proiectele dvs. și cu cine este partajat fiecare.
+
+space <nume>
+
+	Intră într-un proiect (sau în oricare dintre spațiile dvs.) pentru a lucra în el. 'space home' vă duce înapoi.
+
+grant <sharekey> <proiect>
+
+	Partajează proiectul dvs. cu utilizatorul care v-a dat cheia de partajare. Apare în spațiile acestuia sub numele proiectului.
+
+revoke <sharekey> <proiect>
+
+	Oprește partajarea proiectului dvs. cu acel utilizator.
+
+Exemplu
+
+	1. Wilma vrea să lucreze la jocul lui Fred, așa că tastează 'newkey fredsgame' și îi dă cheia lui Fred.
+	2. Fred tastează 'grant <sharekey> gameA'.
+	3. Wilma tastează 'space gameA' și lucrează la joc împreună cu Fred.
+
+Numai proprietarul poate partaja un proiect sau opri partajarea; nimeni altcineva nu îl poate partaja mai departe sau elimina.

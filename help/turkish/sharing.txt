@@ -13,6 +13,14 @@ newkey <keyname>
 
 	Verilen anahtar adıyla yeni bir paylaşım anahtarı oluşturur.
 	
+project <ad>
+
+	Bir proje oluşturur: kendine ait, hemen sizinle paylaşılan ve alanlarınızda adıyla listelenen bir dosya alanı. İçinde bir klasördeymiş gibi çalışmak için 'space <ad>' kullanın (program A bir projede, program B başka birinde). Kimse bir projeye giriş yapmaz; proje sizindir.
+
+projects
+
+	Oluşturduğunuz projeleri listeler.
+
 revoke <sharekey>
 
 	Dosya alanınızı, sharekey'i sağlayan kullanıcıdan kaldırır.

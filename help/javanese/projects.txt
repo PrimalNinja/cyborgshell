@@ -1,0 +1,31 @@
+Proyek
+
+Proyek iku papan berkas dhewe, kaya folder: lebokake program A ing siji proyek lan program B ing proyek liyane. Iku duweke panjenengan, ora ana sing mlebu, lan mung panjenengan sing bisa nuduhake.
+
+project <jeneng>
+
+	Nggawe proyek lan nambahake menyang papan panjenengan nganggo jenenge.
+
+projects
+
+	Nampilake proyek panjenengan lan karo sapa saben proyek dienggo bareng.
+
+space <jeneng>
+
+	Mlebu menyang proyek (utawa papan panjenengan liyane) kanggo nyambut gawe. 'space home' bali maneh.
+
+grant <sharekey> <proyek>
+
+	Nuduhake proyek panjenengan marang pangguna sing menehi kunci bareng. Proyek katon ing papane nganggo jeneng proyek.
+
+revoke <sharekey> <proyek>
+
+	Mandheg nuduhake proyek panjenengan marang pangguna kasebut.
+
+Tuladha
+
+	1. Wilma kepengin melu nggarap game Fred, mula dheweke ngetik 'newkey fredsgame' lan menehi kunci marang Fred.
+	2. Fred ngetik 'grant <sharekey> gameA'.
+	3. Wilma ngetik 'space gameA' lan nggarap game bareng Fred.
+
+Mung sing duwe sing bisa nuduhake utawa mandheg nuduhake proyek; ora ana wong liya sing bisa nuduhake maneh utawa mbusak.

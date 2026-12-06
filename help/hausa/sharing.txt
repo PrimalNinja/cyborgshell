@@ -14,6 +14,14 @@ newkey <sunan mabuɗi>
 
 	Yana ƙirƙirar sabon mabuɗin rabawa tare da sunan makullin da aka bayar.
 	
+project <suna>
+
+	Yana ƙirƙirar aiki: wurin fayiloli na kansa, wanda aka raba maka nan take kuma aka jera shi a cikin wuraren ka da sunansa. Yi amfani da 'space <suna>' don yin aiki a ciki, kamar babban fayil (shiri A a cikin aiki ɗaya, shiri B a cikin wani). Babu wanda ke shiga aiki; naka ne.
+
+projects
+
+	Yana jera ayyukan da ka ƙirƙira.
+
 revoke <mabuɗin rabawa>
 
 	Yana cire rabon sararin fayil dinka daga mai amfani wanda ya bayar da mabuɗin rabawa.

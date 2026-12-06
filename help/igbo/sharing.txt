@@ -13,6 +13,14 @@ newkey <aha igodo>
 
 	Ọ na-emepụta igodo nkekọrịta ọhụrụ na aha igodo a nyere.
 
+project <aha>
+
+	Na-emepụta ọrụ: ohere faịlụ nke ya, ekekọrịtara gị ozugbo ma depụta ya n'ime ohere gị site n'aha ya. Jiri 'space <aha>' rụọ ọrụ n'ime ya, dị ka nchekwa (mmemme A n'otu ọrụ, mmemme B n'ọzọ). Ọ dịghị onye na-abanye n'ọrụ; ọ bụ nke gị.
+
+projects
+
+	Na-edepụta ọrụ ndị ị mepụtara.
+
 revoke <igodo nkekọrịta>
 
 	Ọ na-ewepụ ebe faịlụ gị na onye ọrụ nyere igodo nkekọrịta.

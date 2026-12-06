@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
 	Naglikha ng bagong user account. Tandaan: Hindi ka nito ilalagay sa bagong nilikhang account.
 	
+sites [<number>]
+
+	Inililista nang may numero ang mga kaugnay na site na nagbabahagi ng iyong login; dadalhin ka ng sites <numero> sa site na iyon na naka-login. Ang login ay dala ng link mismo, hindi ng cookie o ng anumang ipinapadala nang kusa, at umiiral lamang upang ang isang login ay sumaklaw sa mga kaugnay na site na ito - walang sinusubaybayan. Ang pag-log out sa alinman ay nagla-log out sa iyo sa lahat.
+	
 username [<username>]
 
 	Ipinapakita ang iyong username o nagtatakda ng bagong isa.

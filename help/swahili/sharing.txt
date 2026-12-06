@@ -13,6 +13,14 @@ newkey <keyname>
 
     Inaunda sharekey mpya kwa jina la funguo lililotolewa.  
 
+project <jina>
+
+	Huunda mradi: nafasi yake ya faili, inayoshirikiwa nawe mara moja na kuorodheshwa katika nafasi zako kwa jina lake. Tumia 'space <jina>' kufanya kazi ndani yake, kama folda (programu A katika mradi mmoja, programu B katika mwingine). Hakuna anayeingia kwenye mradi; ni wako.
+
+projects
+
+	Huorodhesha miradi uliyounda.
+
 revoke <sharekey>  
 
     Inafuta ushirikiano wa nafasi yako ya faili kutoka kwa mtumiaji aliyeleta sharekey.  

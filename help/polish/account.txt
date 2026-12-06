@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
 	Tworzy nowe konto użytkownika. Uwaga: To nie loguje Cię do nowo utworzonego konta.
 
+sites [<number>]
+
+	Wyświetla ponumerowane powiązane witryny współdzielące Twoje logowanie; sites <numer> przenosi Cię tam zalogowanego. Logowanie niesie samo łącze, nie ciasteczko ani nic wysyłanego samoczynnie, i istnieje tylko po to, by jedno logowanie obejmowało te witryny - nic nie jest śledzone. Wylogowanie z którejkolwiek wylogowuje ze wszystkich.
+	
 username [<username>]
 
 	Wyświetla Twoją nazwę użytkownika lub ustawia nową.

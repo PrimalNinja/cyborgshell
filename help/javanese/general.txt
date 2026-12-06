@@ -16,3 +16,11 @@ reset
 startup
 
 	Menampilkan teks startup.
+
+terms
+
+	Nuduhake syarat lan ketentuan situs iki, yen ana. Ndhaftar tegese nampa.
+
+app <key> <operation>
+
+	Nglakokake operasi saka sisih server dhewe saka aplikasi sing diinstal (sing duwe app.php). Operasi apa wae iku urusane aplikasi; jendhelane nelpon iki kanggo sampeyan.

@@ -1,0 +1,26 @@
+{
+	"self": "https://player.example.com/",
+	"sites": ["https://player.example.com/", "https://demos.example.com/", "https://robots.example.com/"],
+	"hub": "https://player.example.com/",
+	"registerfanout": true,
+	"askpeers": true,
+	"roms": "roms",
+	"intersite": {
+		"SCHEMEDETAILS__GUID": "11111111111111111111111111111111",
+		"SCHEMEDETAILS__NAME": "Sites",
+		"STEPS": [
+			{ "ENCODING": "NONE", "ROMS": [], "TANGO": false, "INTEGRITY": "ROLLINGHASH" },
+			{ "ENCODING": "MICROBRICS2", "ROMS": ["sites-micro.jpg"], "TANGO": false, "INTEGRITY": "NONE" },
+			{ "ENCODING": "BRICS2", "ROMS": ["sites.jpg"], "TANGO": false, "INTEGRITY": "NONE" }
+		]
+	},
+	"token": {
+		"SCHEMEDETAILS__GUID": "22222222222222222222222222222222",
+		"SCHEMEDETAILS__NAME": "Login",
+		"STEPS": [
+			{ "ENCODING": "NONE", "ROMS": [], "TANGO": false, "INTEGRITY": "ROLLINGHASH" },
+			{ "ENCODING": "MICROBRICS2", "ROMS": ["login-micro.jpg"], "TANGO": false, "INTEGRITY": "NONE" },
+			{ "ENCODING": "BRICS2", "ROMS": ["login.jpg"], "TANGO": false, "INTEGRITY": "NONE" }
+		]
+	}
+}

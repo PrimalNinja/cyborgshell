@@ -34,6 +34,10 @@ help sharing
 
 	Zobrazí nápovědu k příkazům pro sdílení.
 
+help projects
+
+	Zobrazí nápovědu k projektům: vlastním souborovým prostorům jako složky, které můžete sdílet.
+
 help about
 
 	Zobrazí informace o tomto produktu.

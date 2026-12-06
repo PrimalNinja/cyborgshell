@@ -13,6 +13,14 @@ newkey <keyname>
 
 	Maken een nieuwe sharekey met de gegeven sleutelnaam.
 	
+project <naam>
+
+	Maakt een project: een eigen bestandsruimte, meteen met je gedeeld en onder zijn naam in je ruimtes vermeld. Gebruik 'space <naam>' om erin te werken, als in een map (programma A in het ene project, programma B in het andere). Niemand logt in op een project; het is van jou.
+
+projects
+
+	Toont de projecten die je hebt gemaakt.
+
 revoke <sharekey>
 
 	Ontdelen van je bestandsruimte van de gebruiker die de sharekey heeft gegeven.

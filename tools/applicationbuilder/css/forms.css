@@ -1,0 +1,200 @@
+/* css/forms.css */
+/* Styles shared by the designer's forms in any host: the form root and content area, toolbars, project, submenus */
+/* (c) 2026 Cyborg Unicorn Pty Ltd. */
+
+/* every form fills its window body with one gs-form-root: a column of toolbar + gs-form-content; the host's
+   body is a plain block of fixed height (the desktop's is), so the forms bring their own flex column */
+.gs-form-root
+{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+.gs-form-content
+{
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    box-sizing: border-box;
+}
+
+.gs-form-toolbar
+{
+    background: #f0f0f0;
+    border-bottom: 1px solid #ccc;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.gs-toolbar-btn
+{
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.gs-toolbar-btn:hover
+{
+    background: #2980b9;
+}
+
+/* a toolbar button that cannot be used right now is dimmed, never hidden (hidden is for no permission) */
+.gs-toolbar-btn:disabled
+{
+    opacity: 0.65;
+    cursor: default;
+}
+
+.gs-toolbar-btn:disabled:hover
+{
+    background: #3498db;
+}
+.gs-project-types
+{
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.gs-project-types th, .gs-project-types td
+{
+    border: 1px solid #ddd;
+    padding: 3px 10px;
+    text-align: left;
+}
+
+/* menu bars: submenus (menuRenderer) */
+.gs-submenu-holder
+{
+    position: relative;
+    display: flex;
+    flex: 1;
+}
+
+.gs-submenu-holder > .gscd-maintabbutton
+{
+    width: 100%;
+}
+
+.gs-submenu
+{
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 220px;
+    background: #fff;
+    border: 1px solid #ccc;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    z-index: 200;
+    padding: 4px 0;
+}
+
+.gs-submenu .gs-submenu-holder
+{
+    display: block;
+}
+
+.gs-submenu .gs-submenu
+{
+    top: 0;
+    left: 100%;
+}
+
+.gs-submenu-holder.gs-submenu-open > .gs-submenu
+{
+    display: block;
+}
+
+.gs-submenu-item
+{
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 6px 14px;
+    border: none;
+    background: #fff;
+    font-size: 0.95rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.gs-submenu-item:hover
+{
+    background: #eef3f8;
+}
+
+.gs-submenu-missing
+{
+    color: #c0392b;
+    font-style: italic;
+    cursor: default;
+}
+
+.gs-submenu-separator
+{
+    border-top: 1px solid #ddd;
+    margin: 4px 0;
+}
+
+.gs-menubar-separator
+{
+    width: 1px;
+    background: #ccc;
+    margin: 6px 0;
+}
+
+/* in-page dialogs (dialogs.js) */
+.gs-dialog-overlay
+{
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gs-dialog
+{
+    background: #fff;
+    color: #212529;
+    min-width: 320px;
+    max-width: 520px;
+    padding: 18px 20px 14px 20px;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    font-size: 0.95rem;
+}
+
+.gs-dialog-message
+{
+    margin-bottom: 12px;
+    white-space: normal;
+}
+
+.gs-dialog-buttons
+{
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.gs-dialog-ok
+{
+    font-weight: 600;
+}

@@ -34,6 +34,10 @@ help sharing
 
 	Hiển thị trợ giúp về các lệnh chia sẻ.
 
+help projects
+
+	Hiển thị trợ giúp về dự án: các không gian tệp của riêng bạn, như thư mục, mà bạn có thể chia sẻ.
+
 help about
 
 	Hiển thị một số thông tin về sản phẩm này.

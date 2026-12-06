@@ -45,6 +45,10 @@ register <sunan mai amfani> <kalmar sirri> [<laƙabi>]
 
 	Yana ƙirƙirar sabon asusun mai amfani. Lura: Wannan ba ya shigar da ku cikin sabon asusun da aka ƙirƙira.
 
+sites [<number>]
+
+	Yana lissafa shafukan da ke da alaƙa waɗanda ke raba shigarka, da lambobi; sites <lamba> yana kai ka wannan shafin a shige. Shigar tana cikin hanyar haɗin kanta, ba cookie ba kuma ba wani abu da ake aikawa da kansa ba, kuma tana wanzuwa ne kawai don shiga ɗaya ta rufe waɗannan shafukan - ba a bin diddigin komai. Fita daga ɗayansu yana fitar da kai daga duka.
+	
 username [<sunan mai amfani>]
 
 	Yana nuna sunan mai amfani da ku ko kuma yana saita sabon suna.

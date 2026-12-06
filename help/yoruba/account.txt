@@ -45,6 +45,10 @@ register <orúkọ olùmúlò> <ọ̀rọ̀ ìgbaniwọlé> [<orúkọ mìíràn
 
 	Ó ń ṣẹ̀dá àkọọ́lẹ̀ olùmúlò tuntun. Àkíyèsí: Èyí kò forúkọsílẹ̀ sí àkọọ́lẹ̀ tuntun tí a ṣẹ̀dá.
 
+sites [<number>]
+
+	Ó ṣe àtòjọ àwọn ojúlé tí ó jẹmọ́ tí ó ń pín ìwọlé rẹ pẹ̀lú nọ́mbà; sites <nọ́mbà> máa gbé ọ lọ sí ojúlé náà pẹ̀lú ìwọlé. Ìjápọ̀ fúnra rẹ̀ ni ó gbé ìwọlé náà, kì í ṣe cookie tàbí ohunkóhun tí a fi ránṣẹ́ fúnra rẹ̀, ó sì wà kìkì kí ìwọlé kan bo àwọn ojúlé tí ó jẹmọ́ wọ̀nyí - a kò tọpa ohunkóhun. Jíjáde ní èyíkéyìí nínú wọn máa mú ọ jáde ní gbogbo wọn.
+	
 username [<orúkọ olùmúlò>]
 
 	Ó ń fi orúkọ olùmúlò rẹ hàn tàbí ó ṣètò orúkọ tuntun.

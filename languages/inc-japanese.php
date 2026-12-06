@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "無効なJSONです。");
 define("ERR_NOTYETIMPLEMENTED", "まだ実装されていません。");
 define("ERR_PARAMETERSMISSING", "パラメータが不足しています。");
 define("ERR_PASSWORDINVALIDNEW", "無効な新しいパスワードです。パスワードは8文字以上でなければなりません。");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "無効な以前のパスワードです。");
 define("ERR_REGISTRATION", "登録エラーです。");
 define("ERR_SHAREKEYINVALID", "無効な共有キーです。");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "ユーザー名は使用できません。");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% は定義されていません。");
+
+// projects
+define("MSG_PROJECTCREATED", "プロジェクト '%%NAME%%' を作成しました。作業するには 'space %%NAME%%' と入力してください。");
+define("MSG_PROJECTS", "あなたのプロジェクト：");
+define("MSG_NOPROJECTS", "まだプロジェクトがありません。'project <名前>' で作成してください。");
+define("MSG_KEYREGISTERED", "%%USERNAME%% を登録しました。");
+define("MSG_TERMSNONE", "このサイトには利用規約がありません。");
+define("MSG_ZWTOFF", "このサイトではシングルログインが設定されていません。");
+define("MSG_ZWTSITES", "ログインを共有するサイト（sites <番号> でログインしたまま移動）：");
+define("MSG_ZWTTHISSITE", "（このサイト）");
+define("ERR_PROJECTEXISTS", "'%%NAME%%' という名前のスペースはすでにあります。");
+define("ERR_NOSUCHPROJECT", "'%%NAME%%' という名前のプロジェクトはありません。");
+define("ERR_SPACEREADONLY", "このスペースは読み取り専用です。");
+define("ERR_ZWTHUBONLY", "ハブでログインしてください：%%HUB%%");
+define("ERR_ZWTINVALID", "そのログインは関連するどのサイトでも有効ではありません。");
+define("ERR_COMMANDLOCKED", "このコマンドはこのサイトでは使用できません。");
+define("ERR_KEYINVALID", "その署名は認識されません。");
+define("ERR_KEYSIGNATURE", "その署名は使用できません。別の署名を作成してください。");
+define("ERR_JSCONNECT", "安全な接続が失われました。再接続しています。");
+define("ERR_TERMSREQUIRED", "登録するには利用規約に同意してください。");
+define("ERR_ZWTOFF", "このサイトではシングルログインが設定されていません。");
 
 ?>

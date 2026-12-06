@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "Μη έγκυρο JSON.");
 define("ERR_NOTYETIMPLEMENTED", "Δεν έχει υλοποιηθεί ακόμη.");
 define("ERR_PARAMETERSMISSING", "Λείπουν παράμετροι.");
 define("ERR_PASSWORDINVALIDNEW", "Μη έγκυρος νέος κωδικός. Ο κωδικός πρέπει να έχει τουλάχιστον 8 χαρακτήρες.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Μη έγκυρος προηγούμενος κωδικός.");
 define("ERR_REGISTRATION", "Σφάλμα εγγραφής.");
 define("ERR_SHAREKEYINVALID", "Μη έγκυρο κλειδί κοινής χρήσης.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Το όνομα χρήστη δεν είνα�
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% δεν είναι καθορισμένο.");
+
+// projects
+define("MSG_PROJECTCREATED", "Το έργο '%%NAME%%' δημιουργήθηκε. Πληκτρολογήστε 'space %%NAME%%' για να εργαστείτε σε αυτό.");
+define("MSG_PROJECTS", "Τα έργα σας:");
+define("MSG_NOPROJECTS", "Δεν έχετε ακόμη έργα. Δημιουργήστε ένα με 'project <όνομα>'.");
+define("MSG_KEYREGISTERED", "Εγγράφηκε: %%USERNAME%%.");
+define("MSG_TERMSNONE", "Αυτός ο ιστότοπος δεν έχει όρους και προϋποθέσεις.");
+define("MSG_ZWTOFF", "Η ενιαία σύνδεση δεν έχει ρυθμιστεί σε αυτόν τον ιστότοπο.");
+define("MSG_ZWTSITES", "Ιστότοποι που μοιράζονται τη σύνδεσή σας (sites <αριθμός> σας πηγαίνει εκεί συνδεδεμένους):");
+define("MSG_ZWTTHISSITE", "(αυτός ο ιστότοπος)");
+define("ERR_PROJECTEXISTS", "Έχετε ήδη έναν χώρο με το όνομα '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Δεν έχετε έργο με το όνομα '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Αυτός ο χώρος είναι μόνο για ανάγνωση.");
+define("ERR_ZWTHUBONLY", "Συνδεθείτε στον κεντρικό ιστότοπο: %%HUB%%");
+define("ERR_ZWTINVALID", "Αυτή η σύνδεση δεν ισχύει σε κανέναν συνδεδεμένο ιστότοπο.");
+define("ERR_COMMANDLOCKED", "Αυτή η εντολή δεν είναι διαθέσιμη σε αυτόν τον ιστότοπο.");
+define("ERR_KEYINVALID", "Η υπογραφή δεν αναγνωρίζεται.");
+define("ERR_KEYSIGNATURE", "Η υπογραφή δεν μπορεί να χρησιμοποιηθεί· δημιουργήστε άλλη.");
+define("ERR_JSCONNECT", "Η ασφαλής σύνδεση χάθηκε· γίνεται επανασύνδεση.");
+define("ERR_TERMSREQUIRED", "Αποδεχτείτε τους όρους και τις προϋποθέσεις για να εγγραφείτε.");
+define("ERR_ZWTOFF", "Η ενιαία σύνδεση δεν έχει ρυθμιστεί σε αυτόν τον ιστότοπο.");
 
 ?>

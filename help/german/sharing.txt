@@ -13,6 +13,14 @@ newkey <keyname>
 
 	Erstellt einen neuen sharekey mit dem angegebenen Schlüsselnamen.
 
+project <name>
+
+	Erstellt ein Projekt: einen eigenen Dateibereich, sofort mit Ihnen geteilt und unter seinem Namen in Ihren Bereichen aufgeführt. Mit 'space <name>' arbeiten Sie darin wie in einem Ordner (Programm A in einem Projekt, Programm B in einem anderen). Niemand meldet sich bei einem Projekt an; es gehört Ihnen.
+
+projects
+
+	Listet die Projekte auf, die Sie erstellt haben.
+
 revoke <sharekey>
 
 	Entfernt die Freigabe Ihres Dateispeichers von dem Benutzer, der den sharekey bereitgestellt hat.

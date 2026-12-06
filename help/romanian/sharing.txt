@@ -13,6 +13,14 @@ newkey <keyname>
 
 	Creează un nou sharekey cu numele de cheie dat.
 	
+project <nume>
+
+	Creează un proiect: un spațiu de fișiere propriu, partajat imediat cu dvs. și afișat printre spațiile dvs. sub numele său. Folosiți 'space <nume>' pentru a lucra în el, ca într-un dosar (programul A într-un proiect, programul B în altul). Nimeni nu se autentifică într-un proiect; vă aparține.
+
+projects
+
+	Afișează proiectele pe care le-ați creat.
+
 revoke <sharekey>
 
 	Îndepărtează partajarea spațiului tău de fișiere de la utilizatorul care a furnizat sharekey-ul.

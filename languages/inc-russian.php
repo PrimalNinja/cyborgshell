@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "Недействительный JSON.");
 define("ERR_NOTYETIMPLEMENTED", "Еще не реализовано.");
 define("ERR_PARAMETERSMISSING", "Отсутствуют параметры.");
 define("ERR_PASSWORDINVALIDNEW", "Недействительный новый пароль. Пароль должен содержать не менее 8 символов.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Недействительный предыдущий пароль.");
 define("ERR_REGISTRATION", "Ошибка регистрации.");
 define("ERR_SHAREKEYINVALID", "Недействительный ключ общего доступа.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Имя пользователя недост�
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% не определена.");
+
+// projects
+define("MSG_PROJECTCREATED", "Проект '%%NAME%%' создан. Введите 'space %%NAME%%', чтобы работать в нём.");
+define("MSG_PROJECTS", "Ваши проекты:");
+define("MSG_NOPROJECTS", "У вас пока нет проектов. Создайте проект командой 'project <имя>'.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% зарегистрирован.");
+define("MSG_TERMSNONE", "На этом сайте нет условий использования.");
+define("MSG_ZWTOFF", "Единый вход на этом сайте не настроен.");
+define("MSG_ZWTSITES", "Сайты, разделяющие ваш вход (sites <номер> переведёт вас туда с входом):");
+define("MSG_ZWTTHISSITE", "(этот сайт)");
+define("ERR_PROJECTEXISTS", "У вас уже есть пространство с именем '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "У вас нет проекта с именем '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Это пространство только для чтения.");
+define("ERR_ZWTHUBONLY", "Войдите на центральном сайте: %%HUB%%");
+define("ERR_ZWTINVALID", "Этот вход недействителен ни на одном связанном сайте.");
+define("ERR_COMMANDLOCKED", "Эта команда недоступна на этом сайте.");
+define("ERR_KEYINVALID", "Эта подпись не распознана.");
+define("ERR_KEYSIGNATURE", "Подпись непригодна; создайте другую.");
+define("ERR_JSCONNECT", "Защищённое соединение потеряно; переподключение.");
+define("ERR_TERMSREQUIRED", "Примите условия использования, чтобы зарегистрироваться.");
+define("ERR_ZWTOFF", "Единый вход на этом сайте не настроен.");
 
 ?>

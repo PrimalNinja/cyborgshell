@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
 	Membuat akun pengguna baru. Catatan: Ini tidak membuat Anda masuk ke akun yang baru dibuat.
 	
+sites [<number>]
+
+	Nampilake situs sing gegandhengan sing nuduhake login sampeyan, nganggo nomer; sites <nomer> nggawa sampeyan menyang situs kasebut wis login. Login digawa pranala dhewe, dudu cookie utawa apa wae sing dikirim dhewe, lan mung ana supaya siji login nyakup situs-situs iki - ora ana sing dilacak. Metu saka salah siji nggawe sampeyan metu saka kabeh.
+	
 username [<username>]
 
 	Menampilkan nama pengguna Anda atau mengatur yang baru.

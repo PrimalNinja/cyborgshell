@@ -1,0 +1,31 @@
+Miradi
+
+Mradi ni nafasi yake ya faili, kama folda: weka programu A katika mradi mmoja na programu B katika mwingine. Ni wako, hakuna anayeingia ndani yake, na wewe tu unaweza kuushiriki.
+
+project <jina>
+
+	Huunda mradi na kuuongeza katika nafasi zako kwa jina lake.
+
+projects
+
+	Huorodhesha miradi yako na unaoshirikiwa na nani kila mmoja.
+
+space <jina>
+
+	Huingia katika mradi (au nafasi yako yoyote) ili kufanya kazi ndani yake. 'space home' hukurudisha.
+
+grant <sharekey> <mradi>
+
+	Hushiriki mradi wako na mtumiaji aliyekupa ufunguo wa kushiriki. Huonekana katika nafasi zake kwa jina la mradi.
+
+revoke <sharekey> <mradi>
+
+	Husimamisha kushiriki mradi wako na mtumiaji huyo.
+
+Mfano
+
+	1. Wilma anataka kufanya kazi kwenye mchezo wa Fred, kwa hiyo anaandika 'newkey fredsgame' na kumpa Fred ufunguo.
+	2. Fred anaandika 'grant <sharekey> gameA'.
+	3. Wilma anaandika 'space gameA' na kufanya kazi kwenye mchezo pamoja na Fred.
+
+Mmiliki tu ndiye anayeweza kushiriki mradi au kusimamisha kuushiriki; hakuna mwingine anayeweza kuushiriki zaidi au kuuondoa.

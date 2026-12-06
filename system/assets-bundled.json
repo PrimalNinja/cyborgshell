@@ -1,0 +1,13 @@
+{
+	"assets": [
+		{"name": "config.js", "file": "inc-jsconfig.php", "type": "js", "stage": "connect"},
+		{"name": "js/assets.js", "file": "js{release}/assets.js", "type": "js", "stage": "connect"},
+		{"name": "js/trits.js", "file": "js{release}/trits.js", "type": "js", "stage": "connect", "when": ["jsconnect"]},
+		{"name": "js/zoscii.js", "file": "js{release}/zoscii.js", "type": "js", "stage": "connect", "when": ["jsconnect", "keylogin"]},
+		{"name": "js/jsconnect.js", "file": "js{release}/jsconnect.js", "type": "js", "stage": "connect", "when": ["jsconnect"]},
+		{"name": "css/bundle.css", "file": "css{release}/bundle.css", "type": "css", "stage": "page"},
+		{"name": "body.html", "file": "inc-body.php", "type": "html", "stage": "page"},
+		{"name": "3p/bundle3p.js", "file": "3p/bundle3p.js", "type": "js", "stage": "page"},
+		{"name": "js/bundle.js", "file": "js{release}/bundle{min}.js", "type": "js", "stage": "page"}
+	]
+}

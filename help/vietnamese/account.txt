@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
 	Tạo một tài khoản người dùng mới. Lưu ý: Điều này không đăng nhập bạn vào tài khoản mới tạo.
 	
+sites [<number>]
+
+	Liệt kê có đánh số các trang liên quan dùng chung đăng nhập của bạn; sites <số> đưa bạn đến trang đó đã đăng nhập. Đăng nhập được mang trong chính liên kết, không phải cookie hay bất cứ thứ gì tự gửi đi, và chỉ tồn tại để một lần đăng nhập dùng được trên các trang liên quan này - không theo dõi gì cả. Đăng xuất ở bất kỳ trang nào sẽ đăng xuất khỏi tất cả.
+	
 username [<username>]
 
 	Hiển thị tên người dùng của bạn hoặc thiết lập một cái mới.

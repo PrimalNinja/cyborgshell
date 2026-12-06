@@ -16,3 +16,11 @@ reset
 startup  
 
 	Açılış metnini görüntüler.
+
+terms
+
+	Bu sitenin şartlar ve koşullarını varsa gösterir. Kaydolmak onları kabul etmektir.
+
+app <key> <operation>
+
+	Yüklü bir uygulamanın kendi sunucu tarafının (app.php olan) bir işlemini çalıştırır. İşlemlerin ne olduğu uygulamanın işidir; pencereleri bunu sizin için çağırır.

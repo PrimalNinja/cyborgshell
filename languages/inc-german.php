@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "Ungültiges JSON.");
 define("ERR_NOTYETIMPLEMENTED", "Noch nicht implementiert.");
 define("ERR_PARAMETERSMISSING", "Fehlende Parameter.");
 define("ERR_PASSWORDINVALIDNEW", "Ungültiges neues Passwort. Das Passwort muss mindestens 8 Zeichen lang sein.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Ungültiges vorheriges Passwort.");
 define("ERR_REGISTRATION", "Registrierungsfehler.");
 define("ERR_SHAREKEYINVALID", "Ungültiger Freigabeschlüssel.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Benutzername nicht verfügbar.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% ist nicht definiert.");
+
+// projects
+define("MSG_PROJECTCREATED", "Projekt '%%NAME%%' erstellt. Geben Sie 'space %%NAME%%' ein, um darin zu arbeiten.");
+define("MSG_PROJECTS", "Ihre Projekte:");
+define("MSG_NOPROJECTS", "Sie haben noch keine Projekte. Erstellen Sie eins mit 'project <name>'.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% wurde registriert.");
+define("MSG_TERMSNONE", "Diese Seite hat keine Nutzungsbedingungen.");
+define("MSG_ZWTOFF", "Die Einmalanmeldung ist auf dieser Site nicht eingerichtet.");
+define("MSG_ZWTSITES", "Sites, die Ihre Anmeldung teilen (sites <Nummer> bringt Sie angemeldet dorthin):");
+define("MSG_ZWTTHISSITE", "(diese Site)");
+define("ERR_PROJECTEXISTS", "Sie haben bereits einen Bereich namens '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Sie haben kein Projekt namens '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Dieser Bereich ist schreibgeschützt.");
+define("ERR_ZWTHUBONLY", "Melden Sie sich am Hub an: %%HUB%%");
+define("ERR_ZWTINVALID", "Diese Anmeldung ist auf keiner verbundenen Site mehr gültig.");
+define("ERR_COMMANDLOCKED", "Dieser Befehl ist auf dieser Seite nicht verfügbar.");
+define("ERR_KEYINVALID", "Diese Signatur wird nicht erkannt.");
+define("ERR_KEYSIGNATURE", "Die Signatur ist nicht verwendbar; erstellen Sie eine andere.");
+define("ERR_JSCONNECT", "Sichere Verbindung verloren; Verbindung wird neu aufgebaut.");
+define("ERR_TERMSREQUIRED", "Akzeptieren Sie die Nutzungsbedingungen, um sich zu registrieren.");
+define("ERR_ZWTOFF", "Die Einmalanmeldung ist auf dieser Site nicht eingerichtet.");
 
 ?>

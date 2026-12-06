@@ -1,0 +1,31 @@
+Mga Proyekto
+
+Ang proyekto ay sariling espasyo ng file, parang folder: ilagay ang program A sa isang proyekto at ang program B sa iba. Sa iyo ito, walang nagla-log in dito, at ikaw lang ang makakapagbahagi nito.
+
+project <pangalan>
+
+	Gumagawa ng proyekto at idinadagdag ito sa iyong mga espasyo sa pangalan nito.
+
+projects
+
+	Inililista ang iyong mga proyekto at kung kanino ibinahagi ang bawat isa.
+
+space <pangalan>
+
+	Pumapasok sa isang proyekto (o sa alinman sa iyong mga espasyo) para magtrabaho rito. Ibinabalik ka ng 'space home'.
+
+grant <sharekey> <proyekto>
+
+	Ibinabahagi ang iyong proyekto sa user na nagbigay sa iyo ng sharekey. Lumalabas ito sa kanyang mga espasyo sa pangalan ng proyekto.
+
+revoke <sharekey> <proyekto>
+
+	Itinitigil ang pagbabahagi ng iyong proyekto sa user na iyon.
+
+Halimbawa
+
+	1. Gustong tumulong ni Wilma sa laro ni Fred, kaya itina-type niya ang 'newkey fredsgame' at ibinibigay kay Fred ang sharekey.
+	2. Itina-type ni Fred ang 'grant <sharekey> gameA'.
+	3. Itina-type ni Wilma ang 'space gameA' at gumagawa sa laro kasama si Fred.
+
+Ang may-ari lang ang makakapagbahagi o makakapagtigil sa pagbabahagi ng proyekto; walang ibang makakapagbahagi pa nito o makakapag-alis nito.

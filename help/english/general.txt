@@ -16,3 +16,11 @@ reset
 startup
 
 	Displays the startup text.
+
+terms
+
+	Shows this site's terms and conditions, if it has any. Signing up accepts them.
+
+app <key> <operation>
+
+	Runs an operation of an installed application's own server side (one that has an app.php). What the operations are is the application's business; its windows call this for you.

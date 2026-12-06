@@ -2,17 +2,23 @@
 
 // SERVER		LOCAL		GOOGLE
 
-// cmdDir		YES			TODO
+// cmdDir		YES			YES (Drive API, client side; dir / ls / filelist with a pattern)
 // cmdProject	-			TODO
 // cmdRun		-			TODO
 // cmdSaveAll	-			TODO
 // cmdSpace		YES			YES
-// cmdType		-			TODO
+// cmdType		-			YES (type / cat)
 // 'startup'	-			TODO
-// 'era'		-			TODO
-// 'load'		-			TODO
-// 'save'		-			TODO
-// 'rename'		-			TODO
+// 'era'		-			YES (era / del / delete)
+// 'load'		-			YES
+// 'save'		-			YES (new file: multipart create; existing: media update, same id)
+// 'rename'		-			YES (rename / ren / mv)
+// The Drive space is served at the postJSON seam (driveCommand): every caller of the file commands, including the
+// API, gets it without change. Sign-in is Google's token client in the browser (no callback page, no server
+// exchange, no secret); the client id comes from inc-jsconfig.php (GOOGLE_CLIENT_ID in inc-env.php). The token
+// lasts as Google says; an expired or rejected token asks again on the next command. Scope drive.file: only files
+// this app created are seen (the Picker is the way to reach others; not yet). The space is the My Drive/CyborgShell
+// folder. dir is formatted by the server ('dirformat') in the current language.
 
 // File properties:
 
@@ -32,19 +38,24 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 {
 	var m_DEBUGREADY = false;
 
-	// google drive stuff
-	var CLIENT_ID = '967393658478-o0cuvcebmpoel6db23alggbp76l98c9b.apps.googleusercontent.com'; // ⬅️ Must match your Google App
-	//var CYBORG_ORIGIN = 'https://cyborgshell.com'; 
-	var CYBORG_ORIGIN = 'http://localhost'; 
-	//var REDIRECT_URI = CYBORG_ORIGIN + '/oauth_callback.html';
-	var REDIRECT_URI = CYBORG_ORIGIN + '/cyborgshell/oauth_callback.html';
+	// google drive: the Web application client of this site (GOOGLE_CLIENT_ID in inc-env.php, through
+	// inc-jsconfig.php); the token comes from Google's token client in the browser, so only the site's origin is
+	// registered on it (Authorized JavaScript origins) - no redirect URI, no secret. Empty id = no Drive space.
+	var CLIENT_ID = (window.g_objCyborgShellConfig && (typeof window.g_objCyborgShellConfig.googleClientID === 'string')) ? window.g_objCyborgShellConfig.googleClientID : '';
 	var SCOPE = 'https://www.googleapis.com/auth/drive.file';
-	var AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
 
 	var m_PARALLELTRANSFORMERS = true;
 
 	var m_COOKIENAME = "csdevicekey";
 	var m_COOKIEEXPIRYDAYS = 365;
+	var m_ZWTHASH = "#zwt=";				// a link from a related site carries the login in its fragment (never sent to a server)
+	var m_ZWTFORHASH = "#zwtfor=";			// a spoke's page asking the hub for the login, with its own address to come back to
+	var m_ZWTSTORAGEKEY = "cyborgshell-zwt";	// the single-login token (ZWT) in this browser's storage for this site
+	var m_ZWTASKEDKEY = "cyborgshell-zwtasked";	// session storage: this spoke's page has been to the hub once already (no loops)
+	var m_ZWTRETURNKEY = "cyborgshell-zwtreturn";	// session storage on the hub: the spoke to go back to once there is a login
+	var m_GATEID = "ge-gate";				// a locked-down site's login / sign-up panel (inc-lockdown.php "gate"), in place of the terminal until logged in
+	var m_objGateKey = null;				// the key login's gate (inc-keylogin.php, js/lss.js): { pictures: [bytes, bytes], roms, record: { username, signature } }
+	var m_blnGatePassword = false;			// the key login's gate switched to name and password (for accounts that have one)
 	var m_FILENUMBERWIDTH = 3;
 	var m_INDENTTABCOUNT = 1;
 	var m_LINENUMBERWIDTH = 7;
@@ -86,6 +97,7 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 
 	var m_arrMimeTypes = [
 		{ mt: m_MIME_APPBINARY, ext: 'binary', mte: m_EDIT_HEX },
+		{ mt: m_MIME_APPBINARY, ext: 'bin', mte: m_EDIT_HEX },
 		{ mt: m_MIME_APPBINARY, ext: 'exe', mte: m_EDIT_HEX },
 		{ mt: m_MIME_APPBINARY, ext: 'octet-stream', mte: m_EDIT_HEX },
 		{ mt: m_MIME_APPJSON, ext: 'json', mte: m_EDIT_TEXT },
@@ -108,6 +120,12 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 		{ mt: m_MIME_TEXTTRANSFORMER, ext: 'xfrm', mte: m_EDIT_TEXT },
 		{ mt: m_MIME_TEXTPLAIN, ext: 'txt', mte: m_EDIT_TEXT }
 	];
+	
+	// ZOSCII
+	var m_arrByteCounts = new Array(256);
+	var m_arrByteAddresses = new Array(256);
+	var m_arrOffsets = new Array(256);
+	var m_binROM = null;
 
 	eval("var m_objThis = this;");
 	var m_objContainer = $(strContainer_a);
@@ -119,6 +137,10 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 	var m_intInputDepth = 0;	// input mode is > 0, this is required to cater for nested inputs within callbacks 
 	var m_strUsername = '';		// related to login command
 	var m_cbInput = null;
+	var m_intNextDataID = 0;
+	var m_DEFAULTMAXPARALLEL = 4;	// AI calls at once by default (local data "maxparallel"), leaving browser connections for file loading and saving
+	var m_arrAjaxQueue = [];		// AI calls waiting for a free slot
+	var m_intAjaxRunning = 0;		// AI calls under way	// dataid sent with each server request, echoed back in the response's metadata
 	var m_strInputDefault = "";
 	var m_blnShowStartupText = blnShowStartupText_a;
 
@@ -133,6 +155,8 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 	var m_intGoogleAccessTokenExpiry = 0;
 	var m_strGoogleAccessToken = "";
 	var m_strAutorun = '';
+	var m_strTermsVersion = '';			// the terms version a sign-up quotes back (metadata "terms"), from the terms command
+	var m_blnLockdownRan = false;		// a locked-down site's autorun has run for this login
 	
 	if (m_blnLocalStorageAvailable)
 	{
@@ -157,6 +181,17 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 	eval("m_objG.console = m_objThis;");
 
 	eval("var m_objAPI = new cyborgShell_API(m_objG);");
+
+	// opened by another tab's createTab(): ?tabid=<id> makes this page a child tab of its opener
+	(function()
+	{
+		var arrMatch = /[?&]tabid=([^&#]+)/.exec((window.location && window.location.search) ? window.location.search : '');
+
+		if (arrMatch !== null)
+		{
+			m_objAPI.attachAsChildTab(decodeURIComponent(arrMatch[1]));
+		}
+	})();
 
 	// utils
 
@@ -465,6 +500,660 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 
 		//appendOutput('POST: Sending ' + arrParams.length + ' parameters', false);
 		objXHR.send(arrParams.join('&'));
+	}
+
+	// JSON request to the server: { "metadata": [{ "name": "", "value": "" }, ...], "command": "", "parameters": [{ "name": "", "value": "" }, ...] }
+	// JSON response: { "result": 0, "message": "", "results": [], "metadata": [{ "name": "", "value": "" }, ...] }
+	// result 0 = good, 1 = bad, 3 = redirect, 4 = logout, 5 = download; the callback gets the response text in the shape it
+	// has always parsed: message, content (results[0]) and each metadata entry (error, actions, rtllanguage, username, devicekey ...)
+	function postJSON(strCommand_a, objParameters_a, cb_a)
+	{
+		// in the drive.google.com space the file commands never reach the server: the Drive API answers them,
+		// in the same response shape, so every caller (load, save, dir, type, era, rename, the API) is unchanged
+		if (m_blnGoogleSpace && driveHandlesCommand(strCommand_a))
+		{
+			driveCommand(strCommand_a, objParameters_a, cb_a);
+		}
+		else
+		{
+			postJSONServer(strCommand_a, objParameters_a, cb_a);
+		}
+	}
+
+	function postJSONServer(strCommand_a, objParameters_a, cb_a)
+	{
+		var arrParameters = [];
+		var strName = '';
+		var arrMetadata = [{ "name" : "dataid", "value" : 'cs' + m_intNextDataID }];
+		var strDeviceKey = getCookie(m_COOKIENAME);
+
+		m_intNextDataID++;
+
+		// the device key goes with every request, so the server can put the login back if its session has expired
+		if (strDeviceKey.length > 0)
+		{
+			arrMetadata.push({ "name" : "devicekey", "value" : strDeviceKey });
+		}
+
+		// the single-login token goes too (logout ends it on every related site)
+		if (zwtGet().length > 0)
+		{
+			arrMetadata.push({ "name" : "zwt", "value" : zwtGet() });
+		}
+
+		// the terms a sign-up accepted (a locked-down site with terms refuses register without them)
+		if (m_strTermsVersion.length > 0)
+		{
+			arrMetadata.push({ "name" : "terms", "value" : m_strTermsVersion });
+		}
+
+		for (strName in objParameters_a)
+		{
+			if (objParameters_a.hasOwnProperty(strName))
+			{
+				arrParameters.push({ "name" : strName, "value" : getFormValue(objParameters_a[strName]) });
+			}
+		}
+
+		postJSONSend({ "metadata" : arrMetadata, "command" : strCommand_a, "parameters" : arrParameters }, cb_a, true);
+	}
+
+	// the request on the wire: sealed (js/jsconnect.js) when the server has jsconnect on, else as it is. A sealed reply
+	// that does not open, or a reply saying the session is gone, handshakes again and sends the request once more
+	function postJSONSend(objRequest_a, cb_a, blnRetry_a)
+	{
+		var blnSealed = jsconnectEnabled() && jsconnectActive();
+
+		$.ajax(
+		{
+			type : 'POST',
+			url : '',
+			data : JSON.stringify(blnSealed ? jsconnectSeal(objRequest_a) : objRequest_a),
+			contentType : 'application/json; charset=utf-8',
+			dataType : 'text',
+			success : function(strResponse_a)
+			{
+				var strResponse = jsconnectEnabled() ? jsconnectUnseal(strResponse_a) : strResponse_a;
+				var objResponse = null;
+				var objResult = null;
+				var intI = 0;
+
+				if (strResponse === null)
+				{
+					if (blnRetry_a)
+					{
+						jsconnectStart(jsconnectStatus, function(blnOk_a, strError_a)
+						{
+							if (blnOk_a) { postJSONSend(objRequest_a, cb_a, false); } else { errorOutput(strError_a); }
+						});
+					}
+					else
+					{
+						errorOutput('The secure connection could not be restored.');
+					}
+				}
+				else
+				{
+					objResponse = JSON.parse(strResponse);
+					objResult = { "result" : objResponse.result, "message" : objResponse.message, "content" : '' };
+
+					if (objResponse.results && (objResponse.results.length > 0))
+					{
+						objResult.content = objResponse.results[0];
+					}
+
+					for (intI = 0; intI < (objResponse.metadata || []).length; intI++)
+					{
+						objResult[objResponse.metadata[intI].name] = objResponse.metadata[intI].value;
+					}
+
+					if (objResponse.result === 3)
+					{
+						window.location.href = objResult.url;
+					}
+					else
+					{
+						if (objResponse.result === 5)
+						{
+							downloadResult(objResult);
+						}
+
+						cb_a(JSON.stringify(objResult));
+					}
+				}
+			}
+		});
+	}
+
+	// a value as $.post's form encoding sent it: text, with null / undefined as '', arrays and objects kept with text inside
+	// ---- a locked-down site's gate (inc-lockdown.php "gate"): login and sign-up in a panel over the terminal, driving
+	// the login and register commands as typing them would; the terms (the terms command) shown at sign-up and their
+	// version quoted back in every request's metadata once accepted. English only, like the rest of the page's own text
+	function gateHide()
+	{
+		$('#' + m_GATEID).remove();
+	}
+
+	// ---- the key login's gate (inc-keylogin.php, js/lss.js): two pictures open the login this browser keeps; the
+	// signature kept with it is all the server is sent. Register makes a signature from the pictures; a saved
+	// signature brings a login to a browser that has none. Buttons that cannot be used yet are dimmed, never hidden
+	function gateKeyDownload(strName_a, arrBytes_a)
+	{
+		var objLink = document.createElement('a');
+		var objUrl = window.URL || window.webkitURL;
+		var strHref = '';
+
+		if ((typeof Blob === 'function') && objUrl && objUrl.createObjectURL)
+		{
+			strHref = objUrl.createObjectURL(new Blob([arrBytes_a], { type: 'application/octet-stream' }));
+		}
+		else
+		{
+			strHref = 'data:application/octet-stream;base64,' + zbytesToBase64(arrBytes_a);
+		}
+		objLink.href = strHref;
+		objLink.download = strName_a;
+		objLink.style.display = 'none';
+		document.body.appendChild(objLink);
+		objLink.click();
+		document.body.removeChild(objLink);
+	}
+
+	// a file put in a slot: 0 and 1 the pictures, 2 the saved signature
+	function gateKeyFile(intSlot_a, objFile_a)
+	{
+		var objReader = new FileReader();
+
+		objReader.onload = function()
+		{
+			var arrBytes = new Uint8Array(objReader.result);
+
+			if (intSlot_a === 2)
+			{
+				gateKeySignature(arrBytes);
+			}
+			else
+			{
+				m_objGateKey.pictures[intSlot_a] = arrBytes;
+				$('#' + m_GATEID + ' .ge-gateslot[data-slot="' + intSlot_a + '"] .ge-gateslottext').text(String(objFile_a.name || 'picture'));
+				$('#' + m_GATEID + ' .ge-gateslot[data-slot="' + intSlot_a + '"]').addClass('gs-gateslotset');
+				gateKeyOpen();
+			}
+		};
+		objReader.onerror = function()
+		{
+			gateMessage('That file could not be read.', true);
+		};
+		objReader.readAsArrayBuffer(objFile_a);
+	}
+
+	function gateKeyLogin()
+	{
+		if (m_objGateKey.record !== null)
+		{
+			gateMessage('Logging in...', false);
+			serverCommand('keylogin', zbytesToBase64(m_objGateKey.record.signature), function(objResponse_a)
+			{
+				if (objResponse_a.error.length > 0)
+				{
+					gateMessage(objResponse_a.error, true);
+				}
+				else
+				{
+					cbLogin(objResponse_a);
+				}
+			});
+		}
+	}
+
+	// both pictures in: the login this browser keeps under them, if it keeps one
+	function gateKeyOpen()
+	{
+		var objOpened = null;
+
+		m_objGateKey.roms = null;
+		m_objGateKey.record = null;
+		if ((m_objGateKey.pictures[0] !== null) && (m_objGateKey.pictures[1] !== null))
+		{
+			objOpened = lssOpen(m_objGateKey.pictures[0], m_objGateKey.pictures[1]);
+			if (objOpened.error.length > 0)
+			{
+				gateMessage(objOpened.error, true);
+			}
+			else
+			{
+				m_objGateKey.roms = objOpened.roms;
+				m_objGateKey.record = objOpened.record;
+				if (objOpened.record !== null)
+				{
+					$('#' + m_GATEID + ' .ge-gatekeyuser').val(objOpened.record.username);
+					gateMessage('Welcome back, ' + objOpened.record.username + '.', false);
+				}
+				else
+				{
+					gateMessage('This browser keeps no login for these pictures. Register, or drop your saved signature.', false);
+				}
+			}
+		}
+		gateKeyRefresh();
+	}
+
+	// what can be used now: dimmed otherwise
+	function gateKeyRefresh()
+	{
+		var blnRoms = (m_objGateKey.roms !== null);
+		var blnRecord = (m_objGateKey.record !== null);
+
+		$('#' + m_GATEID + ' .ge-gatekeylogin').prop('disabled', !blnRecord);
+		$('#' + m_GATEID + ' .ge-gatekeyregister').prop('disabled', !(blnRoms && !blnRecord));
+		$('#' + m_GATEID + ' .ge-gatekeysave').prop('disabled', !blnRecord);
+		$('#' + m_GATEID + ' .ge-gateslot[data-slot="2"]').toggleClass('gs-gatedim ge-gatedim', !(blnRoms && !blnRecord));
+		$('#' + m_GATEID + ' .ge-gatekeyuser').prop('readonly', blnRecord);
+	}
+
+	function gateKeyRegister()
+	{
+		var objConfig = keyloginConfig();
+		var strUser = String($('#' + m_GATEID + ' .ge-gatekeyuser').val() || '').trim();
+		var blnTerms = ($('#' + m_GATEID + ' .ge-gateaccept').length > 0);
+		var strVersion = String($('#' + m_GATEID + ' .ge-gateterms').attr('data-version') || '');
+		var arrSignature = null;
+		var objRoms = m_objGateKey.roms;
+		var strError = '';
+
+		if ((objRoms === null) || (m_objGateKey.record !== null)) { strError = 'Two pictures first.'; }
+		else if (strUser.length === 0) { strError = 'A login name, please.'; }
+		else if (!/^[A-Za-z0-9_.-]+$/.test(strUser)) { strError = 'The login name is letters, digits, dot, dash and underscore.'; }
+		else if (blnTerms && !$('#' + m_GATEID + ' .ge-gateaccept').is(':checked')) { strError = 'Accept the terms and conditions to register.'; }
+		else if (blnTerms && (strVersion.length === 0)) { strError = 'The terms have not loaded yet.'; }
+
+		if (strError.length === 0)
+		{
+			arrSignature = lssSignatureCreate(objRoms, objConfig.signaturebytes);
+			if (arrSignature === null) { strError = 'These pictures did not give a signature. Choose others.'; }
+		}
+
+		if (strError.length > 0)
+		{
+			gateMessage(strError, true);
+		}
+		else
+		{
+			m_strTermsVersion = strVersion;
+			gateMessage('Registering...', false);
+			serverCommand('keyregister ' + strUser, zbytesToBase64(arrSignature), function(objResponse_a)
+			{
+				if (objResponse_a.error.length > 0)
+				{
+					gateMessage(objResponse_a.error, true);
+				}
+				else if (!objResponse_a.username)
+				{
+					gateMessage(String(objResponse_a.message || 'Not registered.'), true);
+				}
+				else
+				{
+					// registered: the login kept on this browser under the pictures, the signature offered to save, and in
+					lssRecordSave(String(objResponse_a.username), arrSignature, objRoms);
+					m_objGateKey.record = { username: String(objResponse_a.username), signature: arrSignature };
+					gateKeyRefresh();
+					gateKeySave();
+					gateKeyLogin();
+				}
+			});
+		}
+	}
+
+	// the signature saved to a file of the member's choosing: their login on a browser that does not have it
+	function gateKeySave()
+	{
+		if (m_objGateKey.record !== null)
+		{
+			gateKeyDownload(m_objGateKey.record.username + '.signature', m_objGateKey.record.signature);
+		}
+	}
+
+	function gateKeyShow()
+	{
+		var objConfig = keyloginConfig();
+		var blnTerms = lockdownTerms();
+		var strHTML = '';
+		var strSlot = '<input class="ge-gateslotfile" type="file" style="display: none;" ';
+
+		if ($('#' + m_GATEID).length === 0)
+		{
+			m_objGateKey = { pictures: [null, null], roms: null, record: null };
+			strHTML += '<div id="' + m_GATEID + '" class="gs-gate">';
+			strHTML += '<div class="gs-gatepanel">';
+			strHTML += '<div class="gs-gatetitle">' + escapeHTML(document.title || 'CyborgShell') + '</div>';
+			strHTML += '<div class="ge-gatekey gs-gatepage">';
+			strHTML += '<div class="gs-gateslots">';
+			strHTML += '<div class="ge-gateslot gs-gateslot" data-slot="0"><span class="ge-gateslottext">Picture 1: drop a JPEG here, or click</span>' + strSlot + 'accept=".jpg,.jpeg,image/jpeg" /></div>';
+			strHTML += '<div class="ge-gateslot gs-gateslot" data-slot="1"><span class="ge-gateslottext">Picture 2: drop a JPEG here, or click</span>' + strSlot + 'accept=".jpg,.jpeg,image/jpeg" /></div>';
+			strHTML += '</div>';
+			strHTML += '<input class="ge-gatekeyuser gs-gateinput" type="text" placeholder="Login name (letters and digits)" autocomplete="off" />';
+			strHTML += '<div class="ge-gateslot gs-gateslot gs-gatedim ge-gatedim" data-slot="2"><span class="ge-gateslottext">Saved signature: drop the file here, or click</span>' + strSlot + '/></div>';
+			if (blnTerms) { strHTML += '<div class="ge-gateterms gs-gateterms">Loading the terms and conditions...</div><label class="gs-gateaccept"><input class="ge-gateaccept" type="checkbox" /> I have read and accept the terms and conditions</label>'; }
+			strHTML += '<div class="gs-gatebuttons ge-gatebuttons">';
+			strHTML += '<button class="ge-gatekeylogin gs-gatebutton" disabled>Log in</button>';
+			strHTML += '<button class="ge-gatekeyregister gs-gatebutton" disabled>Register</button>';
+			strHTML += '<button class="ge-gatekeysave gs-gatebutton" disabled>Save signature</button>';
+			if (objConfig.passwordlogin === true) { strHTML += '<button class="ge-gatekeypassword gs-gatebutton">Password</button>'; }
+			strHTML += '</div>';
+			strHTML += '<div class="gs-gatehint">Your two pictures are your keys. Use the original files, unchanged; they never leave this computer. On a shared computer keep them on a USB stick.</div>';
+			strHTML += '</div>';
+			strHTML += '<div class="ge-gatemessage gs-gatemessage"></div>';
+			strHTML += '</div></div>';
+			m_objContainer.parent().append(strHTML);
+
+			// a file dropped beside a slot must not replace the page
+			$('#' + m_GATEID).on('dragover drop', function(objEvent_a) { objEvent_a.preventDefault(); });
+			$('#' + m_GATEID + ' .ge-gateslot').on('click', function(objEvent_a)
+			{
+				if (!$(this).hasClass('ge-gatedim') && !$(objEvent_a.target).hasClass('ge-gateslotfile'))
+				{
+					$(this).find('.ge-gateslotfile').trigger('click');
+				}
+			});
+			$('#' + m_GATEID + ' .ge-gateslot').on('drop', function(objEvent_a)
+			{
+				var objTransfer = objEvent_a.originalEvent ? objEvent_a.originalEvent.dataTransfer : null;
+
+				objEvent_a.preventDefault();
+				objEvent_a.stopPropagation();
+				if (!$(this).hasClass('ge-gatedim') && objTransfer && objTransfer.files && (objTransfer.files.length > 0))
+				{
+					gateKeyFile(parseInt($(this).attr('data-slot'), 10), objTransfer.files[0]);
+				}
+			});
+			$('#' + m_GATEID + ' .ge-gateslotfile').on('change', function()
+			{
+				if (this.files && (this.files.length > 0))
+				{
+					gateKeyFile(parseInt($(this).closest('.ge-gateslot').attr('data-slot'), 10), this.files[0]);
+				}
+				this.value = '';
+			});
+			$('#' + m_GATEID + ' .ge-gatekeylogin').on('click', gateKeyLogin);
+			$('#' + m_GATEID + ' .ge-gatekeyregister').on('click', gateKeyRegister);
+			$('#' + m_GATEID + ' .ge-gatekeysave').on('click', gateKeySave);
+			$('#' + m_GATEID + ' .ge-gatekeypassword').on('click', function()
+			{
+				m_blnGatePassword = true;
+				gateHide();
+				gateShow();
+			});
+			$('#' + m_GATEID + ' .ge-gatekeyuser').on('keydown', function(objEvent_a)
+			{
+				if (objEvent_a.keyCode === 13)
+				{
+					if (m_objGateKey.record !== null) { gateKeyLogin(); } else { gateKeyRegister(); }
+				}
+			});
+
+			if (blnTerms)
+			{
+				handleServerCommands('terms', 0, function(objResponse_a)
+				{
+					if (objResponse_a.error.length === 0)
+					{
+						$('#' + m_GATEID + ' .ge-gateterms').text(String(objResponse_a.content || ''));
+						$('#' + m_GATEID + ' .ge-gateterms').attr('data-version', String(objResponse_a.version || ''));
+					}
+					else
+					{
+						$('#' + m_GATEID + ' .ge-gateterms').text(objResponse_a.error);
+					}
+				}, true, true, true);
+			}
+			gateKeyRefresh();
+		}
+	}
+
+	// a saved signature dropped in: the server says whose it is, and the login is kept on this browser under the pictures
+	function gateKeySignature(arrBytes_a)
+	{
+		var objConfig = keyloginConfig();
+		var objRoms = m_objGateKey.roms;
+
+		if ((objRoms === null) || (m_objGateKey.record !== null))
+		{
+			gateMessage('Two pictures first.', true);
+		}
+		else if (arrBytes_a.length !== objConfig.signaturebytes)
+		{
+			gateMessage('That file is not a signature.', true);
+		}
+		else
+		{
+			gateMessage('Checking the signature...', false);
+			serverCommand('keyverify', zbytesToBase64(arrBytes_a), function(objResponse_a)
+			{
+				if ((objResponse_a.error.length > 0) || !objResponse_a.username)
+				{
+					gateMessage(objResponse_a.error || 'That signature is not recognised.', true);
+				}
+				else
+				{
+					lssRecordSave(String(objResponse_a.username), arrBytes_a, objRoms);
+					m_objGateKey.record = { username: String(objResponse_a.username), signature: arrBytes_a };
+					$('#' + m_GATEID + ' .ge-gatekeyuser').val(m_objGateKey.record.username);
+					gateMessage('The signature is ' + m_objGateKey.record.username + "'s. This browser keeps it under your pictures now: log in.", false);
+					gateKeyRefresh();
+				}
+			});
+		}
+	}
+
+	function gateMessage(strText_a, blnError_a)
+	{
+		var objMessage = $('#' + m_GATEID + ' .ge-gatemessage');
+		objMessage.text(strText_a);
+		objMessage.css('color', blnError_a ? '#ff6b6b' : '#00E5FF');
+	}
+
+	function gateShow()
+	{
+		var blnPasswords = !(window.g_objCyborgShellConfig && (window.g_objCyborgShellConfig.nopasswords === true));
+		var blnTerms = lockdownTerms();
+		var blnKeys = keyloginEnabled();
+		var strHTML = '';
+
+		if (blnKeys && !m_blnGatePassword)
+		{
+			gateKeyShow();
+		}
+		else if ($('#' + m_GATEID).length === 0)
+		{
+			strHTML += '<div id="' + m_GATEID + '" class="gs-gate">';
+			strHTML += '<div class="gs-gatepanel">';
+			strHTML += '<div class="gs-gatetitle">' + escapeHTML(document.title || 'CyborgShell') + '</div>';
+			if (blnKeys)
+			{
+				// the key login's gate, switched to name and password: no sign-up here (accounts are made with pictures)
+				strHTML += '<div class="gs-gatetabs"><span class="gs-gatetab gs-gatetabon">Password log in</span><span class="ge-gatekeyback gs-gatetab">Pictures</span></div>';
+			}
+			else
+			{
+				strHTML += '<div class="gs-gatetabs"><span class="ge-gatetab gs-gatetab gs-gatetabon" data-tab="login">Log in</span><span class="ge-gatetab gs-gatetab" data-tab="signup">Sign up</span></div>';
+			}
+			strHTML += '<div class="ge-gatelogin gs-gatepage">';
+			strHTML += '<input class="ge-gateuser gs-gateinput" type="text" placeholder="Login name" autocomplete="username" />';
+			if (blnPasswords) { strHTML += '<input class="ge-gatepass gs-gateinput" type="password" placeholder="Password" autocomplete="current-password" />'; }
+			strHTML += '<button class="ge-gateloginbutton gs-gatebutton">Log in</button>';
+			strHTML += '</div>';
+			strHTML += '<div class="ge-gatesignup gs-gatepage" style="display: none;">';
+			strHTML += '<input class="ge-gatenewuser gs-gateinput" type="text" placeholder="Login name (letters and digits)" autocomplete="username" />';
+			strHTML += '<input class="ge-gatenewalias gs-gateinput" type="text" placeholder="Display name" />';
+			if (blnPasswords) { strHTML += '<input class="ge-gatenewpass gs-gateinput" type="password" placeholder="Password" autocomplete="new-password" /><input class="ge-gatenewpass2 gs-gateinput" type="password" placeholder="Password again" autocomplete="new-password" />'; }
+			if (blnTerms) { strHTML += '<div class="ge-gateterms gs-gateterms">Loading the terms and conditions...</div><label class="gs-gateaccept"><input class="ge-gateaccept" type="checkbox" /> I have read and accept the terms and conditions</label>'; }
+			strHTML += '<button class="ge-gatesignupbutton gs-gatebutton">Sign up</button>';
+			strHTML += '</div>';
+			strHTML += '<div class="ge-gatemessage gs-gatemessage"></div>';
+			strHTML += '</div></div>';
+			m_objContainer.parent().append(strHTML);
+
+			$('#' + m_GATEID + ' .ge-gatetab').on('click', function()
+			{
+				var strTab = String($(this).attr('data-tab'));
+				$('#' + m_GATEID + ' .ge-gatetab').removeClass('gs-gatetabon');
+				$(this).addClass('gs-gatetabon');
+				$('#' + m_GATEID + ' .ge-gatelogin').toggle(strTab === 'login');
+				$('#' + m_GATEID + ' .ge-gatesignup').toggle(strTab === 'signup');
+				gateMessage('', false);
+			});
+			$('#' + m_GATEID + ' .ge-gatekeyback').on('click', function()
+			{
+				m_blnGatePassword = false;
+				gateHide();
+				gateShow();
+			});
+			$('#' + m_GATEID + ' .ge-gateloginbutton').on('click', gateLogin);
+			$('#' + m_GATEID + ' .ge-gatesignupbutton').on('click', gateSignup);
+			$('#' + m_GATEID + ' .ge-gatelogin input').on('keydown', function(objEvent_a) { if (objEvent_a.keyCode === 13) { gateLogin(); } });
+			$('#' + m_GATEID + ' .ge-gatesignup input').on('keydown', function(objEvent_a) { if ((objEvent_a.keyCode === 13) && (objEvent_a.target.type !== 'checkbox')) { gateSignup(); } });
+
+			if (blnTerms)
+			{
+				handleServerCommands('terms', 0, function(objResponse_a)
+				{
+					if (objResponse_a.error.length === 0)
+					{
+						$('#' + m_GATEID + ' .ge-gateterms').text(String(objResponse_a.content || ''));
+						$('#' + m_GATEID + ' .ge-gateterms').attr('data-version', String(objResponse_a.version || ''));
+					}
+					else
+					{
+						$('#' + m_GATEID + ' .ge-gateterms').text(objResponse_a.error);
+					}
+				}, true, true, true);
+			}
+			$('#' + m_GATEID + ' .ge-gateuser').focus();
+		}
+	}
+
+	function gateLogin()
+	{
+		var strUser = String($('#' + m_GATEID + ' .ge-gateuser').val() || '').trim();
+		var strPass = String($('#' + m_GATEID + ' .ge-gatepass').val() || '').trim();
+		var blnPasswords = ($('#' + m_GATEID + ' .ge-gatepass').length > 0);
+
+		if ((strUser.length === 0) || (blnPasswords && (strPass.length === 0)))
+		{
+			gateMessage('Login name and password, please.', true);
+		}
+		else
+		{
+			gateMessage('Logging in...', false);
+			handleServerCommands('login ' + strUser + ' ' + (blnPasswords ? strPass : '-'), 0, function(objResponse_a)
+			{
+				if (objResponse_a.error.length > 0)
+				{
+					gateMessage(objResponse_a.error, true);
+				}
+				else
+				{
+					cbLogin(objResponse_a);
+				}
+			}, true, true, true);
+		}
+	}
+
+	function gateSignup()
+	{
+		var strUser = String($('#' + m_GATEID + ' .ge-gatenewuser').val() || '').trim();
+		var strAlias = String($('#' + m_GATEID + ' .ge-gatenewalias').val() || '').trim();
+		var strPass = String($('#' + m_GATEID + ' .ge-gatenewpass').val() || '').trim();
+		var strPass2 = String($('#' + m_GATEID + ' .ge-gatenewpass2').val() || '').trim();
+		var blnPasswords = ($('#' + m_GATEID + ' .ge-gatenewpass').length > 0);
+		var blnTerms = ($('#' + m_GATEID + ' .ge-gateaccept').length > 0);
+		var strVersion = String($('#' + m_GATEID + ' .ge-gateterms').attr('data-version') || '');
+		var strError = '';
+
+		if (strUser.length === 0) { strError = 'A login name, please.'; }
+		else if (!/^[A-Za-z0-9_.-]+$/.test(strUser)) { strError = 'The login name is letters, digits, dot, dash and underscore.'; }
+		else if (/\s/.test(strAlias)) { strError = 'The display name has no spaces (it is used as a word).'; }
+		else if (blnPasswords && (strPass.length < 8)) { strError = 'A password of at least 8 characters, please.'; }
+		else if (blnPasswords && (strPass !== strPass2)) { strError = 'The passwords differ.'; }
+		else if (blnTerms && !$('#' + m_GATEID + ' .ge-gateaccept').is(':checked')) { strError = 'Accept the terms and conditions to sign up.'; }
+		else if (blnTerms && (strVersion.length === 0)) { strError = 'The terms have not loaded yet.'; }
+
+		if (strError.length > 0)
+		{
+			gateMessage(strError, true);
+		}
+		else
+		{
+			m_strTermsVersion = strVersion;
+			gateMessage('Signing up...', false);
+			handleServerCommands('register ' + strUser + ' ' + (blnPasswords ? strPass : '-') + ' ' + (strAlias.length > 0 ? strAlias : strUser), 0, function(objResponse_a)
+			{
+				if (objResponse_a.error.length > 0)
+				{
+					gateMessage(objResponse_a.error, true);
+				}
+				else if (objResponse_a.message && (objResponse_a.message.indexOf('Blocked') === 0))
+				{
+					gateMessage(objResponse_a.message, true);
+				}
+				else
+				{
+					// the account exists: in with it
+					handleServerCommands('login ' + strUser + ' ' + (blnPasswords ? strPass : '-'), 0, function(objLogin_a)
+					{
+						if (objLogin_a.error.length > 0) { gateMessage(objLogin_a.error, true); }
+						else { cbLogin(objLogin_a); }
+					}, true, true, true);
+				}
+			}, true, true, true);
+		}
+	}
+
+	function getFormValue(var_a)
+	{
+		var varResult = '';
+		var strKey = '';
+		var intI = 0;
+
+		if (Array.isArray(var_a))
+		{
+			varResult = [];
+			for (intI = 0; intI < var_a.length; intI++)
+			{
+				varResult.push(getFormValue(var_a[intI]));
+			}
+		}
+		else if ((var_a !== null) && (typeof var_a === 'object'))
+		{
+			varResult = {};
+			for (strKey in var_a)
+			{
+				if (var_a.hasOwnProperty(strKey))
+				{
+					varResult[strKey] = getFormValue(var_a[strKey]);
+				}
+			}
+		}
+		else if ((var_a !== null) && (var_a !== undefined))
+		{
+			varResult = String(var_a);
+		}
+
+		return varResult;
+	}
+
+	// result 5: results[0] saved as metadata "filename" (optional "mimetype")
+	function downloadResult(objResult_a)
+	{
+		var objBlob = new Blob([String(objResult_a.content)], { type : (objResult_a.mimetype || 'application/octet-stream') });
+		var objLink = document.createElement('a');
+
+		objLink.href = window.URL.createObjectURL(objBlob);
+		objLink.download = objResult_a.filename || 'download';
+		document.body.appendChild(objLink);
+		objLink.click();
+		document.body.removeChild(objLink);
+		window.URL.revokeObjectURL(objLink.href);
 	}
 
 	function startsWith(str_a, strPrefix_a) 
@@ -1446,7 +2135,7 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 		}
 
 		// commandline: '', f1: '', f2: '', p1: '', p2: '', p3: '', r: '', content: ''
-		$.post('', { commandline: strInput_a, f1: strF1, f2: strF2, p1: strP1, p2: strP2, p3: strP3, r: strR, content: strContent }, function(strResponse_a)
+		postJSON(arrInput[0], { f1: strF1, f2: strF2, p1: strP1, p2: strP2, p3: strP3, r: strR, content: strContent }, function(strResponse_a)
 		{
 //alert(strResponse_a);
 			var objResponseJSON = JSON.parse(strResponse_a);
@@ -1455,6 +2144,21 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 			if (objResponseJSON.actions.indexOf('invalidate') !== -1)
 			{
 				deleteCookie(m_COOKIENAME);
+				m_blnLockdownRan = false;
+				if (startsWith(strInput_a, 'logout') || startsWith(strInput_a, 'zwtlogin'))
+				{
+					zwtClear();
+				}
+				if (startsWith(strInput_a, 'logout') && lockdownGate())
+				{
+					gateShow();
+				}
+				if (startsWith(strInput_a, 'validatecookie') && zwtIsSpoke())
+				{
+					// a spoke whose login was ended elsewhere: back to the hub for one (the token here is dead too)
+					zwtClear();
+					zwtToHub(false);
+				}
 			}
 			
 			if (includes(objResponseJSON.actions, 'ltr'))
@@ -1667,19 +2371,138 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 	}
 
 	// used by commands that need to perform a load before executing
+	// the current space's files as data: [{ filename, filesize, modified, extension }] in name order, optionally
+	// matching a pattern (*.js), from the server's filelist; the response (with its space) comes second
+	// the installed application groups (the server's "applications"): cb_a([{ key, manifest }, ...])
+	function applications(cb_a)
+	{
+		postJSON('applications', { f1: '', f2: '', p1: '', p2: '', p3: '', r: '', content: '' }, function(strResponse_a)
+		{
+			var objResponseJSON = JSON.parse(strResponse_a);
+
+			if (m_objThis.isFunction(cb_a))
+			{
+				cb_a(objResponseJSON.applications || [], objResponseJSON);
+			}
+		});
+	}
+
+	function listFiles(strPattern_a, cb_a)
+	{
+		postJSON('filelist', { f1: '', f2: '', p1: strPattern_a || '', p2: '', p3: '', r: '', content: '' }, function(strResponse_a)
+		{
+			var objResponseJSON = JSON.parse(strResponse_a);
+
+			if (objResponseJSON.actions.indexOf('invalidate') !== -1)
+			{
+				loginEnded();
+			}
+			if (m_objThis.isFunction(cb_a))
+			{
+				cb_a(objResponseJSON.files || [], objResponseJSON);
+			}
+		});
+	}
+
+	// a file in the current space deleted, through the server's normal delete; cb_a(response)
+	function deleteFile(strFilename_a, cb_a)
+	{
+		postJSON('delete', { f1: strFilename_a, f2: '', p1: '', p2: '', p3: '', r: '', content: '' }, function(strResponse_a)
+		{
+			var objResponseJSON = JSON.parse(strResponse_a);
+
+			if (objResponseJSON.actions.indexOf('invalidate') !== -1)
+			{
+				loginEnded();
+			}
+			if (m_objThis.isFunction(cb_a))
+			{
+				cb_a(objResponseJSON);
+			}
+		});
+	}
+
+	// ---- a locked-down site (inc-lockdown.php, through the page config)
+	function lockdownAutorun()
+	{
+		var objLockdown = lockdownConfig();
+		return (typeof objLockdown.autorun === 'string') ? objLockdown.autorun : '';
+	}
+
+	// jsconnect (js/jsconnect.js, loaded only when the server has it on): the handshake before the page's first request,
+	// its progress shown where the gate or the terminal is
+	function jsconnectEnabled()
+	{
+		return !!(window.g_objCyborgShellConfig && window.g_objCyborgShellConfig.jsconnect && (window.g_objCyborgShellConfig.jsconnect.enabled === true) && (typeof window.jsconnectStart === 'function'));
+	}
+
+	function jsconnectStatus(strText_a)
+	{
+		if (lockdownGate() && ($('#' + m_GATEID).length > 0))
+		{
+			gateMessage(strText_a, false);
+		}
+		else if (strText_a.indexOf(' 1/') > 0)
+		{
+			// the terminal gets one line, not one per power (the gate's message is replaced as the count goes up)
+			appendOutput(strText_a.split(' 1/')[0], false, true);
+		}
+	}
+
+	// the key login (inc-keylogin.php): on when the server says so and js/lss.js came with the page
+	function keyloginConfig()
+	{
+		return (window.g_objCyborgShellConfig && window.g_objCyborgShellConfig.keylogin && (typeof window.g_objCyborgShellConfig.keylogin === 'object')) ? window.g_objCyborgShellConfig.keylogin : {};
+	}
+
+	function keyloginEnabled()
+	{
+		return (keyloginConfig().enabled === true) && (typeof window.lssOpen === 'function');
+	}
+
+	function lockdownConfig()
+	{
+		return (window.g_objCyborgShellConfig && window.g_objCyborgShellConfig.lockdown && (typeof window.g_objCyborgShellConfig.lockdown === 'object')) ? window.g_objCyborgShellConfig.lockdown : {};
+	}
+
+	// the server has ended this page's login while its windows were asking for things (the device logged out from
+	// somewhere else, the account or the site's files changed under an open page): the device cookie goes, and on a
+	// site with a gate the page starts again - which is the gate. A desktop is not left on the screen for a login
+	// that is no longer there. Only a page that had a login starts again (so a page at the gate never loops).
+	function loginEnded()
+	{
+		var blnHadLogin = (String(getCookie(m_COOKIENAME) || '').length > 0);
+
+		deleteCookie(m_COOKIENAME);
+		if (blnHadLogin && lockdownGate())
+		{
+			window.location.reload();
+		}
+	}
+
+	function lockdownGate()
+	{
+		return (lockdownConfig().gate === true);
+	}
+
+	function lockdownTerms()
+	{
+		return (lockdownConfig().terms === true);
+	}
+
 	function loadFile(strFilename_a, cb_a)
 	{
 		var strFilename = strFilename_a;
 		
 		// commandline: '', f1: '', f2: '', p1: '', p2: '', p3: '', r: '', content: ''
-		$.post('', { commandline: 'load', f1: strFilename, f2: '', p1: '', p2: '', p3: '', r: '', content: '' }, function(strResponse_a)
+		postJSON('load', { f1: strFilename, f2: '', p1: '', p2: '', p3: '', r: '', content: '' }, function(strResponse_a)
 		{
 			var objResponseJSON = JSON.parse(strResponse_a);
 
 			// standard actions
 			if (objResponseJSON.actions.indexOf('invalidate') !== -1)
 			{
-				deleteCookie(m_COOKIENAME);
+				loginEnded();
 			}
 			
 			if (m_objThis.isFunction(cb_a))
@@ -1742,11 +2565,12 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 	function loadLocalData(strFilename_a)
 	{
 		var objResult = null;
+		var strKey = m_LOCALSTORAGEPREFIX + strFilename_a;
+		var strData = null;
 		
 		try 
 		{
-			var strKey = m_LOCALSTORAGEPREFIX + strFilename_a;
-			var strData = localStorage.getItem(strKey);
+			strData = localStorage.getItem(strKey);
 			if (strData !== null)
 			{
 				objResult = JSON.parse(strData);
@@ -1754,7 +2578,20 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 		} 
 		catch (objException_a) 
 		{
-			objResult = null;
+			// stored as plain text rather than JSON (as an earlier settings-bundle deploy did): the text itself, and the
+			// setting rewritten as JSON so it reads properly from now on
+			objResult = strData;
+			if (strData !== null)
+			{
+				try
+				{
+					localStorage.setItem(strKey, JSON.stringify(strData));
+				}
+				catch (objRepairException_a)
+				{
+					// the browser won't store it: the value is still returned
+				}
+			}
 		}
 		
 		return objResult;
@@ -1984,16 +2821,39 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 		var strFilename = strFilename_a;
 		
 		// commandline: '', f1: '', f2: '', p1: '', p2: '', p3: '', r: '', content: ''
-		$.post('', { commandline: 'save', f1: strFilename, f2: '', p1: '', p2: '', p3: '', r: '', content: objData_a }, function(strResponse_a)
+		postJSON('save', { f1: strFilename, f2: '', p1: '', p2: '', p3: '', r: '', content: objData_a }, function(strResponse_a)
 		{
 			var objResponseJSON = JSON.parse(strResponse_a);
 
 			// standard actions
 			if (objResponseJSON.actions.indexOf('invalidate') !== -1)
 			{
-				deleteCookie(m_COOKIENAME);
+				loginEnded();
 			}
 			
+			if (m_objThis.isFunction(cb_a))
+			{
+				cb_a(objResponseJSON);
+			}
+		});
+	}
+
+	// a command line with content to the server, the reply as the shell got it (an application's windows reach their
+	// own server side this way: "app <key> <operation>"; the generic plumbing lives here, not in any application)
+	function serverCommand(strCommandLine_a, strContent_a, cb_a)
+	{
+		var arrInput = String(strCommandLine_a).split(' ');
+		var arrRest = arrInput.slice(4);
+
+		postJSON(arrInput[0], { f1: '', f2: '', p1: arrInput[1] || '', p2: arrInput[2] || '', p3: arrInput[3] || '', r: arrRest.join(' '), content: strContent_a || '' }, function(strResponse_a)
+		{
+			var objResponseJSON = JSON.parse(strResponse_a);
+
+			if (objResponseJSON.actions.indexOf('invalidate') !== -1)
+			{
+				loginEnded();
+			}
+
 			if (m_objThis.isFunction(cb_a))
 			{
 				cb_a(objResponseJSON);
@@ -2024,6 +2884,111 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 
 		strCookie = strCookieName_a + "=" + (strValue_a || "") + strExpiry + "; path=/";
 		document.cookie = strCookie;
+	}
+
+	function zwtClear()
+	{
+		if (m_blnLocalStorageAvailable)
+		{
+			localStorage.removeItem(m_ZWTSTORAGEKEY);
+		}
+	}
+
+	// the fragment taken off the address once the token is held (it stays out of the history and any copy of the link)
+	function zwtDropHash()
+	{
+		if (window.location && window.history && window.history.replaceState)
+		{
+			window.history.replaceState(null, '', window.location.pathname + window.location.search);
+		}
+		else if (window.location)
+		{
+			window.location.hash = '';
+		}
+	}
+
+	// the token a related site's link brought ('' when the address has none, or there is no address: the node port)
+	function zwtFromHash()
+	{
+		var strHash = window.location ? String(window.location.hash || '') : '';
+		return (strHash.indexOf(m_ZWTHASH) === 0) ? decodeURIComponent(strHash.substring(m_ZWTHASH.length)) : '';
+	}
+
+	// the browser sent to an address (one place, so a test can stand in for it)
+	function zwtGo(strURL_a)
+	{
+		window.location.href = strURL_a;
+	}
+
+	function zwtGet()
+	{
+		var strResult = '';
+		if (m_blnLocalStorageAvailable)
+		{
+			strResult = String(localStorage.getItem(m_ZWTSTORAGEKEY) || '');
+		}
+		return strResult;
+	}
+
+	// the hub's address from the server's page config ('' when the sites have no hub)
+	function zwtHub()
+	{
+		return (window.g_objCyborgShellConfig && (typeof window.g_objCyborgShellConfig.zwthub === 'string')) ? window.g_objCyborgShellConfig.zwthub : '';
+	}
+
+	// this site is a spoke: logins happen at the hub, a browser without one is sent there
+	function zwtIsSpoke()
+	{
+		return (window.g_objCyborgShellConfig && (window.g_objCyborgShellConfig.zwtrole === 'spoke')) ? true : false;
+	}
+
+	// the address a spoke asked the hub to send the browser back to ('' when the address has none)
+	function zwtReturnFromHash()
+	{
+		var strHash = window.location ? String(window.location.hash || '') : '';
+		return (strHash.indexOf(m_ZWTFORHASH) === 0) ? decodeURIComponent(strHash.substring(m_ZWTFORHASH.length)) : '';
+	}
+
+	// this page's own address without the fragment: what the hub sends the browser back to
+	function zwtSelf()
+	{
+		return window.location ? (String(window.location.href || '').split('#')[0]) : '';
+	}
+
+	function zwtSessionGet(strKey_a)
+	{
+		var strResult = '';
+		try { strResult = String(window.sessionStorage.getItem(strKey_a) || ''); } catch (objError_a) { strResult = ''; }
+		return strResult;
+	}
+
+	function zwtSessionSet(strKey_a, strValue_a)
+	{
+		try { window.sessionStorage.setItem(strKey_a, String(strValue_a)); } catch (objError_a) { }
+	}
+
+	function zwtSet(strToken_a)
+	{
+		if (m_blnLocalStorageAvailable)
+		{
+			localStorage.setItem(m_ZWTSTORAGEKEY, String(strToken_a));
+		}
+	}
+
+	// a spoke without an accepted login sends the browser to the hub, once per browser session: a second time (the
+	// hub's login not accepted here) it stays and says so, rather than bouncing for ever
+	function zwtToHub(blnSuppressReady_a)
+	{
+		if ((zwtHub().length > 0) && (zwtSessionGet(m_ZWTASKEDKEY) !== 'yes'))
+		{
+			zwtSessionSet(m_ZWTASKEDKEY, 'yes');
+			zwtGo(zwtHub() + m_ZWTFORHASH + encodeURIComponent(zwtSelf()));
+		}
+		else
+		{
+			appendOutput(zwtHub().length > 0 ? ('The login from ' + zwtHub() + ' is not accepted here.') : 'This site has no hub to log in at.', false, false, false);
+			cmdValidateCookie(blnSuppressReady_a);
+		}
 	}
 
 	function str_match(strPattern_a, strString_a)
@@ -2103,9 +3068,15 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 			{
 				var strChar = strCode_a[intI];
 				
-				// TODO IN FUTURE: Verify the -1 on the next line, incomplete hex?
 				if ((intHexDataLength === m_MAXHEXDATALENGTH) || (intI === strCode_a.length - 1))
 				{
+					// Add current byte first if it's the last one
+					if (intI === strCode_a.length - 1)
+					{
+						strCodeLine += byteToHex(strChar) + " ";
+						intHexDataLength++;
+					}
+					
 					// finish the line
 					var strCodeLineASCII = hexToASCII(strCodeLine);
 					
@@ -3233,10 +4204,20 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 			{
 				strUsername = arrParams_a[1].trim();
 
-				blnImmediate = false;
-				m_blnLoginMode = true;
-				m_strUsername = strUsername;
-				passwordMode(true);
+				if (window.g_objCyborgShellConfig && window.g_objCyborgShellConfig.nopasswords === true)
+				{
+					// this install has no passwords (NOPASSWORDS in inc-env.php): the name alone, no prompt
+					blnImmediate = false;
+					strCommand = 'login ' + strUsername + ' -';
+					handleServerCommands(strCommand, 0, cbLogin, true);
+				}
+				else
+				{
+					blnImmediate = false;
+					m_blnLoginMode = true;
+					m_strUsername = strUsername;
+					passwordMode(true);
+				}
 			}
 			else if (arrParams_a.length > 2)
 			{
@@ -3725,7 +4706,61 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 		//var strCommand = 'run desktop.js';
 		//var arrParams = strCommand.split(' ');
 		//cmdRun(arrParams);
-		cmdValidateCookie(blnSuppressReady_a);
+		if (jsconnectEnabled())
+		{
+			jsconnectStart(jsconnectStatus, function(blnOk_a, strError_a)
+			{
+				if (blnOk_a) { cmdResetLogin(blnSuppressReady_a); } else { errorOutput('Secure connection failed: ' + strError_a); }
+			});
+		}
+		else
+		{
+			cmdResetLogin(blnSuppressReady_a);
+		}
+	}
+
+	// the login the page starts with: from the link, the token held, or the device cookie
+	function cmdResetLogin(blnSuppressReady_a)
+	{
+		var strReturn = '';
+
+		if (zwtFromHash().length > 0)
+		{
+			// arrived from a related site (or the hub) with the login in the link: it becomes this site's login
+			zwtSet(zwtFromHash());
+			zwtDropHash();
+			cmdZwtLogin(blnSuppressReady_a);
+		}
+		else if (zwtReturnFromHash().length > 0)
+		{
+			// this is the hub and a spoke sent the browser here: back with the login when there is one, else it is
+			// remembered and the login here sends the browser back
+			strReturn = zwtReturnFromHash();
+			zwtDropHash();
+			if (zwtGet().length > 0)
+			{
+				zwtGo(strReturn + m_ZWTHASH + encodeURIComponent(zwtGet()));
+			}
+			else
+			{
+				zwtSessionSet(m_ZWTRETURNKEY, strReturn);
+				cmdValidateCookie(blnSuppressReady_a);
+			}
+		}
+		else if ((getCookie(m_COOKIENAME).length === 0) && (zwtGet().length > 0))
+		{
+			// no device cookie here but a token from before: the login put back by it
+			cmdZwtLogin(blnSuppressReady_a);
+		}
+		else if (zwtIsSpoke() && (zwtGet().length === 0))
+		{
+			// a spoke with no login: the hub has it, or has the login form
+			zwtToHub(blnSuppressReady_a);
+		}
+		else
+		{
+			cmdValidateCookie(blnSuppressReady_a);
+		}
 	}
 	
 	function cmdRTL(blnReady_a)
@@ -3836,6 +4871,7 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 	   {
 		   if (m_blnLocalStorageAvailable)
 		   {
+			   m_blnGoogleSpace = false;
 			   m_blnLocalStorageSpace = true;
 			   appendOutput("Space is now local.", false, true);
 			   ready('cmdSpace');
@@ -3850,6 +4886,7 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 	   {
 		   if (Date.now() < m_intGoogleAccessTokenExpiry)
 		   {
+			   m_blnLocalStorageSpace = false;
 			   m_blnGoogleSpace = true;
 			   appendOutput("Space is now drive.google.com.", false, true);
 			   ready('cmdSpace');
@@ -3860,6 +4897,7 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 			   {
 				   m_strGoogleAccessToken = strAccessToken_a;
 				   m_intGoogleAccessTokenExpiry = calculateExpiryTime(intExpiresIn_a);
+				   m_blnLocalStorageSpace = false;
 				   m_blnGoogleSpace = true;
 				   appendOutput("Space is now drive.google.com.", false, true);
 				   ready('cmdSpace');
@@ -3872,8 +4910,9 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 	   }
 	   else if (arrParams_a.length > 1)
 	   {
-		   // Switching to non-local space
+		   // Switching to a server space: leaves the local and the drive.google.com spaces
 		   m_blnLocalStorageSpace = false;
+		   m_blnGoogleSpace = false;
 		   handleServerCommands(strInput_a, 1);
 	   }
 	   else
@@ -3966,27 +5005,273 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 
 		processCommand(strCommand, null, blnSuppressReady_a);
 	}
+
+	// login by the single-login token held: the server gives this site's device key for it, then the cookie is validated
+	// as after a login; a token no related site knows is dropped
+	function cmdZwtLogin(blnSuppressReady_a)
+	{
+		handleServerCommands('zwtlogin ' + zwtGet(), 0, function(objResponse_a)
+		{
+			if (objResponse_a.error.length === 0)
+			{
+				cbLogin(objResponse_a);
+			}
+			else
+			{
+				zwtClear();
+				if (zwtIsSpoke())
+				{
+					zwtToHub(blnSuppressReady_a);
+				}
+				else
+				{
+					cmdValidateCookie(blnSuppressReady_a);
+				}
+			}
+		}, true, true);
+	}
 	
 	function cmdWidth()
 	{
 		var intWidth = getCharWidth();
 		appendOutput(intWidth, false, true);
 	}
+	
+	function cmdZClear()
+	{
+		m_arrByteCounts = new Array(256);
+		m_arrByteAddresses = new Array(256);
+		m_arrOffsets = new Array(256);
+		m_binROM = null;
+		
+		$('#ge-clilock').html('');
+		
+		ready('cmdZClear');
+	}
+	
+	function cmdZROM()
+	{
+		// Create file input element dynamically
+		var objInput = document.createElement('input');
+		objInput.type = 'file';
+		objInput.accept = '.bin,.rom,.jpg,.png';
+		
+		objInput.onchange = function(objEvent_a)
+		{
+			var objFile = objEvent_a.target.files[0];
+			if (objFile)
+			{
+				var objReader = new FileReader();
+				
+				objReader.onload = function(objReaderEvent_a)
+				{
+					var binROM = new Uint8Array(objReaderEvent_a.target.result);
+					processZROM(binROM, objFile.name);
+					$('#ge-clilock').html('*LOCKED* ');
+				};
+				
+				objReader.onerror = function()
+				{
+					errorOutput("Failed to read ROM file: " + objFile.name);
+					ready('cmdZROM');
+				};
+				
+				objReader.readAsArrayBuffer(objFile);
+			}
+			else
+			{
+				appendOutput("No file selected");
+				ready('cmdZROM');
+			}
+		};
+		
+		// Trigger file browser
+		objInput.click();
+	}
+
+	function processZROM(binROM_a, strName_a)
+	{
+		var strName = strName_a;
+		if (strName === undefined) { strName = "ROM"; }
+		
+		// Limit to 64KB for 16-bit addressing (Z80 style)
+		var intROMSize = Math.min(binROM_a.length, 65536);
+		
+		// Map the ROM (up to 64KB)
+		var arrMemoryBlocks = [
+			{ start: 0, size: intROMSize }
+		];
+		
+		zosciiMap(binROM_a, arrMemoryBlocks);
+		
+		appendOutput("ZOSCII ROM loaded");
+		ready('processZROM');
+	}
+	
+	// ZOSCII
+	function bytesToString(arrResult_a)
+	{
+		return String.fromCharCode.apply(null, arrResult_a);
+	}
+	
+	function zosciiDecode(binAddressBinary_a)
+	{
+		var intI;
+		var intAddressCount = binAddressBinary_a.length / 2;
+		var binResult = new Uint8Array(intAddressCount);
+		
+		for (intI = 0; intI < intAddressCount; intI++)
+		{
+			// Little-endian: low byte first, high byte second
+			var intAddress = binAddressBinary_a[intI * 2] | (binAddressBinary_a[intI * 2 + 1] << 8);
+			binResult[intI] = m_binROM[intAddress];
+		}
+		
+		return binResult;
+	}
+
+	function zosciiEncode(mixedInputData_a)
+	{
+		var intI;
+		var intResultIndex = 0;
+		var intResultCount = 0;
+		var intIndex;
+		
+		// Convert input to consistent format
+		var arrInputData;
+		
+		if (typeof mixedInputData_a === 'string') 
+		{
+			arrInputData = new TextEncoder().encode(mixedInputData_a);
+		} 
+		else 
+		{
+			arrInputData = mixedInputData_a;
+		}
+		
+		// Count valid results
+		for (intI = 0; intI < arrInputData.length; intI++)
+		{
+			intIndex = arrInputData[intI];
+			
+			if (intIndex >= 0 && intIndex < 256 && m_arrByteAddresses[intIndex] && m_arrByteAddresses[intIndex].length > 0)
+			{
+				intResultCount++;
+			}
+		}
+		
+		// Allocate binary result (2 bytes per address)
+		var binResult = new Uint8Array(intResultCount * 2);
+		
+		for (intI = 0; intI < arrInputData.length; intI++)
+		{
+			intIndex = arrInputData[intI];
+			
+			if (intIndex >= 0 && intIndex < 256 && m_arrByteAddresses[intIndex] && m_arrByteAddresses[intIndex].length > 0)
+			{
+				var intRandomPick = Math.floor(Math.random() * m_arrByteAddresses[intIndex].length);
+				var intAddress = m_arrByteAddresses[intIndex][intRandomPick];
+				
+				// Pack as little-endian
+				binResult[intResultIndex * 2] = intAddress & 0xFF;              // Low byte
+				binResult[intResultIndex * 2 + 1] = (intAddress >> 8) & 0xFF;   // High byte
+				intResultIndex++;
+			}
+		}
+		
+		return binResult;
+	}
+
+	function zosciiMap(binROM_a, arrMemoryBlocks_a)
+	{
+		var intI;
+		var intBlock;
+		
+		var intAddress;
+		var intByte;
+		var objBlock;
+		
+		// Initialize counters
+		for (intI = 0; intI < 256; intI++)
+		{
+			m_arrByteCounts[intI] = 0;
+		}
+		
+		// Pass 1: Count occurrences by iterating through blocks
+		for (intBlock = 0; intBlock < arrMemoryBlocks_a.length; intBlock++)
+		{
+			objBlock = arrMemoryBlocks_a[intBlock];
+			for (intAddress = objBlock.start; intAddress < (objBlock.start + objBlock.size); intAddress++)
+			{
+				intByte = binROM_a[intAddress];
+				m_arrByteCounts[intByte]++;
+			}
+		}
+		
+		// Pass 2: Pre-allocate exact-sized arrays
+		for (intI = 0; intI < 256; intI++)
+		{
+			m_arrByteAddresses[intI] = new Array(m_arrByteCounts[intI]);
+			m_arrOffsets[intI] = 0;
+		}
+		
+		// Pass 3: Populate arrays by iterating through blocks
+		for (intBlock = 0; intBlock < arrMemoryBlocks_a.length; intBlock++)
+		{
+			objBlock = arrMemoryBlocks_a[intBlock];
+			for (intAddress = objBlock.start; intAddress < (objBlock.start + objBlock.size); intAddress++)
+			{
+				intByte = binROM_a[intAddress];
+				m_arrByteAddresses[intByte][m_arrOffsets[intByte]] = intAddress;
+				m_arrOffsets[intByte]++;
+			}
+		}
+
+		m_binROM = binROM_a;
+	}
 
 	// callbacks
 	function cbLogin(objResponse_a)
 	{
 		setCookie(m_COOKIENAME, objResponse_a.devicekey, m_COOKIEEXPIRYDAYS);
-		cmdValidateCookie(false);
+		if (objResponse_a.zwt && (String(objResponse_a.zwt).length > 0))
+		{
+			zwtSet(String(objResponse_a.zwt));
+		}
+		if ((zwtSessionGet(m_ZWTRETURNKEY).length > 0) && (zwtGet().length > 0))
+		{
+			// a spoke sent the browser to this hub for the login: back it goes with it
+			zwtGo(zwtSessionGet(m_ZWTRETURNKEY) + m_ZWTHASH + encodeURIComponent(zwtGet()));
+			zwtSessionSet(m_ZWTRETURNKEY, '');
+		}
+		else
+		{
+			cmdValidateCookie(false);
+		}
 	}
 
 	function cbSpaces(objResponse_a)
 	{
 		var strMessage = objResponse_a.message;
+		var strExtra = '';
+
+		// the browser-side spaces, listed after home: local (when the browser has storage) and drive.google.com
+		// (while a Google token is held - the space exists for as long as the sign-in does)
 		if (m_blnLocalStorageAvailable)
 		{
-			strMessage = str_replace(strMessage, "home", "home\nlocal");
+			strExtra += "\nlocal";
 		}
+
+		if ((m_strGoogleAccessToken.length > 0) && (Date.now() < m_intGoogleAccessTokenExpiry))
+		{
+			strExtra += "\ndrive.google.com";
+		}
+
+		if (strExtra.length > 0)
+		{
+			strMessage = str_replace(strMessage, "home", "home" + strExtra);
+		}
+
 		appendOutput(strMessage, false);
 	}
 	
@@ -4000,7 +5285,32 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 	
 	function cbValidateCookie(objResponse_a)
 	{
-		if (m_blnShowStartupText)
+		var blnLoggedIn = (objResponse_a && (!objResponse_a.error || (objResponse_a.error.length === 0))) ? true : false;
+
+		if (lockdownAutorun().length > 0)
+		{
+			// a locked-down site: its own autorun for every login (the browser's setting is not consulted), and until
+			// there is a login the gate, when the site has one, in place of the terminal
+			if (m_blnShowStartupText)
+			{
+				m_blnShowStartupText = false;
+				processCommand('startup');
+			}
+			if (blnLoggedIn)
+			{
+				gateHide();
+				if (!m_blnLockdownRan)
+				{
+					m_blnLockdownRan = true;
+					processCommand(lockdownAutorun());
+				}
+			}
+			else if (lockdownGate())
+			{
+				gateShow();
+			}
+		}
+		else if (m_blnShowStartupText)
 		{
 			m_blnShowStartupText = false;
 			processCommand('startup');
@@ -4207,8 +5517,13 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 				case 'grant':		// sharing
 				case 'keys':		// sharing
 				case 'newkey':		// sharing
+				case 'projects':	// sharing
 				case 'revoke':		// sharing
 				case 'shares':		// sharing
+				handleServerCommands(strInput, 0);
+				break;
+
+				case 'sites':		// account: the related sites sharing this login; sites <n> goes there logged in
 				handleServerCommands(strInput, 0);
 				break;
 
@@ -4276,6 +5591,14 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 				{
 					handleServerCommands(strInput, 2);
 				}
+				break;
+
+				case 'zclear':
+				cmdZClear();
+				break;
+
+				case 'zrom':		// prompt for file
+				cmdZROM();
 				break;
 
 				default:
@@ -4370,6 +5693,127 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 		return blnResult;
 	};
 	
+	// the API key for a provider: csconfig keeps the keys ZOSCII encoded in local data "zoscii-apikeys" (hex of the
+	// little-endian address pairs of a JSON object { "provider": "key", ... }), decoded with the ROM loaded by zrom.
+	// Calls back with the key, or with '' when no keys are stored or the provider has none (e.g. ollama needs none).
+	// When the keys are stored but locked (no ROM, or the wrong one) it says so and gives the prompt back instead of
+	// calling back, so the program stops there rather than carrying on without its key
+	// AI calls (and any other program requests) go through here: at most "maxparallel" at once (local data, default 4),
+	// the rest wait their turn, so a busy orchestration always leaves the browser connections for the shell's own file
+	// loading and saving, which does not queue here. Returns the same done / fail / always promise as $.ajax
+	function getMaxParallel()
+	{
+		var intResult = parseInt(loadLocalData(m_LOCALSTORAGECONFIG + 'maxparallel'), 10);
+
+		if (isNaN(intResult) || (intResult < 1))
+		{
+			intResult = m_DEFAULTMAXPARALLEL;
+		}
+
+		return intResult;
+	}
+
+	function startQueuedAjax(objItem_a)
+	{
+		$.ajax(objItem_a.options).done(function()
+		{
+			objItem_a.deferred.resolveWith(this, arguments);
+		}).fail(function()
+		{
+			objItem_a.deferred.rejectWith(this, arguments);
+		}).always(function()
+		{
+			m_intAjaxRunning--;
+			runQueuedAjax();
+		});
+	}
+
+	function runQueuedAjax()
+	{
+		var objItem = null;
+
+		while ((m_arrAjaxQueue.length > 0) && (m_intAjaxRunning < getMaxParallel()))
+		{
+			objItem = m_arrAjaxQueue.shift();
+			m_intAjaxRunning++;
+			startQueuedAjax(objItem);
+		}
+	}
+
+	this.ajax = function(objOptions_a)
+	{
+		var objDeferred = $.Deferred();
+
+		m_arrAjaxQueue.push({ "options" : objOptions_a, "deferred" : objDeferred });
+		runQueuedAjax();
+
+		return objDeferred.promise();
+	};
+
+	this.getAPIKey = function(strService_a, cb_a)
+	{
+		var strAPIKey = '';
+		var blnLocked = false;
+		var strHex = loadLocalData(m_LOCALSTORAGECONFIG + 'zoscii-apikeys');
+		var binAddresses = null;
+		var binDecoded = null;
+		var strJSON = '';
+		var objKeys = null;
+		var intI = 0;
+
+		if ((typeof strHex === 'string') && (strHex.length >= 4))
+		{
+			if (m_binROM === null)
+			{
+				blnLocked = true;
+				errorOutput('API keys are locked. Load your ZOSCII ROM with zrom, then run this again.');
+			}
+			else
+			{
+				binAddresses = new Uint8Array(Math.floor(strHex.length / 2));
+				for (intI = 0; intI < binAddresses.length; intI++)
+				{
+					binAddresses[intI] = parseInt(strHex.substr(intI * 2, 2), 16);
+				}
+
+				binDecoded = zosciiDecode(binAddresses);
+				if (typeof TextDecoder !== 'undefined')
+				{
+					strJSON = new TextDecoder('utf-8').decode(binDecoded);
+				}
+				else
+				{
+					strJSON = bytesToString(binDecoded);
+				}
+
+				try
+				{
+					objKeys = JSON.parse(strJSON);
+				}
+				catch (objException_a)
+				{
+					objKeys = null;
+					blnLocked = true;
+					errorOutput('API keys could not be decoded with this ROM. Load the right ZOSCII ROM with zrom, then run this again.');
+				}
+
+				if ((objKeys !== null) && (typeof objKeys === 'object') && (typeof objKeys[strService_a] === 'string'))
+				{
+					strAPIKey = objKeys[strService_a];
+				}
+			}
+		}
+
+		if (blnLocked)
+		{
+			ready('getAPIKey');
+		}
+		else if (m_objThis.isFunction(cb_a))
+		{
+			cb_a(strAPIKey);
+		}
+	};
+	
 	this.getCurrentFile = function()
 	{
 		return m_arrFiles[m_intCurrentFile];
@@ -4412,6 +5856,26 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 	{
 		loadFile(strFilename_a, cb_a);
 	};
+
+	this.serverCommand = function(strCommandLine_a, strContent_a, cb_a)
+	{
+		serverCommand(strCommandLine_a, strContent_a, cb_a);
+	};
+
+	this.applications = function(cb_a)
+	{
+		applications(cb_a);
+	};
+
+	this.listFiles = function(strPattern_a, cb_a)
+	{
+		listFiles(strPattern_a, cb_a);
+	};
+
+	this.deleteFile = function(strFilename_a, cb_a)
+	{
+		deleteFile(strFilename_a, cb_a);
+	};
 	
 	this.loadLocalData = function(strFilename_a, cb_a)
 	{
@@ -4452,9 +5916,26 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 		cmdReset(true);
 
 		// bindings
+		// clicking anywhere gives the command line focus, unless the click put focus in another editable element
+		// (a field in a desktop form or a program's own input), so typing goes where the user clicked
+		// click anywhere to type - unless the click ended a selection: focusing the command input would drop the text
+		// just selected (anywhere on the page: a window, a list, a message), and Ctrl+C would then copy nothing
 		$(document.body).on('click', function()
 		{
-			m_objInput.focus();
+			var objActive = document.activeElement;
+			var objSelection = window.getSelection ? window.getSelection() : null;
+			var blnSelected = !!(objSelection && (objSelection.toString() !== ''));
+			var blnOtherEditable = false;
+
+			if (objActive && (objActive !== m_objInput[0]))
+			{
+				blnOtherEditable = ($(objActive).is('input, textarea, select') || (objActive.isContentEditable === true));
+			}
+
+			if (!blnOtherEditable && !blnSelected)
+			{
+				m_objInput.focus();
+			}
 		});
 
 		m_objInput.on('paste', function(objEvent_a)
@@ -4666,188 +6147,497 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 		});
 	};
 	
-	// Main function to start the OAuth flow (e.g., called when user types 'cd google').
-	function cyborgConnectDrive(cbSuccess_a, cbError_a)
+	// ============================================================
+	// GOOGLE DRIVE SPACE
+	// The file commands over the Drive API with the OAuth token from cyborgConnectDrive (drive.file scope: the
+	// files this app created, all in the Drive root; the space is flat like every other). The token lasts as long
+	// as Google says (about an hour); when it has run out the next command reconnects (a consent pop-up) and then
+	// carries on. Responses are built in the shape postJSON's callers expect: { result, message, content, error,
+	// actions, files }.
+	// ============================================================
+
+	var m_DRIVEFILES = 'https://www.googleapis.com/drive/v3/files';
+	var m_DRIVEUPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
+	var m_arrDriveCommands = ['dir', 'ls', 'filelist', 'load', 'save', 'delete', 'del', 'era', 'rename', 'ren', 'mv', 'type', 'cat'];
+	// the space is one Drive folder, "CyborgShell" in My Drive (made on first use); the user sees it as a folder
+	var m_DRIVEFOLDERNAME = 'CyborgShell';
+	var m_strDriveFolderID = '';
+
+	function driveHandlesCommand(strCommand_a)
 	{
-		// Generate PKCE values (Code Verifier and Challenge)
-		var strCodeVerifier = generateRandomString(128);
-		var strCodeChallenge = generateCodeChallenge(strCodeVerifier); 
+		return (m_arrDriveCommands.indexOf(String(strCommand_a || '').toLowerCase()) !== -1);
+	}
 
-		// Store verifier locally for the final exchange
-		if (window.sessionStorage) 
+	function driveResponse(strMessage_a, strError_a, strContent_a, arrFiles_a)
+	{
+		return JSON.stringify({ "result" : (strError_a.length > 0) ? 1 : 0, "message" : strMessage_a, "content" : strContent_a, "error" : strError_a, "actions" : [], "rtllanguage" : false, "files" : arrFiles_a || [], "space" : 'drive.google.com' });
+	}
+
+	// a usable token: the one held, or a fresh one through the consent pop-up; cb_a(blnOK)
+	function driveEnsureToken(cb_a)
+	{
+		if ((m_strGoogleAccessToken.length > 0) && (Date.now() < m_intGoogleAccessTokenExpiry))
 		{
-			window.sessionStorage.setItem('oauth_code_verifier', strCodeVerifier);
+			cb_a(true);
 		}
-
-		// Build the Authorization URL, forcing consent
-		var strAuthURL = AUTH_ENDPOINT +
-			'?client_id=' + encodeURIComponent(CLIENT_ID) +
-			'&redirect_uri=' + encodeURIComponent(REDIRECT_URI) +
-			'&response_type=code' +
-			'&scope=' + encodeURIComponent(SCOPE) +
-			'&access_type=online' +
-			'&prompt=consent' + // Forces consent screen every time
-			'&code_challenge=' + encodeURIComponent(strCodeChallenge) +
-			'&code_challenge_method=S256';
-
-		// Open the pop-up window
-		var intWidth = 600;
-		var intHeight = 600;
-		var intLeft = (screen.width - intWidth) / 2;
-		var intTop = (screen.height - intHeight) / 2;
-		window.open(strAuthURL, 'googleAuthPopup', 'width=' + intWidth + ',height=' + intHeight + ',top=' + intTop + ',left=' + intLeft);
-		
-		// Set up the postMessage listener to receive the code
-		window.addEventListener('message', function(objEvent_a) 
+		else
 		{
-			// Ensure message security (check origin)
-			if (objEvent_a.origin === CYBORG_ORIGIN) 
+			cyborgConnectDrive(function(strAccessToken_a, intExpiresIn_a)
 			{
-				if (objEvent_a.data && objEvent_a.data.type === 'GOOGLE_AUTH_CODE') 
-				{
-					// SUCCESS: Code received.
-					window.removeEventListener('message', arguments.callee);
-					
-					var strAuthCode = objEvent_a.data.code;
-					console.log("Authorization granted. Exchanging code securely...");
-					
-					// INVOKE THE EXCHANGE FUNCTION, PASSING CALLBACKS
-					// The callbacks will execute after the AJAX confirms the token.
-					exchangeCode(strAuthCode, cbSuccess_a, cbError_a);
-				} 
-				else if (objEvent_a.data && objEvent_a.data.type === 'GOOGLE_AUTH_ERROR') 
-				{
-					 // ERROR: User denied access or other failure
-					window.removeEventListener('message', arguments.callee);
-					console.error("Authorization failed or denied by user:", objEvent_a.data.error);
+				m_strGoogleAccessToken = strAccessToken_a;
+				m_intGoogleAccessTokenExpiry = calculateExpiryTime(intExpiresIn_a);
+				cb_a(true);
+			}, function()
+			{
+				cb_a(false);
+			});
+		}
+	}
 
-					// Call cbError_a immediately because the process is over.
-					if (m_objThis.isFunction(cbError_a))
+	// one call to the Drive API; a 401 drops the token so the next command reconnects; cb_a(strError, varResult)
+	function driveRequest(strMethod_a, strURL_a, varData_a, strContentType_a, blnText_a, cb_a)
+	{
+		driveEnsureToken(function(blnOK_a)
+		{
+			if (!blnOK_a)
+			{
+				cb_a('drive.google.com unavailable.', null);
+			}
+			else
+			{
+				$.ajax(
+				{
+					type : strMethod_a,
+					url : strURL_a,
+					data : varData_a,
+					processData : false,
+					contentType : (strContentType_a.length > 0) ? strContentType_a : false,
+					dataType : blnText_a ? 'text' : 'json',
+					headers : { 'Authorization' : 'Bearer ' + m_strGoogleAccessToken },
+					success : function(varResult_a)
 					{
-						cbError_a();
+						cb_a('', varResult_a);
+					},
+					error : function(objXHR_a)
+					{
+						if (objXHR_a && (objXHR_a.status === 401))
+						{
+							m_strGoogleAccessToken = '';
+							m_intGoogleAccessTokenExpiry = 0;
+						}
+
+						cb_a('drive.google.com: ' + ((objXHR_a && objXHR_a.status) ? objXHR_a.status + ' ' + (objXHR_a.statusText || '') : 'no reply'), null);
 					}
-				}
-			}
-		}, false);
-	}
-
-	// random string generator for PKCE verifier.
-	function generateRandomString(intLength_a) 
-	{
-		var strChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
-		var strResult = '';
-
-		for (var intI = 0; intI < intLength_a; intI++) 
-		{
-			strResult += strChars.charAt(Math.floor(Math.random() * strChars.length));
-		}
-
-		return strResult;
-	}
-
-	/*
-	 * DUMMY function for PKCE Code Challenge.
-	 * A production app MUST use SHA256 hashing and Base64Url encoding here.
-	 * As a minimal functional test, we skip the hash and rely on the verifier 
-	 * in session storage, but Google will fail this PKCE check.
-	 * * To make the test pass, you will NEED a proper crypto library OR use 
-	 * a simple Base64Url-encoded verifier as the challenge for a quick, non-compliant test.
-	 * * For real compliance, you need to use a library like 'jsrsasign' for SHA256 in ES5.
-	 */
-	function generateCodeChallenge(strVerifier_a) 
-	{
-		var strHash = CryptoJS.SHA256(strVerifier_a);
-		var strResult = CryptoJS.enc.Base64url.stringify(strHash);
-		
-		return strResult;
-	}
-
-	/*
-	 * Minimal jQuery function to send the authorization code and verifier
-	 * via AJAX to the server for exchange.
-	 * * @param {string} strAuthCode_a - The temporary code received from the Google pop-up.
-	 * * @param {function} cbSuccess_a - The callback to run on final token success. 
-	 * * @param {function} cbError_a - The callback to run on final token failure. 
-	 */
-	function exchangeCode(strAuthCode_a, cbSuccess_a, cbError_a) 
-	{
-		var strVerifier = window.sessionStorage.getItem('oauth_code_verifier');
-		//var strURL = '/api/google/exchange.php';
-		var strURL = '/cyborgshell/api/google/exchange.php';
-		
-		// Clean up the security key immediately
-		if (window.sessionStorage) 
-		{
-			window.sessionStorage.removeItem('oauth_code_verifier');
-		}
-
-		if (!strVerifier) 
-		{
-			console.error("ERROR: PKCE security key missing. Cannot complete exchange.");
-			// Call error callback immediately if critical data is missing
-			if (m_objThis.isFunction(cbError_a)) { cbError_a(); }
-			return;
-		}
-
-		// Prepare the JSON payload
-		var objPayload = {
-			code: strAuthCode_a,
-			verifier: strVerifier
-		};
-
-		console.log("Sending secure token exchange request to " + strURL + " using jQuery.post...");
-		
-		// Send the request using jQuery's post
-		$.post(strURL, JSON.stringify(objPayload), function(objResponse_a) 
-		{
-			if (objResponse_a && objResponse_a.success) 
-			{
-				// SUCCESS: Token successfully received and exchanged.
-				console.log("Token Exchange Successful. Access Token Received:", objResponse_a.access_token);
-
-				if (window.sessionStorage) 
-				{
-					window.sessionStorage.setItem('drive_access_token', objResponse_a.access_token);
-				}
-				
-				// EXECUTE SUCCESS CALLBACK HERE
-				if (m_objThis.isFunction(cbSuccess_a))
-				{
-					cbSuccess_a(objResponse_a.access_token, objResponse_a.expires_in);
-				}
-
-			} 
-			else 
-			{
-				// Server returned 200, but the payload indicates an error (e.g., bad code, invalid PKCE)
-				console.error("Token Exchange Failed (Server Success, Payload Error):", response.error, response.details);
-				
-				// EXECUTE ERROR CALLBACK HERE
-				if (m_objThis.isFunction(cbError_a))
-				{
-					cbError_a();
-				}
-			}
-			
-		}, "json").fail(function(xhr, status, strError_a) 
-		{
-			// This runs on HTTP errors (e.g., 404, 500 from the PHP script)
-			var strErrorDetails;
-			if (xhr.responseJSON) 
-			{
-				strErrorDetails = xhr.responseJSON.details;
-			} 
-			else 
-			{
-				strErrorDetails = xhr.responseText || strError_a;
-			}
-			console.error("Token Exchange Failed (HTTP Error):", strErrorDetails);
-			
-			// EXECUTE ERROR CALLBACK HERE
-			if (m_objThis.isFunction(cbError_a))
-			{
-				cbError_a();
+				});
 			}
 		});
 	}
+
+	// the space's folder id, found or created; cb_a(strError, strFolderID)
+	function driveFolder(cb_a)
+	{
+		var strURL = m_DRIVEFILES + '?q=' + encodeURIComponent("name = '" + m_DRIVEFOLDERNAME + "' and mimeType = 'application/vnd.google-apps.folder' and 'root' in parents and trashed = false") + '&fields=' + encodeURIComponent('files(id,name)') + '&pageSize=1';
+
+		if (m_strDriveFolderID.length > 0)
+		{
+			cb_a('', m_strDriveFolderID);
+		}
+		else
+		{
+			driveRequest('GET', strURL, null, '', false, function(strError_a, objResult_a)
+			{
+				if (strError_a.length > 0)
+				{
+					cb_a(strError_a, '');
+				}
+				else if (objResult_a && objResult_a.files && objResult_a.files.length > 0)
+				{
+					m_strDriveFolderID = objResult_a.files[0].id;
+					cb_a('', m_strDriveFolderID);
+				}
+				else
+				{
+					driveRequest('POST', m_DRIVEFILES, JSON.stringify({ name : m_DRIVEFOLDERNAME, mimeType : 'application/vnd.google-apps.folder' }), 'application/json; charset=utf-8', false, function(strCreateError_a, objCreated_a)
+					{
+						if ((strCreateError_a.length === 0) && objCreated_a && objCreated_a.id)
+						{
+							m_strDriveFolderID = objCreated_a.id;
+						}
+
+						cb_a(strCreateError_a, m_strDriveFolderID);
+					});
+				}
+			});
+		}
+	}
+
+	// every file of the space: [{ id, filename, filesize, modified }], by name; cb_a(strError, arrFiles)
+	function driveList(cb_a)
+	{
+		driveFolder(function(strFolderError_a, strFolderID_a)
+		{
+			if (strFolderError_a.length > 0)
+			{
+				cb_a(strFolderError_a, []);
+			}
+			else
+			{
+				driveListIn(strFolderID_a, cb_a);
+			}
+		});
+	}
+
+	function driveListIn(strFolderID_a, cb_a)
+	{
+		var strURL = m_DRIVEFILES + '?q=' + encodeURIComponent("'" + strFolderID_a + "' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'") + '&fields=' + encodeURIComponent('files(id,name,size,modifiedTime)') + '&pageSize=1000&orderBy=name';
+
+		driveRequest('GET', strURL, null, '', false, function(strError_a, objResult_a)
+		{
+			var arrFiles = [];
+			var intI = 0;
+
+			if (strError_a.length === 0)
+			{
+				for (intI = 0; intI < ((objResult_a && objResult_a.files) ? objResult_a.files.length : 0); intI++)
+				{
+					arrFiles.push({ id : objResult_a.files[intI].id, filename : objResult_a.files[intI].name, filesize : parseInt(objResult_a.files[intI].size || '0', 10), modified : objResult_a.files[intI].modifiedTime || '' });
+				}
+			}
+
+			cb_a(strError_a, arrFiles);
+		});
+	}
+
+	// the file of that name in the space's folder, or null; cb_a(strError, objFile)
+	function driveFind(strFilename_a, cb_a)
+	{
+		var strEscaped = strFilename_a.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+		driveFolder(function(strFolderError_a, strFolderID_a)
+		{
+			var strURL = m_DRIVEFILES + '?q=' + encodeURIComponent("name = '" + strEscaped + "' and '" + strFolderID_a + "' in parents and trashed = false") + '&fields=' + encodeURIComponent('files(id,name,size)') + '&pageSize=1';
+
+			if (strFolderError_a.length > 0)
+			{
+				cb_a(strFolderError_a, null);
+			}
+			else
+			{
+				driveRequest('GET', strURL, null, '', false, function(strError_a, objResult_a)
+				{
+					cb_a(strError_a, (strError_a.length === 0 && objResult_a && objResult_a.files && objResult_a.files.length > 0) ? objResult_a.files[0] : null);
+				});
+			}
+		});
+	}
+
+	// the MIME type Drive shows a file as (its icon), by extension; everything the shell saves is text
+	function driveMimeType(strFilename_a)
+	{
+		var strExtension = String(strFilename_a || '').toLowerCase().replace(/^.*\./, '');
+		var objTypes = { 'js' : 'application/javascript', 'json' : 'application/json', 'html' : 'text/html', 'htm' : 'text/html', 'css' : 'text/css', 'xml' : 'application/xml', 'csv' : 'text/csv', 'md' : 'text/markdown', 'svg' : 'image/svg+xml' };
+
+		return objTypes[strExtension] ? objTypes[strExtension] : 'text/plain';
+	}
+
+	function driveGlobToRegex(strPattern_a)
+	{
+		var strPattern = String(strPattern_a || '').trim();
+
+		if (strPattern.length === 0)
+		{
+			strPattern = '*';
+		}
+
+		return new RegExp('^' + strPattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i');
+	}
+
+	// the commands: parameters as postJSON's callers pass them ({ f1, f2, p1, content })
+	function driveCommand(strCommand_a, objParameters_a, cb_a)
+	{
+		var strCommand = String(strCommand_a || '').toLowerCase();
+		var strF1 = String(objParameters_a.f1 || '').trim();
+		var strF2 = String(objParameters_a.f2 || '').trim();
+		var strP1 = String(objParameters_a.p1 || '').trim();
+
+		if ((strCommand === 'dir') || (strCommand === 'ls') || (strCommand === 'filelist'))
+		{
+			driveList(function(strError_a, arrFiles_a)
+			{
+				var objRegex = driveGlobToRegex((strCommand === 'filelist') ? strP1 : (strP1.length > 0 ? strP1 : strF1));
+				var arrMatched = [];
+				var strList = '';
+				var intLongest = 0;
+				var intI = 0;
+
+				for (intI = 0; intI < arrFiles_a.length; intI++)
+				{
+					if (objRegex.test(arrFiles_a[intI].filename))
+					{
+						arrMatched.push(arrFiles_a[intI]);
+						intLongest = Math.max(intLongest, arrFiles_a[intI].filename.length);
+					}
+				}
+
+				for (intI = 0; intI < arrMatched.length; intI++)
+				{
+					strList += '\n' + arrMatched[intI].filename + new Array(intLongest - arrMatched[intI].filename.length + 3).join(' ') + arrMatched[intI].filesize + ' bytes';
+				}
+
+				if (strCommand === 'filelist')
+				{
+					cb_a(driveResponse('', strError_a, '', arrMatched));
+				}
+				else if (strError_a.length > 0)
+				{
+					cb_a(driveResponse('', strError_a, '', []));
+				}
+				else
+				{
+					// the server formats the listing as its own dir does: the current language, right-to-left where
+					// that applies; a server failure falls back to the plain English listing
+					postJSONServer('dirformat', { f1: '', f2: '', p1: 'drive.google.com', p2: '', p3: '', r: '', content: JSON.stringify(arrMatched) }, function(strResponse_a)
+					{
+						var objResponse = null;
+
+						try
+						{
+							objResponse = JSON.parse(strResponse_a);
+						}
+						catch (e)
+						{
+							objResponse = null;
+						}
+
+						if (objResponse && objResponse.message && (objResponse.message.length > 0) && (!objResponse.error || objResponse.error.length === 0))
+						{
+							objResponse.files = arrMatched;
+							cb_a(JSON.stringify(objResponse));
+						}
+						else
+						{
+							cb_a(driveResponse('Directory of drive.google.com:', '', strList + '\n\n' + arrMatched.length + ' file(s)', arrMatched));
+						}
+					});
+				}
+			});
+		}
+		else if ((strCommand === 'load') || (strCommand === 'type') || (strCommand === 'cat'))
+		{
+			driveFind(strF1, function(strError_a, objFile_a)
+			{
+				if (strError_a.length > 0)
+				{
+					cb_a(driveResponse('', strError_a, '', []));
+				}
+				else if (objFile_a === null)
+				{
+					cb_a(driveResponse('', 'File not found.', '', []));
+				}
+				else
+				{
+					driveRequest('GET', m_DRIVEFILES + '/' + encodeURIComponent(objFile_a.id) + '?alt=media', null, '', true, function(strLoadError_a, strContent_a)
+					{
+						var strText = (strLoadError_a.length === 0) ? String(strContent_a || '') : '';
+
+						// type / cat print the text (the shell prints message, then content); load wants it as content only
+						if (strCommand === 'load')
+						{
+							cb_a(driveResponse('', strLoadError_a, strText, []));
+						}
+						else
+						{
+							cb_a(driveResponse(strText, strLoadError_a, '', []));
+						}
+					});
+				}
+			});
+		}
+		else if (strCommand === 'save')
+		{
+			driveFind(strF1, function(strError_a, objFile_a)
+			{
+				var strBoundary = 'cyborgshell' + Date.now();
+				var strBody = '';
+
+				if (strError_a.length > 0)
+				{
+					cb_a(driveResponse('', strError_a, '', []));
+				}
+				else if (strF1.length === 0)
+				{
+					cb_a(driveResponse('', 'Filename missing.', '', []));
+				}
+				else if (objFile_a !== null)
+				{
+					// the content replaced, the file keeps its id
+					driveRequest('PATCH', m_DRIVEUPLOAD + '/' + encodeURIComponent(objFile_a.id) + '?uploadType=media', String(objParameters_a.content || ''), driveMimeType(strF1) + '; charset=utf-8', false, function(strSaveError_a)
+					{
+						cb_a(driveResponse((strSaveError_a.length === 0) ? 'File saved.' : '', strSaveError_a, '', []));
+					});
+				}
+				else
+				{
+					// a new file: metadata and content in one multipart upload
+					strBody = '--' + strBoundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name : strF1, mimeType : driveMimeType(strF1), parents : [m_strDriveFolderID] }) + '\r\n--' + strBoundary + '\r\nContent-Type: ' + driveMimeType(strF1) + '; charset=UTF-8\r\n\r\n' + String(objParameters_a.content || '') + '\r\n--' + strBoundary + '--';
+					driveRequest('POST', m_DRIVEUPLOAD + '?uploadType=multipart', strBody, 'multipart/related; boundary=' + strBoundary, false, function(strSaveError_a)
+					{
+						cb_a(driveResponse((strSaveError_a.length === 0) ? 'File saved.' : '', strSaveError_a, '', []));
+					});
+				}
+			});
+		}
+		else if ((strCommand === 'delete') || (strCommand === 'del') || (strCommand === 'era'))
+		{
+			driveFind(strF1, function(strError_a, objFile_a)
+			{
+				if (strError_a.length > 0)
+				{
+					cb_a(driveResponse('', strError_a, '', []));
+				}
+				else if (objFile_a === null)
+				{
+					cb_a(driveResponse('', 'File not found.', '', []));
+				}
+				else
+				{
+					driveRequest('DELETE', m_DRIVEFILES + '/' + encodeURIComponent(objFile_a.id), null, '', true, function(strDeleteError_a)
+					{
+						cb_a(driveResponse((strDeleteError_a.length === 0) ? 'File deleted.' : '', strDeleteError_a, '', []));
+					});
+				}
+			});
+		}
+		else if ((strCommand === 'rename') || (strCommand === 'ren') || (strCommand === 'mv'))
+		{
+			driveFind(strF1, function(strError_a, objFile_a)
+			{
+				if (strError_a.length > 0)
+				{
+					cb_a(driveResponse('', strError_a, '', []));
+				}
+				else if (objFile_a === null)
+				{
+					cb_a(driveResponse('', 'File not found.', '', []));
+				}
+				else if (strF2.length === 0)
+				{
+					cb_a(driveResponse('', 'New name missing.', '', []));
+				}
+				else
+				{
+					driveRequest('PATCH', m_DRIVEFILES + '/' + encodeURIComponent(objFile_a.id), JSON.stringify({ name : strF2 }), 'application/json; charset=utf-8', false, function(strRenameError_a)
+					{
+						cb_a(driveResponse((strRenameError_a.length === 0) ? 'File renamed.' : '', strRenameError_a, '', []));
+					});
+				}
+			});
+		}
+		else
+		{
+			cb_a(driveResponse('', 'Not available in drive.google.com.', '', []));
+		}
+	}
+
+	// ============================================================
+	// GOOGLE SIGN-IN: Google's token client (accounts.google.com/gsi/client). The browser asks Google for an access
+	// token directly: no redirect page, no server exchange, no client secret - the client is anonymous, as the
+	// Web application client in the Google console is used with only its JavaScript origin registered. The token
+	// lasts as long as Google says (about an hour); when it runs out the next command asks again (a quick account
+	// pop-up, no consent screen once the grant exists). cbSuccess_a(strAccessToken, intExpiresIn), cbError_a().
+	// ============================================================
+
+	var m_GSILIBRARY = 'https://accounts.google.com/gsi/client';
+	var m_objGoogleTokenClient = null;
+
+	function cyborgConnectDrive(cbSuccess_a, cbError_a)
+	{
+		if (CLIENT_ID.length === 0)
+		{
+			errorOutput('drive.google.com is not set up on this server (GOOGLE_CLIENT_ID in inc-env.php is empty).');
+			if (m_objThis.isFunction(cbError_a)) { cbError_a('unconfigured'); }
+		}
+		else
+		{
+			loadGoogleLibrary(function(blnLoaded_a)
+			{
+				if (!blnLoaded_a)
+				{
+					errorOutput('drive.google.com: Google\'s sign-in library could not be loaded (' + m_GSILIBRARY + ').');
+					if (m_objThis.isFunction(cbError_a)) { cbError_a('library'); }
+				}
+				else
+				{
+					requestGoogleToken(cbSuccess_a, cbError_a);
+				}
+			});
+		}
+	}
+
+	// Google's library once per page; cb_a(blnLoaded)
+	function loadGoogleLibrary(cb_a)
+	{
+		var objScript = null;
+
+		if (window.google && window.google.accounts && window.google.accounts.oauth2)
+		{
+			cb_a(true);
+		}
+		else
+		{
+			objScript = document.createElement('script');
+			objScript.src = m_GSILIBRARY;
+			objScript.async = true;
+			objScript.onload = function()
+			{
+				cb_a(!!(window.google && window.google.accounts && window.google.accounts.oauth2));
+			};
+			objScript.onerror = function()
+			{
+				cb_a(false);
+			};
+			document.head.appendChild(objScript);
+		}
+	}
+
+	function requestGoogleToken(cbSuccess_a, cbError_a)
+	{
+		if (m_objGoogleTokenClient === null)
+		{
+			m_objGoogleTokenClient = window.google.accounts.oauth2.initTokenClient(
+			{
+				client_id : CLIENT_ID,
+				scope : SCOPE,
+				callback : function(objResponse_a)
+				{
+					if (objResponse_a && objResponse_a.access_token)
+					{
+						if (m_objThis.isFunction(m_objGoogleTokenClient.cbSuccess)) { m_objGoogleTokenClient.cbSuccess(objResponse_a.access_token, parseInt(objResponse_a.expires_in || '3600', 10)); }
+					}
+					else
+					{
+						errorOutput('drive.google.com: ' + ((objResponse_a && objResponse_a.error) ? objResponse_a.error + (objResponse_a.error_description ? ' - ' + objResponse_a.error_description : '') : 'no token'));
+						if (m_objThis.isFunction(m_objGoogleTokenClient.cbError)) { m_objGoogleTokenClient.cbError(objResponse_a ? objResponse_a.error : 'no token'); }
+					}
+				},
+				error_callback : function(objError_a)
+				{
+					// the pop-up was closed or blocked
+					errorOutput('drive.google.com: ' + ((objError_a && objError_a.type) ? objError_a.type : 'sign-in did not complete'));
+					if (m_objThis.isFunction(m_objGoogleTokenClient.cbError)) { m_objGoogleTokenClient.cbError(objError_a ? objError_a.type : 'closed'); }
+				}
+			});
+		}
+
+		m_objGoogleTokenClient.cbSuccess = cbSuccess_a;
+		m_objGoogleTokenClient.cbError = cbError_a;
+		m_objGoogleTokenClient.requestAccessToken({ prompt : '' });
+	}
+
+}
+
+// Node.js: lets a Node program include the shell (see node/); does nothing in a browser
+if ((typeof module !== 'undefined') && module.exports)
+{
+	module.exports = cyborgShell;
 }

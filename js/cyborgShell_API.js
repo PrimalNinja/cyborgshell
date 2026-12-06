@@ -1,3 +1,8 @@
+// the branch that is meant to be empty says so (JavaScript Lint: no empty statements)
+function doNothing()
+{
+}
+
 function getGUID()
 {
 	return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c)
@@ -6,6 +11,29 @@ function getGUID()
 		v = c == 'x' ? r : (r & 0x3 | 0x8);
 		return v.toString(16);
 	});
+}
+
+// shared by the tab handlers below and cyborgShell_API: each element of an array to a callback, stopping when it says so
+function processArray(arr_a, cb_a)
+{
+	if (arr_a !== null)
+	{
+		var intRowNum = 1;
+		var intI = 0;
+		var blnAbort = false;
+		while ((!blnAbort) && (intI < arr_a.length))
+		{
+			if (arr_a[intI] !== undefined)
+			{
+				if (typeof cb_a === 'function')
+				{
+					blnAbort = cb_a(arr_a[intI], intRowNum, intI);
+				}
+			}
+			intRowNum++;
+			intI++;
+		}
+	}
 }
 
 function childTabHandler(objOptions_a)
@@ -187,6 +215,14 @@ function parentTabHandler(objOptions_a)
 				if (objTab_a.id == objJSON.originid)
 				{
 					blnReAdd = false;
+
+					// a known tab pinging from a window object we don't hold (the parent lost it, or the tab was
+					// opened some other way): take the one it is speaking from
+					if ((objTab_a.id !== "0") && objSource && (objTab_a.window !== objSource))
+					{
+						objTab_a.window = objSource;
+					}
+
 					return true;
 				}
 			}
@@ -358,6 +394,188 @@ function cyborgShell_API(objGlobals_a)
 		return fn_a && getType.toString.call(fn_a) === '[object Function]';
 	}
 
+	// one toolbar fitted to its width: everything is put back on the bar in its own order, then, while the bar is
+	// wider than its room, the last button that may go is moved under More (made the first time it is wanted, in
+	// the look of the bar's first button). The first button of a bar (Close, by convention) and anything marked
+	// gb-toolbarkeep stay; what is not a button is never moved. A bar that is not showing (no width) is left alone.
+	function toolbarFitBar(objBar_a)
+	{
+		var objElement = objBar_a[0];
+		var objMore = objBar_a.children('.ge-toolbarmore');
+		var objMenu = objMore.children('.ge-toolbarmore-menu');
+		var objFirst = null;
+		var arrCandidates = null;
+		var blnMoving = true;
+		var intOrder = 0;
+
+		if (objElement.clientWidth > 0)
+		{
+			objBar_a.addClass('gs-toolbarfitted');
+			if ((objBar_a.children('[data-toolbarorder]').length === 0) && (objMenu.children().length === 0))
+			{
+				// the bar as it was drawn: its order is kept on each thing in it
+				objBar_a.children().not('.ge-toolbarmore').each(function()
+				{
+					$(this).attr('data-toolbarorder', intOrder);
+					intOrder++;
+				});
+			}
+			objMenu.children().each(function()
+			{
+				toolbarRestore(objBar_a, $(this));
+			});
+			toolbarMoreShow(objMore, false);
+			objMore.addClass('gs-toolbarmore-none');
+			if (toolbarOverflows(objElement))
+			{
+				objFirst = objBar_a.children('button, .gb-toolbarbutton').first();
+				if (objMore.length === 0)
+				{
+					objMore = toolbarMoreMake(objBar_a, objFirst);
+					objMenu = objMore.children('.ge-toolbarmore-menu');
+				}
+				objBar_a.append(objMore);
+				objMore.removeClass('gs-toolbarmore-none');
+				while (blnMoving)
+				{
+					arrCandidates = objBar_a.children('button, .gb-toolbarbutton').not(objFirst).not('.gb-toolbarkeep');
+					if ((arrCandidates.length > 0) && toolbarOverflows(objElement))
+					{
+						objMenu.prepend(arrCandidates.last());
+					}
+					else
+					{
+						blnMoving = false;
+					}
+				}
+				if (objMenu.children().length === 0)
+				{
+					objMore.addClass('gs-toolbarmore-none');
+				}
+			}
+		}
+	}
+
+	// the More button of a toolbar and the menu under it, in the look of the bar's first button
+	function toolbarMoreMake(objBar_a, objFirst_a)
+	{
+		var arrClasses = String(objFirst_a.attr('class') || '').split(/\s+/);
+		var arrLook = [];
+		var objMore = null;
+		var intI = 0;
+
+		for (intI = 0; intI < arrClasses.length; intI++)
+		{
+			if ((arrClasses[intI].length > 0) && (arrClasses[intI].indexOf('ge-') !== 0) && (arrClasses[intI].indexOf('gb-') !== 0))
+			{
+				arrLook.push(arrClasses[intI]);
+			}
+		}
+		objMore = $('<div class="ge-toolbarmore gs-toolbarmore"><button type="button" class="ge-toolbarmore-button gs-toolbarmore-button">More \u25BE</button><div class="ge-toolbarmore-menu gs-toolbarmore-menu"></div></div>');
+		objMore.children('.ge-toolbarmore-button').addClass(arrLook.join(' ')).attr('style', String(objFirst_a.attr('style') || '')).attr('title', 'More buttons');
+		objMore.children('.ge-toolbarmore-button').on('click', function()
+		{
+			toolbarMoreShow(objMore, !objMore.hasClass('ge-toolbarmore-open'));
+		});
+		// a button pressed in the menu does its own work (it is the same button), then the menu closes
+		objMore.children('.ge-toolbarmore-menu').on('click', function()
+		{
+			toolbarMoreShow(objMore, false);
+		});
+
+		return objMore;
+	}
+
+	// a press anywhere else closes the More menus that are open
+	function toolbarMoreOutside(objEvent_a)
+	{
+		$('.ge-toolbarmore-open').each(function()
+		{
+			if ((this !== objEvent_a.target) && !$.contains(this, objEvent_a.target))
+			{
+				toolbarMoreShow($(this), false);
+			}
+		});
+	}
+
+	// a More menu opened or closed. Opened, it hangs from whichever end of its button keeps it inside the bar, and
+	// is no taller than the room under it in the window (it scrolls)
+	function toolbarMoreShow(objMore_a, blnShow_a)
+	{
+		var objMenu = objMore_a.children('.ge-toolbarmore-menu');
+		var objBody = objMore_a.closest('.ge-formbody');
+		var intRoom = 0;
+
+		if (objMore_a.length > 0)
+		{
+			objMore_a.toggleClass('gs-toolbarmore-open ge-toolbarmore-open', blnShow_a);
+			if (blnShow_a)
+			{
+				objMore_a.toggleClass('gs-toolbarmore-left', objMore_a[0].offsetLeft < (objMore_a.parent()[0].clientWidth / 2));
+				objMenu.css('max-height', '');
+				if (objBody.length > 0)
+				{
+					intRoom = Math.floor(objBody[0].getBoundingClientRect().bottom - objMore_a[0].getBoundingClientRect().bottom) - 8;
+					if (intRoom > 60)
+					{
+						objMenu.css('max-height', intRoom + 'px');
+					}
+				}
+				$(document).off('.toolbarmore').on('mousedown.toolbarmore touchstart.toolbarmore', toolbarMoreOutside);
+			}
+			else if ($('.ge-toolbarmore-open').length === 0)
+			{
+				$(document).off('.toolbarmore');
+			}
+		}
+	}
+
+	// is a toolbar wider than its room? Measured in the layout's own terms (they hold when a window is turned to
+	// face another side of the table): something on the bar starts before it or ends after it - a row may be set
+	// from either end
+	function toolbarOverflows(objElement_a)
+	{
+		var blnResult = (objElement_a.scrollWidth > objElement_a.clientWidth);
+		var objChild = null;
+		var intBase = 0;
+		var intI = 0;
+
+		for (intI = 0; intI < objElement_a.children.length; intI++)
+		{
+			objChild = objElement_a.children[intI];
+			if (objChild.offsetWidth > 0)
+			{
+				intBase = (objChild.offsetParent === objElement_a) ? 0 : (objElement_a.offsetLeft + objElement_a.clientLeft);
+				if ((objChild.offsetLeft < intBase - 1) || (objChild.offsetLeft + objChild.offsetWidth > intBase + objElement_a.clientWidth + 1))
+				{
+					blnResult = true;
+				}
+			}
+		}
+
+		return blnResult;
+	}
+
+	// a button back on its bar from the More menu, in its own place
+	function toolbarRestore(objBar_a, objButton_a)
+	{
+		var intOrder = parseInt(objButton_a.attr('data-toolbarorder'), 10);
+		var objBefore = null;
+
+		objBar_a.children('[data-toolbarorder]').each(function()
+		{
+			if ((objBefore === null) && (parseInt($(this).attr('data-toolbarorder'), 10) > intOrder))
+			{
+				objBefore = $(this);
+			}
+		});
+		if (objBefore === null)
+		{
+			objBefore = objBar_a.children('.ge-toolbarmore');
+		}
+		objBefore.before(objButton_a);
+	}
+
 	function processArray(arr_a, cb_a)
 	{
 		if (arr_a !== null)
@@ -385,6 +603,63 @@ function cyborgShell_API(objGlobals_a)
 	this.getGUID = function()
 	{
 		return getGUID();
+	};
+
+	// a GUID as 32 hex digits (the shape of the shell's record and application GUIDs)
+	this.getGUIDHex = function()
+	{
+		return getGUID().replace(/-/g, '');
+	};
+
+	// text made safe for HTML
+	this.escapeHTML = function(strText_a)
+	{
+		return String(strText_a === undefined || strText_a === null ? '' : strText_a).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+	};
+
+	// a form's toolbars fitted to their width, AWAF's way: the buttons that do not fit across go under a More button
+	// at the end of the row (on a phone: Close, More). Asked for whenever a toolbar is drawn or its window changes
+	// size - the desktop asks for every form it loads and resizes, the renderers for what they draw. The buttons
+	// themselves are moved, so what is bound to them and their dimming go with them. Toolbars: gs-formbar, the
+	// renderers' own, and any row marked gb-toolbar.
+	this.toolbarFit = function(strFormID_a)
+	{
+		$('#' + strFormID_a).find('.ge-formbar, .gecr-toolbar, .gecr-toolbar-operations, .gb-toolbar').each(function()
+		{
+			toolbarFitBar($(this));
+		});
+	};
+
+	// 32 hex digits?
+	this.isGUID = function(strText_a)
+	{
+		return (/^[0-9a-f]{32}$/i.test(String(strText_a || '')));
+	};
+
+	// JSON.parse that gives varDefault_a back instead of throwing
+	this.parseJSON = function(strText_a, varDefault_a)
+	{
+		var varResult = varDefault_a;
+		try { varResult = JSON.parse(strText_a); } catch (objError_a) { varResult = varDefault_a; }
+		return varResult;
+	};
+
+	// a file read as JSON: cb_a(the value, or null when the file is missing or not JSON)
+	this.loadJSON = function(strFilename_a, cb_a)
+	{
+		m_objThis.loadFile(strFilename_a, function(objResponse_a)
+		{
+			cb_a((objResponse_a && (!objResponse_a.error || (objResponse_a.error.length === 0)) && objResponse_a.content) ? m_objThis.parseJSON(objResponse_a.content, null) : null);
+		});
+	};
+
+	// a value written as JSON: cb_a(blnOk)
+	this.saveJSON = function(strFilename_a, varValue_a, cb_a)
+	{
+		m_objThis.saveFile(strFilename_a, JSON.stringify(varValue_a), function(objResponse_a)
+		{
+			cb_a(!objResponse_a || !objResponse_a.error || (objResponse_a.error.length === 0));
+		});
 	};
 	
 	// debugging
@@ -484,6 +759,18 @@ function cyborgShell_API(objGlobals_a)
 		});
 	};
 	
+	// the session's language changed (the "language <name>" command): the response's content is the name now in force
+	this.setLanguage = function(strName_a, cb_a)
+	{
+		globals.console.handleServerCommands('language ' + strName_a, 0, function(objResponse_a)
+		{
+			if (isFunction(cb_a))
+			{
+				cb_a(objResponse_a);
+			}
+		});
+	};
+	
 	// file functions
 
 	this.deleteLocalData = function(strFilename_a, cb_a)
@@ -508,6 +795,35 @@ function cyborgShell_API(objGlobals_a)
 		});
 	};
 	
+	// a command line with content to the server, the reply as the shell got it ({ error, message, content, ...metadata }):
+	// how an installed application's windows reach their own server side ("app <key> <operation>", see cmdApp)
+	this.serverCommand = function(strCommandLine_a, strContent_a, cb_a)
+	{
+		globals.console.serverCommand(strCommandLine_a, strContent_a, function(objResponse_a)
+		{
+			if (isFunction(cb_a))
+			{
+				cb_a(objResponse_a);
+			}
+		});
+	};
+
+	this.ajax = function(objOptions_a)
+	{
+		return globals.console.ajax(objOptions_a);
+	};
+	
+	this.getAPIKey = function(strProvider_a, cb_a)
+	{
+		globals.console.getAPIKey(strProvider_a, function(strAPIKey_a)
+		{
+			if (isFunction(cb_a))
+			{
+				cb_a(strAPIKey_a);
+			}
+		});
+	};
+	
 	this.loadLocalData = function(strFilename_a, cb_a)
 	{
 		globals.console.loadLocalData(strFilename_a, function(objResponse_a)
@@ -519,6 +835,42 @@ function cyborgShell_API(objGlobals_a)
 		});
 	};
 	
+	// the installed application groups: cb_a([{ key, manifest }, ...]) - each manifest is its space's app.json
+	this.applications = function(cb_a)
+	{
+		globals.console.applications(function(arrApplications_a, objResponse_a)
+		{
+			if (isFunction(cb_a))
+			{
+				cb_a(arrApplications_a, objResponse_a);
+			}
+		});
+	};
+
+	// the current space's files as data: cb_a([{ filename, filesize, modified, extension }, ...], response with its space)
+	this.listFiles = function(strPattern_a, cb_a)
+	{
+		globals.console.listFiles(strPattern_a, function(arrFiles_a, objResponse_a)
+		{
+			if (isFunction(cb_a))
+			{
+				cb_a(arrFiles_a, objResponse_a);
+			}
+		});
+	};
+
+	// a file in the current space deleted: cb_a(response)
+	this.deleteFile = function(strFilename_a, cb_a)
+	{
+		globals.console.deleteFile(strFilename_a, function(objResponse_a)
+		{
+			if (isFunction(cb_a))
+			{
+				cb_a(objResponse_a);
+			}
+		});
+	};
+
 	this.saveFile = function(strFilename_a, objData_a, cb_a)
 	{
 		globals.console.saveFile(strFilename_a, objData_a, function(objResponse_a)
@@ -882,5 +1234,72 @@ function cyborgShell_API(objGlobals_a)
 			"cbOnBroadcast" : cb_a,
 			"window" : window
 		});
+	};
+
+	// this page as a child tab: a page opened by a parent's createTab() carries ?tabid=<id>, and the shell calls
+	// attachAsChildTab(id) at startup; from then on isChildTab() is true, the opener is pinged every
+	// m_CHILDTABPINGFREQUENCY ms (so the parent keeps the tab - and a refreshed tab, arriving with the same id,
+	// reattaches as the same tab), and what the parent broadcasts reaches the callbacks given to onTabBroadcast.
+	var m_CHILDTABPINGFREQUENCY = 10000;
+	var m_objChildTabHandler = null;
+	var m_arrChildTabBroadcastCB = [];
+
+	this.attachAsChildTab = function(strTabID_a)
+	{
+		if ((m_objChildTabHandler === null) && (typeof strTabID_a === 'string') && (strTabID_a.length > 0))
+		{
+			m_objChildTabHandler = new childTabHandler(
+			{
+				"id" : strTabID_a,
+				"cbOnBroadcast" : function(strQueue_a, strMessage_a, objMessageData_a)
+				{
+					var intI = 0;
+
+					for (intI = 0; intI < m_arrChildTabBroadcastCB.length; intI++)
+					{
+						m_arrChildTabBroadcastCB[intI](strQueue_a, strMessage_a, objMessageData_a);
+					}
+				},
+				"window" : window
+			});
+
+			window.setInterval(function()
+			{
+				m_objChildTabHandler.ping();
+			}, m_CHILDTABPINGFREQUENCY);
+			m_objChildTabHandler.ping();
+		}
+
+		return (m_objChildTabHandler !== null);
+	};
+
+	this.isChildTab = function()
+	{
+		return (m_objChildTabHandler !== null);
+	};
+
+	this.getChildTabHandler = function()
+	{
+		return m_objChildTabHandler;
+	};
+
+	this.onTabBroadcast = function(cb_a)
+	{
+		if (typeof cb_a === 'function')
+		{
+			m_arrChildTabBroadcastCB.push(cb_a);
+		}
+	};
+}
+
+// Node.js: lets a Node program include these (see node/); does nothing in a browser
+if ((typeof module !== 'undefined') && module.exports)
+{
+	module.exports =
+	{
+		"cyborgShell_API" : cyborgShell_API,
+		"childTabHandler" : childTabHandler,
+		"parentTabHandler" : parentTabHandler,
+		"getGUID" : getGUID
 	};
 }

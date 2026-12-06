@@ -34,6 +34,10 @@ help sharing
 
 	Ipinapakita ang tulong sa mga utos ng pagbabahagi.
 
+help projects
+
+	Nagpapakita ng tulong tungkol sa mga proyekto: sarili mong mga espasyo ng file, parang mga folder, na maibabahagi mo.
+
 help about
 
 	Ipinapakita ang ilang impormasyon tungkol sa produktong ito.

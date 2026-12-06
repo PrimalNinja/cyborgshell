@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "유효하지 않은 JSON입니다.");
 define("ERR_NOTYETIMPLEMENTED", "아직 구현되지 않았습니다.");
 define("ERR_PARAMETERSMISSING", "필요한 매개변수가 누락되었습니다.");
 define("ERR_PASSWORDINVALIDNEW", "유효하지 않은 새 비밀번호입니다. 비밀번호는 최소 8자 이상이어야 합니다.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "유효하지 않은 이전 비밀번호입니다.");
 define("ERR_REGISTRATION", "등록 오류입니다.");
 define("ERR_SHAREKEYINVALID", "유효하지 않은 공유 키입니다.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "사용자 이름이 사용 불가능합니다
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%%가 정의되지 않았습니다.");
+
+// projects
+define("MSG_PROJECTCREATED", "프로젝트 '%%NAME%%'이(가) 생성되었습니다. 작업하려면 'space %%NAME%%'을(를) 입력하세요.");
+define("MSG_PROJECTS", "내 프로젝트:");
+define("MSG_NOPROJECTS", "아직 프로젝트가 없습니다. 'project <이름>'으로 만드세요.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% 등록되었습니다.");
+define("MSG_TERMSNONE", "이 사이트에는 이용 약관이 없습니다.");
+define("MSG_ZWTOFF", "이 사이트에는 단일 로그인이 설정되어 있지 않습니다.");
+define("MSG_ZWTSITES", "로그인을 공유하는 사이트 (sites <번호>로 로그인된 채 이동):");
+define("MSG_ZWTTHISSITE", "(이 사이트)");
+define("ERR_PROJECTEXISTS", "이미 '%%NAME%%'(이)라는 공간이 있습니다.");
+define("ERR_NOSUCHPROJECT", "'%%NAME%%'(이)라는 프로젝트가 없습니다.");
+define("ERR_SPACEREADONLY", "이 공간은 읽기 전용입니다.");
+define("ERR_ZWTHUBONLY", "허브에서 로그인하세요: %%HUB%%");
+define("ERR_ZWTINVALID", "해당 로그인은 어떤 관련 사이트에서도 유효하지 않습니다.");
+define("ERR_COMMANDLOCKED", "이 명령은 이 사이트에서 사용할 수 없습니다.");
+define("ERR_KEYINVALID", "해당 서명을 인식할 수 없습니다.");
+define("ERR_KEYSIGNATURE", "서명을 사용할 수 없습니다. 다른 서명을 만드십시오.");
+define("ERR_JSCONNECT", "보안 연결이 끊어졌습니다. 다시 연결하는 중입니다.");
+define("ERR_TERMSREQUIRED", "가입하려면 이용 약관에 동의하세요.");
+define("ERR_ZWTOFF", "이 사이트에는 단일 로그인이 설정되어 있지 않습니다.");
 
 ?>

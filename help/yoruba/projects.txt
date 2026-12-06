@@ -1,0 +1,31 @@
+Awọn iṣẹ akanṣe
+
+Iṣẹ akanṣe jẹ aaye faili tirẹ, bii folda: fi eto A sinu iṣẹ akanṣe kan ati eto B sinu omiiran. Tirẹ ni, ko si ẹni ti o wọle sinu rẹ, iwọ nikan ni o si le pín in.
+
+project <orúkọ>
+
+	Ó ṣẹda iṣẹ akanṣe kan ó sì fi kun awọn aaye rẹ pẹlu orúkọ rẹ.
+
+projects
+
+	Ó to awọn iṣẹ akanṣe rẹ ati ẹni ti a pín ọkọọkan pẹlu.
+
+space <orúkọ>
+
+	Ó wọ inu iṣẹ akanṣe kan (tabi eyikeyi ninu awọn aaye rẹ) lati ṣiṣẹ ninu rẹ. 'space home' ó mú ọ pada.
+
+grant <bọ́tìnì pínpín> <iṣẹ akanṣe>
+
+	Ó pín iṣẹ akanṣe rẹ pẹlu olumulo ti o fun ọ ni bọtini pínpín. Ó han ninu awọn aaye wọn pẹlu orúkọ iṣẹ akanṣe naa.
+
+revoke <bọ́tìnì pínpín> <iṣẹ akanṣe>
+
+	Ó dawọ pínpín iṣẹ akanṣe rẹ pẹlu olumulo yẹn duro.
+
+Apẹẹrẹ
+
+	1. Wilma fẹ ṣiṣẹ lori ere Fred, nitorinaa o tẹ 'newkey fredsgame' ó sì fun Fred ni bọtini pínpín.
+	2. Fred tẹ 'grant <bọ́tìnì pínpín> gameA'.
+	3. Wilma tẹ 'space gameA' ó sì ṣiṣẹ lori ere naa pẹlu Fred.
+
+Oniwun nikan ni o le pín iṣẹ akanṣe tabi dawọ pínpín rẹ duro; ko si ẹlomiran ti o le pín in siwaju tabi yọ ọ kuro.

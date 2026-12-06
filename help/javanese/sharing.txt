@@ -13,6 +13,14 @@ newkey <keyname>
 
 	 Membuat sharekey baru dengan nama kunci yang diberikan.
 	
+project <jeneng>
+
+	Nggawe proyek: papan berkas dhewe, langsung dienggo bareng karo panjenengan lan kadhaftar ing papan panjenengan nganggo jenenge. Gunakake 'space <jeneng>' kanggo nyambut gawe ing kono, kaya ing folder (program A ing siji proyek, program B ing proyek liyane). Ora ana sing mlebu menyang proyek; iku duweke panjenengan.
+
+projects
+
+	Nampilake proyek sing wis panjenengan gawe.
+
 revoke <sharekey>
 
 	 Mencabut berbagi ruang file Anda dari pengguna yang memberikan sharekey.

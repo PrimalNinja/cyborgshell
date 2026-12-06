@@ -34,6 +34,10 @@ help sharing
 
 	Mostra ajuda sobre comandos de compartilhamento.
 
+help projects
+
+	Mostra a ajuda sobre projetos: espaços de arquivos seus, como pastas, que você pode compartilhar.
+
 help about
 
 	Mostra algumas informações sobre este produto.

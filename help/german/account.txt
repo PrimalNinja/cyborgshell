@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
 	Erstellt ein neues Benutzerkonto. Hinweis: Dies meldet Sie nicht in das neu erstellte Konto an.
 
+sites [<number>]
+
+	Listet die verbundenen Sites, die Ihre Anmeldung teilen, nummeriert; sites <Nummer> bringt Sie angemeldet zu dieser Site. Die Anmeldung steckt im Link selbst, nicht in einem Cookie oder etwas, das von allein gesendet wird, und sie existiert nur, damit eine Anmeldung diese verbundenen Sites abdeckt - nichts wird verfolgt. Abmelden auf einer davon meldet Sie auf allen ab.
+	
 username [<username>]
 
 	Zeigt Ihren Benutzernamen an oder setzt einen neuen.

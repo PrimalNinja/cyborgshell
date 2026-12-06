@@ -34,6 +34,10 @@ help sharing
 
     Yana nuna taimako akan umarni na raba.
 
+help projects
+
+	Yana nuna taimako game da ayyuka: wuraren fayiloli naka, kamar manyan fayiloli, waɗanda za ka iya rabawa.
+
 help about
 
     Yana nuna wasu bayanai game da wannan samfur.

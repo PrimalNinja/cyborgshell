@@ -34,6 +34,10 @@ help sharing
 
 	Inaonyesha msaada juu ya amri za kushiriki.
 
+help projects
+
+	Huonyesha msaada kuhusu miradi: nafasi zako za faili, kama folda, unazoweza kushiriki.
+
 help about
 
 	Inaonyesha taarifa kuhusu bidhaa hii.

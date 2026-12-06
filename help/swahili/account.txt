@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
 	Inaunda akaunti mpya ya mtumiaji. Kumbuka: Hii haiingizi kwenye akaunti iliyoundwa mpya.
 
+sites [<number>]
+
+	Huorodhesha kwa namba tovuti zinazohusiana zinazoshiriki kuingia kwako; sites <namba> hukupeleka kwenye tovuti hiyo ukiwa umeingia. Kuingia hubebwa na kiungo chenyewe, si kuki wala kitu chochote kinachotumwa chenyewe, na kipo tu ili kuingia kumoja kuhudumie tovuti hizi zinazohusiana - hakuna kinachofuatiliwa. Kutoka kwenye yoyote kati yake hukutoa kwenye zote.
+	
 username [<username>]
 
 	Inaonyesha jina lako la mtumiaji au kuweka mpya.

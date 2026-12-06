@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON tidak valid.");
 define("ERR_NOTYETIMPLEMENTED", "Belum diimplementasikan.");
 define("ERR_PARAMETERSMISSING", "Parameter yang hilang.");
 define("ERR_PASSWORDINVALIDNEW", "Kata sandi baru tidak valid. Kata sandi harus terdiri dari minimal 8 karakter.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Kata sandi sebelumnya tidak valid.");
 define("ERR_REGISTRATION", "Kesalahan pendaftaran.");
 define("ERR_SHAREKEYINVALID", "Kunci berbagi tidak valid.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Nama pengguna tidak tersedia.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% tidak didefinisikan.");
+
+// projects
+define("MSG_PROJECTCREATED", "Proyek '%%NAME%%' wis digawe. Ketik 'space %%NAME%%' kanggo nyambut gawe ing kono.");
+define("MSG_PROJECTS", "Proyek panjenengan:");
+define("MSG_NOPROJECTS", "Panjenengan durung duwe proyek. Gawe siji nganggo 'project <jeneng>'.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% wis kadhaptar.");
+define("MSG_TERMSNONE", "Situs iki ora duwe syarat lan ketentuan.");
+define("MSG_ZWTOFF", "Login tunggal durung disetel ing situs iki.");
+define("MSG_ZWTSITES", "Situs sing nuduhake login sampeyan (sites <nomer> nggawa sampeyan mrana wis login):");
+define("MSG_ZWTTHISSITE", "(situs iki)");
+define("ERR_PROJECTEXISTS", "Panjenengan wis duwe papan sing jenenge '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Panjenengan ora duwe proyek sing jenenge '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Papan iki mung kanggo diwaca.");
+define("ERR_ZWTHUBONLY", "Login ing situs pusat: %%HUB%%");
+define("ERR_ZWTINVALID", "Login kasebut ora aktif ing situs sing gegandhengan.");
+define("ERR_COMMANDLOCKED", "Prentah kasebut ora kasedhiya ing situs iki.");
+define("ERR_KEYINVALID", "Tandha tangan iku ora dikenal.");
+define("ERR_KEYSIGNATURE", "Tandha tangan ora bisa dienggo; gawe liyane.");
+define("ERR_JSCONNECT", "Sambungan aman ilang; nyambung maneh.");
+define("ERR_TERMSREQUIRED", "Tampa syarat lan ketentuan kanggo ndhaftar.");
+define("ERR_ZWTOFF", "Login tunggal durung disetel ing situs iki.");
 
 ?>

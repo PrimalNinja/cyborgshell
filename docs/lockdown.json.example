@@ -1,0 +1,50 @@
+{
+	"autorun": "run d:desktop.js",
+	"gate": true,
+	"terms": "forum/terms.txt",
+	"commands": [
+		"startup",
+		"notes",
+		"help",
+		"language",
+		"languages",
+		"terms",
+		"app",
+		"load",
+		"dir",
+		"ls",
+		"cat",
+		"filelist",
+		"applications",
+		"login",
+		"logout",
+		"register",
+		"validatecookie",
+		"password",
+		"chpwd",
+		"username",
+		"alias",
+		"about",
+		"device",
+		"devices",
+		"users",
+		"zwtlogin",
+		"sites"
+	],
+	"desktop": {
+		"tiles": [
+			"YouTube",
+			"Settings",
+			"Exit"
+		],
+		"table": false,
+		"terminal": false,
+		"open": [
+			"forum-home"
+		],
+		"settings": {
+			"backgroundImage": "forum/background.jpg",
+			"backgroundFit": "cover"
+		}
+	}
+}

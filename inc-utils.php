@@ -219,6 +219,291 @@ function inDemoAreaNoWriteAccess()
 }
 
 
+// the read-only spaces (demo, c:, d:, the application spaces): nobody writes there, however they got there (a share,
+// an alias, the space's name), except the maintainers listed in READONLY_MAINTAINERS
+function inReadOnlyAreaNoWriteAccess()
+{
+	global $g_strCurrentDir;
+	global $g_strServerHomeDir;
+	global $g_strServerCDir;
+	global $g_strServerDDir;
+
+	$blnResult = false;
+	$strCurrent = realpath($g_strCurrentDir);
+	$strDemo = realpath($g_strServerHomeDir . DEMO_DIRNAME);
+	$strC = realpath($g_strServerCDir);
+	$strD = realpath($g_strServerDDir);
+
+	if (($strCurrent !== false) && ((($strDemo !== false) && ($strCurrent == $strDemo)) || (($strC !== false) && ($strCurrent == $strC)) || (($strD !== false) && ($strCurrent == $strD)) || inApplicationSpaceDir($strCurrent)))
+	{
+		$blnResult = !isReadOnlyMaintainer();
+	}
+
+	return $blnResult;
+}
+
+// the volume a name is on: 'c' ("c:translate.xfrm", "C:*.xfrm"), 'd' ("d:desktop.js"), 'u' ("u:youtube-library.json":
+// the logged-in user's own data folder, home-data/<user>), an application space's key
+// ("tools:mainform.js" -> "tools"), or '' (an ordinary name)
+function volumeOf($strName_a)
+{
+	$strResult = '';
+	$strStart = strtolower(substr($strName_a, 0, 2));
+	$intColon = strpos($strName_a, ':');
+
+	if (($strStart == 'c:') || ($strStart == 'd:') || ($strStart == 'b:') || ($strStart == 'p:') || ($strStart == 'n:') || ($strStart == 'u:'))
+	{
+		$strResult = substr($strStart, 0, 1);
+	}
+	else if (($intColon !== false) && ($intColon > 1) && isApplicationSpace(substr($strName_a, 0, $intColon)))
+	{
+		$strResult = substr($strName_a, 0, $intColon);
+	}
+
+	return $strResult;
+}
+
+// the application spaces: every top-level folder with an app.json in it - a group of applications installed as one
+// - read by everyone as the volume "<key>:", entered with "space <key>", written only by the maintainers (a space is
+// installed and changed through the builder's publish / build / unpublish)
+function applicationSpaces()
+{
+	global $g_strServerDataRoot;
+	static $arrCache = null;
+	$arrFound = array();
+	$arrEntries = null;
+	$intI = 0;
+
+	if ($arrCache === null)
+	{
+		$arrEntries = @scandir($g_strServerDataRoot);
+		if (is_array($arrEntries))
+		{
+			for ($intI = 0; $intI < count($arrEntries); $intI++)
+			{
+				if (($arrEntries[$intI] != '.') && ($arrEntries[$intI] != '..') && ($arrEntries[$intI] != USERS_DIRNAME) && ($arrEntries[$intI] != HOME_DIRNAME) && is_dir($g_strServerDataRoot . $arrEntries[$intI]) && file_exists($g_strServerDataRoot . $arrEntries[$intI] . '/' . APPLICATION_MANIFEST))
+				{
+					$arrFound[] = $arrEntries[$intI];
+				}
+			}
+		}
+		$arrCache = $arrFound;
+	}
+
+	return $arrCache;
+}
+
+function isApplicationSpace($strKey_a)
+{
+	return (strlen($strKey_a) > 0) && in_array($strKey_a, applicationSpaces());
+}
+
+function isApplicationVolume($strVolume_a)
+{
+	return (strlen($strVolume_a) > 1) && isApplicationSpace($strVolume_a);
+}
+
+// an application space's manifest (app.json) as JSON text, "{}" when unreadable
+function applicationManifest($strKey_a)
+{
+	global $g_strServerDataRoot;
+	$strResult = '{}';
+
+	if (isApplicationSpace($strKey_a) && file_exists($g_strServerDataRoot . $strKey_a . '/' . APPLICATION_MANIFEST))
+	{
+		$strResult = file_get_contents($g_strServerDataRoot . $strKey_a . '/' . APPLICATION_MANIFEST);
+		if (substr($strResult, 0, 3) == "\xEF\xBB\xBF")
+		{
+			$strResult = substr($strResult, 3);
+		}
+	}
+
+	return $strResult;
+}
+
+function applicationTitle($strKey_a)
+{
+	$strResult = $strKey_a;
+	$objManifest = json_decode(applicationManifest($strKey_a), true);
+
+	if (is_array($objManifest) && isset($objManifest['title']) && is_string($objManifest['title']))
+	{
+		$strResult = $objManifest['title'];
+	}
+
+	return $strResult;
+}
+
+// the package volumes: 'p' (production: packages/prod, read by everyone, written by developers) and 'n'
+// (non-production: packages/dev, developers only)
+function isPackageVolume($strVolume_a)
+{
+	return (($strVolume_a == 'p') || ($strVolume_a == 'n'));
+}
+
+// whether the person logged in is a developer: for now, whoever has the Application Builder (b:); later this
+// is where opening it up to everyone (an app store) starts
+function isDeveloper()
+{
+	return hasBuilder();
+}
+
+function isCVolumeName($strName_a)
+{
+	return (volumeOf($strName_a) != '');
+}
+
+// the name without its volume (what's left is still only ever a file name in that volume's folder)
+function stripCVolume($strName_a)
+{
+	return isCVolumeName($strName_a) ? substr($strName_a, strlen(volumeOf($strName_a)) + 1) : $strName_a;
+}
+
+// a volume's folder
+function volumeDir($strVolume_a)
+{
+	global $g_strServerCDir;
+	global $g_strServerDDir;
+	global $g_strServerHomeDir;
+	global $g_strServerPackagesDir;
+	global $g_strServerDataRoot;
+	global $g_strServerHomeDataDir;
+	global $g_strUserKey;
+
+	$strResult = $g_strServerCDir;
+
+	if ($strVolume_a == 'u')
+	{
+		// the logged-in user's own data folder, made on first use; the router lets nobody in without a login
+		$strResult = $g_strServerHomeDataDir . basename($g_strUserKey) . '/';
+		if ((strlen($g_strUserKey) > 0) && !is_dir($strResult))
+		{
+			@mkdir($strResult, 0775, true);
+		}
+	}
+	else if ($strVolume_a == 'd')
+	{
+		$strResult = $g_strServerDDir;
+	}
+	else if ($strVolume_a == 'b')
+	{
+		$strResult = $g_strServerHomeDir . BUILDER_DIRNAME . '/';
+	}
+	else if ($strVolume_a == 'p')
+	{
+		$strResult = $g_strServerPackagesDir . 'prod/';
+	}
+	else if ($strVolume_a == 'n')
+	{
+		$strResult = $g_strServerPackagesDir . 'dev/';
+	}
+	else if (isApplicationVolume($strVolume_a))
+	{
+		$strResult = $g_strServerDataRoot . $strVolume_a . '/';
+	}
+
+	// the package folders are made on first use
+	if (isPackageVolume($strVolume_a) && !is_dir($strResult))
+	{
+		@mkdir($strResult, 0775, true);
+	}
+
+	return $strResult;
+}
+
+// whether the person logged in has the Application Builder (its project is among their spaces): only they may read b:
+function hasBuilder()
+{
+	$blnResult = false;
+	$arrJSON = null;
+	$intI = 0;
+
+	if (validLogin())
+	{
+		$arrJSON = getCurrentUserFile();
+		if (is_array($arrJSON) && isset($arrJSON['spaces']) && is_array($arrJSON['spaces']))
+		{
+			for ($intI = 0; $intI < count($arrJSON['spaces']); $intI++)
+			{
+				if (isset($arrJSON['spaces'][$intI]['key']) && ($arrJSON['spaces'][$intI]['key'] == BUILDER_DIRNAME))
+				{
+					$blnResult = true;
+				}
+			}
+		}
+	}
+
+	return $blnResult;
+}
+
+// the volume for this command: its folder, under its own name (C, D)
+function useCVolume($strVolume_a = 'c')
+{
+	global $g_strCurrentDir;
+	global $g_strCurrentSpace;
+
+	$g_strCurrentDir = volumeDir($strVolume_a);
+	$g_strCurrentSpace = isApplicationVolume($strVolume_a) ? $strVolume_a : strtoupper($strVolume_a);
+}
+
+// whether a directory (a realpath) is one of the application spaces
+function inApplicationSpaceDir($strRealDir_a)
+{
+	global $g_strServerDataRoot;
+
+	$blnResult = false;
+	$arrSpaces = applicationSpaces();
+	$intI = 0;
+	$strSpace = '';
+
+	for ($intI = 0; $intI < count($arrSpaces); $intI++)
+	{
+		$strSpace = realpath($g_strServerDataRoot . $arrSpaces[$intI]);
+		if (($strSpace !== false) && ($strSpace == $strRealDir_a))
+		{
+			$blnResult = true;
+		}
+	}
+
+	return $blnResult;
+}
+
+// whether the space you're in is the desktop project (where the desktop's sources are, and run)
+function inDesktopSource()
+{
+	global $g_strCurrentDir;
+	global $g_strServerHomeDir;
+
+	$strCurrent = realpath($g_strCurrentDir);
+	$strSource = realpath($g_strServerHomeDir . DESKTOPSOURCE_DIRNAME);
+
+	return (($strCurrent !== false) && ($strSource !== false) && ($strCurrent == $strSource));
+}
+
+// whether the person logged in may change the read-only spaces (by login name or user key)
+function isReadOnlyMaintainer()
+{
+	global $g_strUserKey;
+
+	$blnResult = false;
+	$arrMaintainers = array();
+	$arrJSON = null;
+	$strUsername = '';
+
+	if (defined('READONLY_MAINTAINERS') && validLogin())
+	{
+		$arrMaintainers = array_map('trim', explode(',', strtolower(READONLY_MAINTAINERS)));
+		$arrJSON = getCurrentUserFile();
+		if (is_array($arrJSON) && isset($arrJSON['username']))
+		{
+			$strUsername = strtolower($arrJSON['username']);
+		}
+		$blnResult = in_array(strtolower($g_strUserKey), $arrMaintainers) || ((strlen($strUsername) > 0) && in_array($strUsername, $arrMaintainers));
+	}
+
+	return $blnResult;
+}
+
 function invalidateServer()
 {
 	global $g_strServerPublicDir;
@@ -255,9 +540,50 @@ function invalidateServer()
 	$_SESSION['server_currentlanguage'] = $g_strCurrentLanguage;
 }
 
+// is the login a session carries still good? The account file is there and the device key the session logged in on
+// is still one of that account's active devices (one file read - the session knows whose it is). A session with no
+// device key has nothing to stand on.
+function sessionLoginCurrent($strUserKey_a, $strDeviceKey_a)
+{
+	$blnResult = false;
+	$arrJSON = null;
+
+	if (is_string($strDeviceKey_a) && (strlen($strDeviceKey_a) > 0) && validUser($strUserKey_a))
+	{
+		$arrJSON = getUserFile($strUserKey_a . '.json');
+		if (is_array($arrJSON) && isset($arrJSON['devicekeys']) && is_array($arrJSON['devicekeys']))
+		{
+			foreach ($arrJSON['devicekeys'] as $objKey)
+			{
+				if (is_array($objKey) && isset($objKey['key']) && ($objKey['key'] === $strDeviceKey_a) && !empty($objKey['isactive']))
+				{
+					$blnResult = true;
+				}
+			}
+		}
+	}
+
+	return $blnResult;
+}
+
 function sanitizeFilename($strFilename_a) 
 {
 	$strResult = $strFilename_a;
+	$strVolume = '';
+
+	// a volume name keeps its c: or d: (the rest is cleaned like any file name, and only ever names a file in that
+	// volume's folder)
+	if ((strtolower(substr($strResult, 0, 2)) == 'c:') || (strtolower(substr($strResult, 0, 2)) == 'd:') || (strtolower(substr($strResult, 0, 2)) == 'b:') || (strtolower(substr($strResult, 0, 2)) == 'p:') || (strtolower(substr($strResult, 0, 2)) == 'n:') || (strtolower(substr($strResult, 0, 2)) == 'u:'))
+	{
+		$strVolume = strtolower(substr($strResult, 0, 2));
+		$strResult = substr($strResult, 2);
+	}
+	else if (isApplicationVolume(volumeOf($strResult)))
+	{
+		// an application space's volume ("<key>:") is kept whole; what follows is a file name like any other
+		$strVolume = volumeOf($strResult) . ':';
+		$strResult = substr($strResult, strlen($strVolume));
+	}
 	
     // Remove any directory traversal characters
     $strResult = str_replace(array('../', './', '/'), '', $strResult);
@@ -268,7 +594,7 @@ function sanitizeFilename($strFilename_a)
     // Remove any leading or trailing whitespace
     $strResult = trim($strResult);
 
-    return $strResult;
+    return $strVolume . $strResult;
 }
 
 function sanitizeParameter($strParam_a)
@@ -351,8 +677,13 @@ function getBrowser($strAgent_a)
 	return $strResult;
 }
 
-function getResponseJSON($strMessage_a, $strError_a, $arrActions_a, $strContent_a)
+// JSON response: { "result": 0, "message": "", "results": [], "metadata": [{ "name": "", "value": "" }, ...] }
+// result: 0 = good, 1 = bad, 3 = redirect, 4 = logout, 5 = download; error, actions, rtllanguage, any extra
+// metadata (e.g. login's username and devicekey) and the request's dataid go in metadata
+function getResponseJSON($strMessage_a, $strError_a, $arrActions_a, $strContent_a, $arrMetadata_a = array())
 {
+	global $g_arrRequestMetadata;
+	
 	if (in_array(ACTION_INVALIDATE, $arrActions_a))
 	{
 		invalidateServer();
@@ -367,12 +698,55 @@ function getResponseJSON($strMessage_a, $strError_a, $arrActions_a, $strContent_
 	
 	$blnIsRTLLanguage = isRTLLanguage();
 	
+	$intResult = RESULT_GOOD;
+	if (in_array(ACTION_INVALIDATE, $arrActions_a))
+	{
+		$intResult = RESULT_LOGOUT;
+	}
+	else if (strlen($strError_a) > 0)
+	{
+		$intResult = RESULT_BAD;
+	}
+	
+	$arrMetadata = array(
+		array("name" => "error", "value" => $strError),
+		array("name" => "actions", "value" => $arrActions_a),
+		array("name" => "rtllanguage", "value" => $blnIsRTLLanguage)
+	);
+	
+	foreach ($arrMetadata_a as $arrItem)
+	{
+		$arrMetadata[] = $arrItem;
+	}
+	
+	if (isset($g_arrRequestMetadata['dataid']))
+	{
+		$arrMetadata[] = array("name" => "dataid", "value" => $g_arrRequestMetadata['dataid']);
+	}
+	
 	$arrResponse = array(
+		"result" => $intResult,
 		"message" => $strMessage,
-		"error" => $strError,
-		"actions" => $arrActions_a,
-		"content" => $strContent_a,
-		"rtllanguage" => $blnIsRTLLanguage
+		"results" => array($strContent_a),
+		"metadata" => $arrMetadata
+	);
+
+	return json_encode($arrResponse);
+}
+
+// a response that sends the page to a URL (RESULT_REDIRECT; the page goes to metadata url and nothing else is shown)
+function getRedirectJSON($strURL_a)
+{
+	$arrResponse = array(
+		"result" => RESULT_REDIRECT,
+		"message" => "",
+		"results" => array(""),
+		"metadata" => array(
+			array("name" => "error", "value" => ""),
+			array("name" => "actions", "value" => array()),
+			array("name" => "rtllanguage", "value" => isRTLLanguage()),
+			array("name" => "url", "value" => $strURL_a)
+		)
 	);
 
 	return json_encode($arrResponse);

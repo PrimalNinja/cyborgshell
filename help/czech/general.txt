@@ -16,3 +16,11 @@ reset
 startup  
 
 	Zobrazí text při spuštění.  
+
+terms
+
+	Zobrazí podmínky tohoto webu, pokud nějaké má. Registrací je přijímáte.
+
+app <key> <operation>
+
+	Spustí operaci vlastní serverové části nainstalované aplikace (té, která má app.php). Jaké operace existují, je věc aplikace; její okna to volají za vás.

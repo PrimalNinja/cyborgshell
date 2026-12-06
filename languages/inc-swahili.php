@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON si sahihi.");
 define("ERR_NOTYETIMPLEMENTED", "Bado haijatekelezwa.");
 define("ERR_PARAMETERSMISSING", "Parameta zinakosekana.");
 define("ERR_PASSWORDINVALIDNEW", "Nenosiri jipya si sahihi. Nenosiri lazima liwe na angalau herufi 8.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Nenosiri la awali si sahihi.");
 define("ERR_REGISTRATION", "Kosa la usajili.");
 define("ERR_SHAREKEYINVALID", "Funguo la kushiriki si sahihi.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Jina la mtumiaji halipatikani.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% haijafafanuliwa.");
+
+// projects
+define("MSG_PROJECTCREATED", "Mradi '%%NAME%%' umeundwa. Andika 'space %%NAME%%' kufanya kazi ndani yake.");
+define("MSG_PROJECTS", "Miradi yako:");
+define("MSG_NOPROJECTS", "Bado huna miradi. Unda mmoja kwa 'project <jina>'.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% amesajiliwa.");
+define("MSG_TERMSNONE", "Tovuti hii haina sheria na masharti.");
+define("MSG_ZWTOFF", "Kuingia kwa pamoja hakujawekwa kwenye tovuti hii.");
+define("MSG_ZWTSITES", "Tovuti zinazoshiriki kuingia kwako (sites <namba> hukupeleka huko ukiwa umeingia):");
+define("MSG_ZWTTHISSITE", "(tovuti hii)");
+define("ERR_PROJECTEXISTS", "Tayari una nafasi inayoitwa '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Huna mradi unaoitwa '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Nafasi hii ni ya kusoma tu.");
+define("ERR_ZWTHUBONLY", "Ingia kwenye tovuti kuu: %%HUB%%");
+define("ERR_ZWTINVALID", "Kuingia huko hakutumiki kwenye tovuti yoyote inayohusiana.");
+define("ERR_COMMANDLOCKED", "Amri hiyo haipatikani kwenye tovuti hii.");
+define("ERR_KEYINVALID", "Sahihi hiyo haitambuliki.");
+define("ERR_KEYSIGNATURE", "Sahihi haiwezi kutumika; tengeneza nyingine.");
+define("ERR_JSCONNECT", "Muunganisho salama umepotea; inaunganisha tena.");
+define("ERR_TERMSREQUIRED", "Kubali sheria na masharti ili kujisajili.");
+define("ERR_ZWTOFF", "Kuingia kwa pamoja hakujawekwa kwenye tovuti hii.");
 
 ?>

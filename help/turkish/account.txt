@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
     Yeni bir kullanıcı hesabı oluşturur. Not: Bu, sizi yeni oluşturulan hesaba giriş yapmaz.
 
+sites [<number>]  
+
+	Oturumunuzu paylaşan ilgili siteleri numaralı listeler; sites <numara> sizi oturum açık olarak o siteye götürür. Oturum, bir çerezle ya da kendiliğinden gönderilen bir şeyle değil bağlantının kendisiyle taşınır ve yalnızca tek bir oturumun bu ilgili siteleri kapsaması için vardır - hiçbir şey izlenmez. Herhangi birinden çıkış yapmak hepsinden çıkış yaptırır.
+	
 username [<username>]  
 
     Kullanıcı adınızı gösterir veya yenisini ayarlar.

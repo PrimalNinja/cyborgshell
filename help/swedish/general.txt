@@ -16,3 +16,11 @@ reset
 startup  
 
     Visar starttexten.  
+
+terms
+
+	Visar webbplatsens villkor, om den har några. Att registrera sig är att godkänna dem.
+
+app <key> <operation>
+
+	Kör en operation på en installerad applikations egen serversida (en som har app.php). Vilka operationerna är är applikationens sak; dess fönster anropar detta åt dig.

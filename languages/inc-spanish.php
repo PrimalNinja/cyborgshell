@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON inválido.");
 define("ERR_NOTYETIMPLEMENTED", "Aún no implementado.");
 define("ERR_PARAMETERSMISSING", "Faltan parámetros.");
 define("ERR_PASSWORDINVALIDNEW", "Contraseña nueva inválida. La contraseña debe tener al menos 8 caracteres.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Contraseña anterior inválida.");
 define("ERR_REGISTRATION", "Error de registro.");
 define("ERR_SHAREKEYINVALID", "Clave de compartición inválida.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Nombre de usuario no disponible.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% no está definido.");
+
+// projects
+define("MSG_PROJECTCREATED", "Proyecto '%%NAME%%' creado. Escribe 'space %%NAME%%' para trabajar en él.");
+define("MSG_PROJECTS", "Tus proyectos:");
+define("MSG_NOPROJECTS", "Aún no tienes proyectos. Crea uno con 'project <nombre>'.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% registrado.");
+define("MSG_TERMSNONE", "Este sitio no tiene términos y condiciones.");
+define("MSG_ZWTOFF", "El inicio de sesión único no está configurado en este sitio.");
+define("MSG_ZWTSITES", "Sitios que comparten tu inicio de sesión (sites <número> te lleva allí conectado):");
+define("MSG_ZWTTHISSITE", "(este sitio)");
+define("ERR_PROJECTEXISTS", "Ya tienes un espacio llamado '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "No tienes ningún proyecto llamado '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Este espacio es de solo lectura.");
+define("ERR_ZWTHUBONLY", "Inicia sesión en el sitio central: %%HUB%%");
+define("ERR_ZWTINVALID", "Ese inicio de sesión no está vigente en ningún sitio relacionado.");
+define("ERR_COMMANDLOCKED", "Ese comando no está disponible en este sitio.");
+define("ERR_KEYINVALID", "Esa firma no se reconoce.");
+define("ERR_KEYSIGNATURE", "La firma no es utilizable; cree otra.");
+define("ERR_JSCONNECT", "Conexión segura perdida; reconectando.");
+define("ERR_TERMSREQUIRED", "Acepta los términos y condiciones para registrarte.");
+define("ERR_ZWTOFF", "El inicio de sesión único no está configurado en este sitio.");
 
 ?>

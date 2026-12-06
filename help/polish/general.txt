@@ -16,3 +16,11 @@ reset
 startup  
 
 	Wyświetla tekst uruchamiania.  
+
+terms
+
+	Pokazuje regulamin tej witryny, jeśli go ma. Rejestracja oznacza jego akceptację.
+
+app <key> <operation>
+
+	Uruchamia operację własnej strony serwerowej zainstalowanej aplikacji (takiej, która ma app.php). Jakie są operacje, to sprawa aplikacji; jej okna wywołują to za ciebie.

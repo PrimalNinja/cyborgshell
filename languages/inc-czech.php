@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "Neplatný JSON.");
 define("ERR_NOTYETIMPLEMENTED", "Ještě nebylo implementováno.");
 define("ERR_PARAMETERSMISSING", "Chybějící parametry.");
 define("ERR_PASSWORDINVALIDNEW", "Neplatné nové heslo. Heslo musí mít alespoň 8 znaků.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Neplatné předchozí heslo.");
 define("ERR_REGISTRATION", "Chyba registrace.");
 define("ERR_SHAREKEYINVALID", "Neplatný klíč sdílení.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Uživatelské jméno není k dispozici.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% není definováno.");
+
+// projects
+define("MSG_PROJECTCREATED", "Projekt '%%NAME%%' byl vytvořen. Zadejte 'space %%NAME%%' pro práci v něm.");
+define("MSG_PROJECTS", "Vaše projekty:");
+define("MSG_NOPROJECTS", "Zatím nemáte žádné projekty. Vytvořte jeden pomocí 'project <název>'.");
+define("MSG_KEYREGISTERED", "Registrováno: %%USERNAME%%.");
+define("MSG_TERMSNONE", "Tento web nemá žádné podmínky.");
+define("MSG_ZWTOFF", "Jednotné přihlášení není na tomto webu nastaveno.");
+define("MSG_ZWTSITES", "Weby sdílející vaše přihlášení (sites <číslo> vás tam přenese přihlášené):");
+define("MSG_ZWTTHISSITE", "(tento web)");
+define("ERR_PROJECTEXISTS", "Již máte prostor s názvem '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Nemáte žádný projekt s názvem '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Tento prostor je pouze pro čtení.");
+define("ERR_ZWTHUBONLY", "Přihlaste se na hlavním webu: %%HUB%%");
+define("ERR_ZWTINVALID", "Toto přihlášení není platné na žádném souvisejícím webu.");
+define("ERR_COMMANDLOCKED", "Tento příkaz není na tomto webu k dispozici.");
+define("ERR_KEYINVALID", "Tento podpis není rozpoznán.");
+define("ERR_KEYSIGNATURE", "Podpis nelze použít; vytvořte jiný.");
+define("ERR_JSCONNECT", "Zabezpečené spojení bylo ztraceno; obnovuje se.");
+define("ERR_TERMSREQUIRED", "Pro registraci přijměte podmínky.");
+define("ERR_ZWTOFF", "Jednotné přihlášení není na tomto webu nastaveno.");
 
 ?>

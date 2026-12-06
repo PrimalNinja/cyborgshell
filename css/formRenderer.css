@@ -1,0 +1,716 @@
+/* formRenderer.css */
+/* Modern form renderer styling for Cyborg Designer */
+/* Compatible with Bootstrap - overrides where necessary */
+
+/* ============================================================================ */
+/* BOOTSTRAP OVERRIDES - Place at top for specificity                          */
+/* ============================================================================ */
+
+/* the button datatype: the desktop's button (gold, black bold monospace), its own width; in a horizontal container a
+   button's column takes that width, so several make one row (wrapping when the window is narrow) */
+.gscr-button {
+    background: #FFD700;
+    color: #000;
+    border: 0;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.gscr-button:hover {
+    background: #ffe24d;
+}
+
+.gscr-col-auto {
+    flex: 0 0 auto;
+    padding-right: 4px;
+    padding-left: 4px;
+}
+
+.gscr-containerHorizontal > .gscr-row > .gscr-col-auto + .gscr-col-auto {
+    padding-left: 4px;
+}
+
+/* Button Overrides - Bootstrap uses .btn, .btn-primary, .btn-outline-secondary */
+.btn:hover {
+    text-decoration: none;
+}
+
+.btn:focus {
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.btn-primary:hover {
+    color: #fff;
+    background-color: #0069d9;
+    border-color: #0062cc;
+}
+
+.btn-outline-secondary {
+    color: #6c757d;
+    background-color: transparent;
+    background-image: none;
+    border-color: #6c757d;
+}
+
+.btn-outline-secondary:hover {
+    color: #fff;
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+/* Form Control Overrides - Bootstrap uses .form-control */
+.form-control:focus {
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+}
+
+.form-control[readonly] {
+    background-color: #e9ecef;
+    opacity: 1;
+    cursor: default;
+}
+
+.form-control[readonly]:focus {
+    background-color: #e9ecef;
+}
+
+.form-control:disabled {
+    background-color: #e9ecef;
+    opacity: 1;
+    cursor: default;
+}
+
+/* Validation State Overrides - Bootstrap uses .is-invalid */
+.is-invalid {
+    border-color: #dc3545;
+}
+
+.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220,53,69,.25);
+}
+
+/* ============================================================================ */
+/* CYBORG RENDERER CORE STYLES                                                 */
+/* ============================================================================ */
+
+/* Main Renderer Container */
+.gscr-formrenderer-handler {
+    padding: 20px;
+    background: #fff;
+}
+
+.gscr-formrenderer {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Section Styling */
+.gscr-section {
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.gscr-section-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    padding: 0.75rem 1.25rem;
+}
+
+.gscr-section-header h5 {
+    margin: 0;
+    color: #495057;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.gscr-section-content {
+    padding: 1.25rem;
+}
+
+/* Container Styling */
+.gscr-container {
+    margin-bottom: 1rem;
+}
+
+.gscr-container-caption {
+    font-weight: 600;
+    color: #6c757d;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.gscr-container-horizontal {
+    /* Horizontal containers use row/col */
+}
+
+.gscr-container-vertical {
+    /* Vertical containers stack naturally */
+}
+
+/* Row and Column for horizontal containers */
+.gscr-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: -15px;
+    margin-left: -15px;
+}
+
+.gscr-col {
+    flex-basis: 0;
+    flex-grow: 1;
+    max-width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+}
+
+/* Form Group Styling */
+.gscr-form-group {
+    margin-bottom: 1rem;
+}
+
+.gscr-form-label {
+    font-weight: 500;
+    color: #495057;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+}
+
+.gscr-form-control[readonly],
+.gscr-form-control[readonly]:focus {
+    background-color: #e9ecef;
+}
+
+.gscr-form-control {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+/* Checkbox Styling */
+.gscr-form-check {
+    position: relative;
+    display: block;
+    padding-left: 1.25rem;
+}
+
+.gscr-form-check-input {
+    position: absolute;
+    margin-top: 0.3rem;
+    margin-left: -1.25rem;
+}
+
+.gscr-form-check-label {
+    margin-bottom: 0;
+}
+
+/* Heading Styling */
+.gscr-heading {
+    color: #343a40;
+    margin-top: 1rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #dee2e6;
+}
+
+/* Instructional text */
+.gscr-instructionaltext {
+    color: #495057;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin: 0.25rem 0 0.5rem 0;
+}
+
+/* Button Styling */
+.gscr-button {
+    display: inline-block;
+    font-weight: 400;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    user-select: none;
+    border: 1px solid transparent;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    border-radius: 0.25rem;
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    cursor: pointer;
+}
+
+/* Input Group for GPS */
+.gscr-input-group {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    width: 100%;
+}
+
+.gscr-input-group .gscr-input {
+    position: relative;
+    flex: 1 1 auto;
+    width: 1%;
+    margin-bottom: 0;
+}
+
+.gscr-input-group-append {
+    margin-left: -1px;
+    display: flex;
+}
+
+.gscr-input-group-append .gscr-button {
+    white-space: nowrap;
+}
+
+/* Card Styling for Sections */
+.gscr-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-color: #fff;
+    background-clip: border-box;
+    border: 1px solid rgba(0,0,0,.125);
+    border-radius: 0.25rem;
+}
+
+.gscr-card-header {
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 0;
+    background-color: rgba(0,0,0,.03);
+    border-bottom: 1px solid rgba(0,0,0,.125);
+}
+
+.gscr-card-header:first-child {
+    border-radius: calc(0.25rem - 1px) calc(0.25rem - 1px) 0 0;
+}
+
+.gscr-card-body {
+    flex: 1 1 auto;
+    padding: 1.25rem;
+}
+
+.gscr-mb-0 {
+    margin-bottom: 0 !important;
+}
+
+.gscr-mb-3 {
+    margin-bottom: 1rem !important;
+}
+
+/* Validation Error Styling */
+.gscr-invalid-feedback {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875em;
+    color: #dc3545;
+}
+
+/* Required Field Indicator */
+.gscr-text-danger {
+    color: #dc3545;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .gscr-formrenderer-handler {
+        padding: 10px;
+    }
+    
+    .gscr-section-content {
+        padding: 1rem;
+    }
+    
+    .gscr-row {
+        flex-direction: column;
+    }
+    
+    .gscr-col {
+        max-width: 100%;
+        margin-bottom: 1rem;
+    }
+}
+
+/* ============================================================================ */
+/* NEW FIELD TYPE STYLES                                                        */
+/* ============================================================================ */
+
+/* Instructional Text */
+.gscr-instructional-text {
+    background-color: #e7f3ff;
+    border-left: 4px solid #2196F3;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.gscr-instructional-text-icon {
+    margin-right: 0.5rem;
+}
+
+/* Spacer */
+.gscr-spacer {
+    height: 2rem;
+}
+
+/* Code Editor */
+.gscr-code-editor {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.9rem;
+}
+
+/* Label */
+.gscr-label {
+    padding: 0.5rem 0;
+    font-weight: 500;
+}
+
+/* Image Preview */
+.gscr-image-preview {
+    margin-top: 0.5rem;
+}
+
+.gscr-image-thumbnail {
+    max-width: 200px;
+    max-height: 200px;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+}
+
+/* Document Link */
+.gscr-document-link {
+    margin-top: 0.5rem;
+}
+
+/* Chart */
+.gscr-chart {
+    min-height: 300px;
+    padding: 1rem;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+}
+
+/* Related Links */
+.gscr-related-links {
+    padding: 0.5rem;
+}
+
+.gscr-related-links-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.gscr-related-links-list li {
+    padding: 0.25rem 0;
+}
+
+/* Text muted */
+.gscr-text-muted {
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+/* Separator */
+.gs-form-separator {
+    border: none;
+    border-top: 1px solid var(--gs-border, #334155);
+    margin: 12px 0;
+}
+
+/* ============================================================================ */
+/* IMAGE PICKER FIELD                                                           */
+/* ============================================================================ */
+
+.gscr-imagepicker-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem 0;
+}
+
+.gscr-imagepicker-thumb {
+    width: 80px;
+    height: 80px;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #f8f9fa;
+    overflow: hidden;
+}
+
+.gscr-imagepicker-noimage {
+    font-size: 2rem;
+    color: #adb5bd;
+}
+
+.gscr-imagepicker-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.gscr-imagepicker-caption {
+    font-size: 0.875rem;
+    color: #495057;
+    word-break: break-all;
+}
+
+.gscr-imagepicker-buttons {
+    display: flex;
+    gap: 0.375rem;
+}
+
+.gscr-imagepicker-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* ImagePicker popup overlay */
+.gscr-imagepicker-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gscr-imagepicker-popup {
+    background: var(--gs-bg-card, #0f172a);
+    border: 1px solid var(--gs-teal, #2dd4bf);
+    border-radius: 0.5rem;
+    box-shadow: 0 0 40px rgba(45, 212, 191, 0.2);
+    width: 640px;
+    max-width: 90vw;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.gscr-imagepicker-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--gs-border, #1e293b);
+    flex-shrink: 0;
+}
+
+.gscr-imagepicker-popup-title {
+    color: var(--gs-teal, #2dd4bf);
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.gscr-imagepicker-popupclose {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.gscr-imagepicker-popup-body {
+    height: 400px;
+    overflow: hidden;
+    padding: 0;
+}
+
+/* fileselecter: the path with its button beside it (the standard gold form button) */
+.gscr-fileselecter {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+}
+
+.gscr-fileselecter input {
+    flex: 1;
+    min-width: 0;
+}
+
+.gscr-fileselecter-btn {
+    background: #FFD700;
+    color: #000;
+    border: 0;
+    border-radius: 6px;
+    padding: 5px 14px;
+    font-family: monospace;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* texteditor and lister fields: the component fills its host; a lister's host has the height the layout gives it
+   (height) or fills a flex column the form lays out */
+.gscr-texteditor {
+    width: 100%;
+}
+
+.gscr-lister {
+    width: 100%;
+    min-height: 120px;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.gscr-lister-group,
+.gscr-texteditor-group {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* collapsible sections: the header folds the section (a chevron shows which way); tabs are only another way of
+   drawing the same thing */
+.gscr-section-collapsible > .gscr-section-header {
+    cursor: pointer;
+    user-select: none;
+}
+
+.gscr-section-chevron {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-right: 8px;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid currentColor;
+    vertical-align: middle;
+}
+
+.gscr-section-collapsed > .gscr-section-header .gscr-section-chevron {
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 8px solid currentColor;
+    border-top-color: transparent;
+    border-right: 0;
+}
+
+.gscr-section-collapsed > .gscr-section-content {
+    display: none;
+}
+
+/* a filling form (fill: true on the renderer): every level a flex column so a lister or texteditor field takes the
+   room left in the form's box - the lister forms, the text editor */
+.gscr-formrenderer.gscr-fill,
+.gscr-fill .gscr-formbody,
+.gscr-fill .gscr-section,
+.gscr-fill .gscr-section-content,
+.gscr-fill .gscr-container,
+.gscr-fill .gscr-lister-group,
+.gscr-fill .gscr-texteditor-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.gscr-formrenderer.gscr-fill {
+    height: 100%;
+}
+
+.gscr-fill .gscr-section {
+    margin-bottom: 0;
+}
+
+.gscr-fill .gscr-section-content {
+    padding: 6px;
+}
+
+.gscr-fill .gscr-lister-group,
+.gscr-fill .gscr-texteditor-group {
+    margin-bottom: 0;
+}
+
+.gscr-fill .gscr-lister,
+.gscr-fill .gscr-texteditor {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* the wiki datatype: CyborgWiki's rendering (its classes), in a white box; fill makes it take the room left and scroll */
+.gscr-wiki { background: #fff; color: #212529; border: 1px solid #ced4da; border-radius: 6px; padding: 10px 14px; font-family: arial, sans-serif; font-size: 14px; white-space: pre-line; word-wrap: break-word; overflow: auto; min-height: 60px; }
+.gscr-fill .gscr-wiki-group { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.gscr-fill .gscr-wiki { flex: 1 1 auto; min-height: 0; }
+.gscw-bold { font-weight: bold; margin: 0; padding: 0; }
+.gscw-code { background-color: #f0f0f0; border: 1px solid #ccc; font-family: monospace; font-size: 13px; padding: 10px; white-space: pre; overflow: auto; }
+.gscw-heading { font-size: 24px; font-weight: bold; margin: 0; padding: 0; }
+.gscw-subheading { font-size: 20px; font-weight: bold; margin: 0; padding: 0; }
+.gscw-subsubheading { font-size: 18px; font-weight: bold; margin: 0; padding: 0; }
+.gscw-subsubsubheading { font-size: 16px; font-weight: bold; margin: 0; padding: 0; }
+/* the wiki's change of direction (a line  - - rtl - -  ... until  - - ltr - - , js/cyborgWiki.js): the stretch is a
+   div wearing the shell's own right-to-left class, rtlo (css/shell.css) - every character is laid right to left, as
+   the shell lays its output, so text written for the shell's display reads as it does there. unicode-bidi is not
+   handed down, so it is given to everything inside the div */
+.gscw-rtl.rtlo,
+.gscw-rtl.rtlo * {
+	direction: rtl;
+	unicode-bidi: bidi-override;
+}
+
+.gscw-ltr,
+.gscw-ltr * {
+	direction: ltr;
+	unicode-bidi: normal;
+}
+
+/* the wiki's rule (- - - -) is a line in the text where it was written. The shell's own rules for hr are the
+   terminal's (css/shell.css: the last hr of its parent is fixed to the foot of the page) - a rule in a wiki page or a
+   forum post was being taken for that one and drawn across the window near its foot; they are undone here */
+hr.gscw-hr.gscw-hr {
+	position: static !important;
+	left: auto !important;
+	right: auto !important;
+	bottom: auto !important;
+	width: auto !important;
+	height: 0 !important;
+	margin: 8px 0 !important;
+	padding: 0;
+	border: 0 !important;
+	border-top: 1px solid #999 !important;
+}
+.gscw-image { color: gray; font-style: italic; max-width: 100%; }
+.gscw-internallink, .gscw-link { color: #0d47a1; cursor: pointer; text-decoration: none; }
+.gscw-internallink:hover, .gscw-link:hover { color: #0d47a1; text-decoration: underline; }
+.gscw-internallink:visited, .gscw-link:visited { color: #0d47a1; }
+.gscw-list { list-style-position: inside; margin: 10px 0 0 20px; padding: 0; }
+table.gscw-table { border-collapse: collapse; border: 1px solid #ddd; margin-bottom: 30px; width: 100%; }
+table.gscw-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+table.gscw-table th { background-color: #f0f0f0; border: 1px solid #ddd; padding: 8px; text-align: left; }
+table.gscw-table tr:nth-child(even) { background-color: #f9f9f9; }
+table.gscw-table tr:hover { background-color: #ddd; }
+
+/* fill across a horizontal container: the row takes the room left, its columns stretch and hold their own fill (a lister a side, the chat in the middle) */
+.gscr-fill .gscr-containerHorizontal { flex: 1 1 auto; min-height: 0; }
+.gscr-fill .gscr-containerHorizontal > .gscr-row { flex: 1 1 auto; min-height: 0; flex-wrap: nowrap; }
+.gscr-fill .gscr-containerHorizontal > .gscr-row > .gscr-col { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.gscr-fill .gscr-containerHorizontal > .gscr-row > .gscr-col > .gscr-container { flex: 1 1 auto; min-height: 0; }

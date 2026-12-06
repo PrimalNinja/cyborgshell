@@ -17,3 +17,11 @@ reset
 startup
 
     Ọ na-egosi ederede mmalite.
+
+terms
+
+	Na-egosi usoro na ọnọdụ saịtị a, ma ọ bụrụ na o nwere. Ịdebanye aha bụ ịnabata ha.
+
+app <key> <operation>
+
+	Na-agba ọrụ nke akụkụ sava nke ngwa etinyere (nke nwere app.php). Ihe ọrụ ndị ahụ bụ bụ ihe gbasara ngwa ahụ; windo ya na-akpọ nke a maka gị.

@@ -16,3 +16,11 @@ reset
 startup
 
 	Afișează textul de pornire.
+
+terms
+
+	Afișează termenii și condițiile acestui site, dacă există. Înregistrarea înseamnă acceptarea lor.
+
+app <key> <operation>
+
+	Rulează o operațiune a părții de server proprii unei aplicații instalate (una cu app.php). Care sunt operațiunile este treaba aplicației; ferestrele ei apelează asta pentru dumneavoastră.

@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON نامعتبر است.");
 define("ERR_NOTYETIMPLEMENTED", "هنوز پیاده‌سازی نشده است.");
 define("ERR_PARAMETERSMISSING", "پارامترها گم شده‌اند.");
 define("ERR_PASSWORDINVALIDNEW", "رمز عبور جدید نامعتبر است. رمز عبور باید حداقل 8 کاراکتر باشد.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "رمز عبور قبلی نامعتبر است.");
 define("ERR_REGISTRATION", "خطای ثبت‌نام.");
 define("ERR_SHAREKEYINVALID", "کلید اشتراک نامعتبر است.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "نام کاربری در دسترس نیست.
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% تعریف نشده است.");
+
+// projects
+define("MSG_PROJECTCREATED", "پروژه '%%NAME%%' ایجاد شد. برای کار در آن '%%NAME%% ecaps' را تایپ کنید.");
+define("MSG_PROJECTS", "پروژه‌های شما:");
+define("MSG_NOPROJECTS", "هنوز هیچ پروژه‌ای ندارید. با '<eman> tcejorp' یکی بسازید.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% ثبت شد.");
+define("MSG_TERMSNONE", "این سایت شرایط و ضوابطی ندارد.");
+define("MSG_ZWTOFF", "ورود یکپارچه در این سایت تنظیم نشده است.");
+define("MSG_ZWTSITES", "سایت‌هایی که ورود شما را به اشتراک می‌گذارند (sites <شماره> شما را واردشده به آنجا می‌برد):");
+define("MSG_ZWTTHISSITE", "(این سایت)");
+define("ERR_PROJECTEXISTS", "شما از قبل فضایی به نام '%%NAME%%' دارید.");
+define("ERR_NOSUCHPROJECT", "شما پروژه‌ای به نام '%%NAME%%' ندارید.");
+define("ERR_SPACEREADONLY", "این فضا فقط خواندنی است.");
+define("ERR_ZWTHUBONLY", "در سایت مرکزی وارد شوید: %%HUB%%");
+define("ERR_ZWTINVALID", "آن ورود در هیچ سایت مرتبطی معتبر نیست.");
+define("ERR_COMMANDLOCKED", "این دستور در این سایت در دسترس نیست.");
+define("ERR_KEYINVALID", "این امضا شناخته نشد.");
+define("ERR_KEYSIGNATURE", "امضا قابل استفاده نیست؛ امضای دیگری بسازید.");
+define("ERR_JSCONNECT", "اتصال امن قطع شد؛ در حال اتصال مجدد.");
+define("ERR_TERMSREQUIRED", "برای ثبت‌نام شرایط و ضوابط را بپذیرید.");
+define("ERR_ZWTOFF", "ورود یکپارچه در این سایت تنظیم نشده است.");
 
 ?>

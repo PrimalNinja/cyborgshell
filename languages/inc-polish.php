@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "Nieprawidłowy JSON.");
 define("ERR_NOTYETIMPLEMENTED", "Jeszcze nie zaimplementowane.");
 define("ERR_PARAMETERSMISSING", "Brakujące parametry.");
 define("ERR_PASSWORDINVALIDNEW", "Nieprawidłowe nowe hasło. Hasło musi mieć co najmniej 8 znaków.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Nieprawidłowe poprzednie hasło.");
 define("ERR_REGISTRATION", "Błąd rejestracji.");
 define("ERR_SHAREKEYINVALID", "Nieprawidłowy klucz udostępniania.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Nazwa użytkownika niedostępna.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% nie jest zdefiniowane.");
+
+// projects
+define("MSG_PROJECTCREATED", "Utworzono projekt '%%NAME%%'. Wpisz 'space %%NAME%%', aby w nim pracować.");
+define("MSG_PROJECTS", "Twoje projekty:");
+define("MSG_NOPROJECTS", "Nie masz jeszcze projektów. Utwórz jeden poleceniem 'project <nazwa>'.");
+define("MSG_KEYREGISTERED", "Zarejestrowano %%USERNAME%%.");
+define("MSG_TERMSNONE", "Ta witryna nie ma regulaminu.");
+define("MSG_ZWTOFF", "Pojedyncze logowanie nie jest skonfigurowane w tej witrynie.");
+define("MSG_ZWTSITES", "Witryny współdzielące Twoje logowanie (sites <numer> przenosi Cię tam zalogowanego):");
+define("MSG_ZWTTHISSITE", "(ta witryna)");
+define("ERR_PROJECTEXISTS", "Masz już przestrzeń o nazwie '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Nie masz projektu o nazwie '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Ta przestrzeń jest tylko do odczytu.");
+define("ERR_ZWTHUBONLY", "Zaloguj się w witrynie głównej: %%HUB%%");
+define("ERR_ZWTINVALID", "To logowanie nie jest aktualne w żadnej powiązanej witrynie.");
+define("ERR_COMMANDLOCKED", "To polecenie nie jest dostępne w tej witrynie.");
+define("ERR_KEYINVALID", "Ten podpis nie został rozpoznany.");
+define("ERR_KEYSIGNATURE", "Podpis nie nadaje się do użycia; utwórz inny.");
+define("ERR_JSCONNECT", "Utracono bezpieczne połączenie; ponowne łączenie.");
+define("ERR_TERMSREQUIRED", "Zaakceptuj regulamin, aby się zarejestrować.");
+define("ERR_ZWTOFF", "Pojedyncze logowanie nie jest skonfigurowane w tej witrynie.");
 
 ?>

@@ -1,7 +1,8 @@
 <?php
+DEFINE('FILE_ERRORLOG', './cors-proxy.log'); // or '/var/log/cors-proxy.log'
+DEFINE('LOG_OUTPUT', 'FALSE');	// TRUE or FALSE
 DEFINE('MAXFILESIZE', 1024); 	// in kb
 DEFINE('MAXTIMEOUT', 120);	// timeout in seconds
-DEFINE('FILE_ERRORLOG', './cors-proxy.log'); // or '/var/log/cors-proxy.log'
 DEFINE('SSL_VERIFYPEER', false);	// SSL is insecure in many ways, use at your own risk
 
 $arrSourceWhitelist = array('cyborgshell.com', 'cyborgdesktop.com', 'localhost');
@@ -47,7 +48,10 @@ if ($strReferer)
     $objRefererParsed = parse_url($strReferer);
     if ((count($arrSourceWhitelist) > 0) && (!in_array($objRefererParsed['host'], $arrSourceWhitelist))) 
 	{
-        file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Permission Denied: " . $_SERVER['REMOTE_ADDR'] . " from " . $strReferer . "\n", FILE_APPEND | LOCK_EX);
+		if (LOG_OUTPUT == 'TRUE')
+		{
+			file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Permission Denied: " . $_SERVER['REMOTE_ADDR'] . " from " . $strReferer . "\n", FILE_APPEND | LOCK_EX);
+		}
         http_response_code(403);
         echo json_encode(array('error' => 'Permission Denied'));
         exit;
@@ -58,7 +62,10 @@ if ($strReferer)
 $objParsed = parse_url($strURL);
 if ((count($arrDestinationWhitelist) > 0) && (!in_array($objParsed['host'], $arrDestinationWhitelist))) 
 {
-    file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Host not allowed: " . $_SERVER['REMOTE_ADDR'] . " -> " . $strURL . "\n", FILE_APPEND | LOCK_EX);
+	if (LOG_OUTPUT == 'TRUE')
+	{
+		file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Host not allowed: " . $_SERVER['REMOTE_ADDR'] . " -> " . $strURL . "\n", FILE_APPEND | LOCK_EX);
+	}
     http_response_code(403);
     echo json_encode(array('error' => 'Host not allowed'));
     exit;
@@ -87,8 +94,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET')
     curl_setopt($objCurl, CURLOPT_POSTFIELDS, $rawBody);
 }
 
-file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Received Headers: " . print_r(getallheaders(), true) . "\n", FILE_APPEND | LOCK_EX);
-file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - JSON Request Body: " . $rawBody . "\n", FILE_APPEND | LOCK_EX);
+if (LOG_OUTPUT == 'TRUE')
+{
+	file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Received Headers: " . print_r(getallheaders(), true) . "\n", FILE_APPEND | LOCK_EX);
+	file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - JSON Request Body: " . $rawBody . "\n", FILE_APPEND | LOCK_EX);
+}
 
 // Forward headers (excluding problematic ones)
 $arrHeaders = array();
@@ -124,7 +134,10 @@ else
 
 // Extract bearer token from JSON body if present
 $objPayload = json_decode($rawBody, true);
-file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - JSON Request Received: " . print_r($objPayload, true) . "\n", FILE_APPEND | LOCK_EX);
+if (LOG_OUTPUT == 'TRUE')
+{
+	file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - JSON Request Received: " . print_r($objPayload, true) . "\n", FILE_APPEND | LOCK_EX);
+}
 
 $strBearer = null;
 if (is_array($objPayload)) 
@@ -137,7 +150,10 @@ if (is_array($objPayload))
     unset($objPayload['api_key']);
 }
 
-file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Extracted Bearer: " . ($strBearer ? 'FOUND' : 'NOT FOUND') . "\n", FILE_APPEND | LOCK_EX);
+if (LOG_OUTPUT == 'TRUE')
+{
+	file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Extracted Bearer: " . ($strBearer ? 'FOUND' : 'NOT FOUND') . "\n", FILE_APPEND | LOCK_EX);
+}
 
 // Remove any existing Authorization headers to prevent duplicates
 $arrHeaders = array_filter($arrHeaders, function($strHeader) {
@@ -158,7 +174,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' && is_array($objPayload))
 }
 
 curl_setopt($objCurl, CURLOPT_HTTPHEADER, $arrHeaders);
-file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Passed-on headers: " . print_r($arrHeaders, true) . "\n", FILE_APPEND | LOCK_EX);
+
+if (LOG_OUTPUT == 'TRUE')
+{
+	file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Passed-on headers: " . print_r($arrHeaders, true) . "\n", FILE_APPEND | LOCK_EX);
+}
 
 
 // Execute request
@@ -167,7 +187,10 @@ $strResponse = curl_exec($objCurl);
 // Check for cURL errors
 if (curl_error($objCurl)) 
 {
-    file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Curl error: " . curl_error($objCurl) . " for URL: " . $strURL . "\n", FILE_APPEND | LOCK_EX);
+	if (LOG_OUTPUT == 'TRUE')
+	{
+		file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Curl error: " . curl_error($objCurl) . " for URL: " . $strURL . "\n", FILE_APPEND | LOCK_EX);
+	}
     http_response_code(500);
     echo json_encode(array('error' => 'Request failed: ' . curl_error($objCurl)));
     curl_close($objCurl);
@@ -179,7 +202,10 @@ curl_close($objCurl);
 
 http_response_code($intHttpCode);
 
-file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Reponse: " . $strResponse . "\n", FILE_APPEND | LOCK_EX);
+if (LOG_OUTPUT == 'TRUE')
+{
+	file_put_contents(FILE_ERRORLOG, date('Y-m-d H:i:s') . " - Reponse: " . $strResponse . "\n", FILE_APPEND | LOCK_EX);
+}
 
 header('Content-Type: application/json; charset=utf-8');
 echo $strResponse;

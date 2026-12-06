@@ -1,0 +1,27 @@
+{
+	"assets": [
+		{"name": "config.js", "file": "inc-jsconfig.php", "type": "js", "stage": "connect"},
+		{"name": "js/assets.js", "file": "js{release}/assets.js", "type": "js", "stage": "connect"},
+		{"name": "js/trits.js", "file": "js{release}/trits.js", "type": "js", "stage": "connect", "when": ["jsconnect"]},
+		{"name": "js/zoscii.js", "file": "js{release}/zoscii.js", "type": "js", "stage": "connect", "when": ["jsconnect", "keylogin"]},
+		{"name": "js/jsconnect.js", "file": "js{release}/jsconnect.js", "type": "js", "stage": "connect", "when": ["jsconnect"]},
+		{"name": "css/cyborgBootstrap.css", "file": "css{release}/cyborgBootstrap.css", "type": "css", "stage": "page"},
+		{"name": "css/cyborgUI.css", "file": "css{release}/cyborgUI.css", "type": "css", "stage": "page"},
+		{"name": "css/shell.css", "file": "css{release}/shell.css", "type": "css", "stage": "page"},
+		{"name": "css/formRenderer.css", "file": "css{release}/formRenderer.css", "type": "css", "stage": "page"},
+		{"name": "css/listRenderer.css", "file": "css{release}/listRenderer.css", "type": "css", "stage": "page"},
+		{"name": "body.html", "file": "inc-body.php", "type": "html", "stage": "page"},
+		{"name": "3p/jquery-2.2.4.min.js", "file": "3p/jquery-2.2.4.min.js", "type": "js", "stage": "page"},
+		{"name": "js/cyborgUI.js", "file": "js{release}/cyborgUI{min}.js", "type": "js", "stage": "page"},
+		{"name": "js/lss.js", "file": "js{release}/lss{min}.js", "type": "js", "stage": "page", "when": ["keylogin"]},
+		{"name": "js/cyborgShell_API.js", "file": "js{release}/cyborgShell_API{min}.js", "type": "js", "stage": "page"},
+		{"name": "js/cyborgShell.js", "file": "js{release}/cyborgShell{min}.js", "type": "js", "stage": "page"},
+		{"name": "js/formRenderer.js", "file": "js{release}/formRenderer{min}.js", "type": "js", "stage": "page"},
+		{"name": "js/listRenderer.js", "file": "js{release}/listRenderer{min}.js", "type": "js", "stage": "page"},
+		{"name": "js/startup.js", "file": "js{release}/startup{min}.js", "type": "js", "stage": "page"},
+		{"name": "js/cyborgWiki.js", "file": "js{release}/cyborgWiki{min}.js", "type": "js", "stage": "ondemand", "cache": true},
+		{"name": "js/formRecord.js", "file": "js{release}/formRecord{min}.js", "type": "js", "stage": "ondemand", "cache": true},
+		{"name": "js/mapLayers.js", "file": "js{release}/mapLayers{min}.js", "type": "js", "stage": "ondemand", "cache": true},
+		{"name": "js/mapProviders.js", "file": "js{release}/mapProviders{min}.js", "type": "js", "stage": "ondemand", "cache": true}
+	]
+}

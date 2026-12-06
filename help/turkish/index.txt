@@ -34,6 +34,10 @@ help sharing
 
 	Paylaşım komutları hakkında yardım gösterir.
 
+help projects
+
+	Projeler hakkında yardım gösterir: klasör gibi, paylaşabileceğiniz kendi dosya alanlarınız.
+
 help about
 
 	Bu ürün hakkında bazı bilgiler gösterir.

@@ -13,6 +13,14 @@ newkey <keyname>
 
 	Crée un nouveau sharekey avec le nom de clé donné.
 	
+project <nom>
+
+	Crée un projet : un espace de fichiers à part, partagé avec vous immédiatement et listé dans vos espaces sous son nom. Utilisez 'space <nom>' pour y travailler, comme dans un dossier (le programme A dans un projet, le programme B dans un autre). Personne ne se connecte à un projet ; il vous appartient.
+
+projects
+
+	Liste les projets que vous avez créés.
+
 revoke <sharekey>
 
 	Retire le partage de votre espace de fichiers de l'utilisateur qui a fourni le sharekey.

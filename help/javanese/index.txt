@@ -34,6 +34,10 @@ help sharing
 
 	Menampilkan bantuan tentang perintah berbagi.
 
+help projects
+
+	Nampilake pitulung babagan proyek: papan berkas duweke panjenengan, kaya folder, sing bisa dienggo bareng.
+
 help about
 
 	Menampilkan informasi tentang produk ini.

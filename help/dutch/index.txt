@@ -34,6 +34,10 @@ help sharing
 
     Toont hulp over deelcommando's.
 
+help projects
+
+	Toont hulp bij projecten: eigen bestandsruimtes, als mappen, die je kunt delen.
+
 help about
 
     Toont wat informatie over dit product.

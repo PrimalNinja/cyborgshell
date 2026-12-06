@@ -16,3 +16,11 @@ reset
 startup
 
 	Exibe o texto de inicialização.
+
+terms
+
+	Mostra os termos e condições deste site, se os tiver. Registar-se é aceitá-los.
+
+app <key> <operation>
+
+	Executa uma operação do lado do servidor próprio de uma aplicação instalada (uma com app.php). Quais são as operações é assunto da aplicação; as suas janelas chamam isto por si.

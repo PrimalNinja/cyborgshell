@@ -34,6 +34,10 @@ help sharing
 
 	Shows help on sharing commands.
 
+help projects
+
+	Shows help on projects: file spaces of your own, like folders, that you can share.
+
 help about
 
 	Shows some information about this product.

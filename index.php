@@ -5,7 +5,12 @@ session_start();
 require_once('inc-env.php');
 require_once('inc-constants.php');
 require_once('inc-utils.php');
+require_once('inc-jsconnect.php');
 require_once('inc-initialisation.php');
+require_once('inc-zwt.php');
+require_once('inc-lockdown.php');
+require_once('inc-keylogin.php');
+require_once('inc-assets.php');
 
 if ((strlen($g_strCurrentLanguage) > 0) && (in_array($g_strCurrentLanguage, $g_arrValidLanguages)))
 {

@@ -17,7 +17,7 @@ function chatgpt(strPrompt_a)
 	function loadProviderSettings(strProvider_a, cb_a)
 	{
 		// Load provider-specific configs
-		api.loadLocalData(strProvider_a + '-apikey', function(strAPIKey_a)
+		api.getAPIKey(strProvider_a, function(strAPIKey_a)
 		{
 			api.loadLocalData(strProvider_a + '-endpoint', function(strEndpoint_a)
 			{
@@ -201,7 +201,7 @@ function chatgpt(strPrompt_a)
 			// }
 
 			var strResponse;
-			$.ajax(objFlavour).done(function(objResponse_a)
+			api.ajax(objFlavour).done(function(objResponse_a)
 			{
 				if (strFlavour.toLowerCase() === 'claude')
 				{

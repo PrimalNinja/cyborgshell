@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
 	Maken een nieuw gebruikersaccount aan. Opmerking: Dit logt u niet in op het nieuw aangemaakte account.
 	
+sites [<number>]
+
+	Toont de verwante sites die uw login delen, genummerd; sites <nummer> brengt u ingelogd naar die site. De login zit in de link zelf, niet in een cookie of iets dat vanzelf wordt verstuurd, en bestaat alleen zodat één login deze verwante sites dekt - er wordt niets gevolgd. Uitloggen op een ervan logt u op alle uit.
+	
 username [<username>]
 
 	Toont uw gebruikersnaam of stelt een nieuwe in.

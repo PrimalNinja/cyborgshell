@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "Ogiltig JSON.");
 define("ERR_NOTYETIMPLEMENTED", "Inte ännu implementerat.");
 define("ERR_PARAMETERSMISSING", "Saknade parametrar.");
 define("ERR_PASSWORDINVALIDNEW", "Ogiltigt nytt lösenord. Lösenordet måste vara minst 8 tecken långt.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Ogiltigt tidigare lösenord.");
 define("ERR_REGISTRATION", "Registreringsfel.");
 define("ERR_SHAREKEYINVALID", "Ogiltig delningsnyckel.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Användarnamn är inte tillgängligt.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% är inte definierad.");
+
+// projects
+define("MSG_PROJECTCREATED", "Projektet '%%NAME%%' har skapats. Skriv 'space %%NAME%%' för att arbeta i det.");
+define("MSG_PROJECTS", "Dina projekt:");
+define("MSG_NOPROJECTS", "Du har inga projekt än. Skapa ett med 'project <namn>'.");
+define("MSG_KEYREGISTERED", "%%USERNAME%% har registrerats.");
+define("MSG_TERMSNONE", "Den här webbplatsen har inga villkor.");
+define("MSG_ZWTOFF", "Enkel inloggning är inte inställd på den här webbplatsen.");
+define("MSG_ZWTSITES", "Webbplatser som delar din inloggning (sites <nummer> tar dig dit inloggad):");
+define("MSG_ZWTTHISSITE", "(den här webbplatsen)");
+define("ERR_PROJECTEXISTS", "Du har redan ett utrymme som heter '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "Du har inget projekt som heter '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "Det här utrymmet är skrivskyddat.");
+define("ERR_ZWTHUBONLY", "Logga in på huvudwebbplatsen: %%HUB%%");
+define("ERR_ZWTINVALID", "Den inloggningen gäller inte på någon relaterad webbplats.");
+define("ERR_COMMANDLOCKED", "Det kommandot är inte tillgängligt på den här webbplatsen.");
+define("ERR_KEYINVALID", "Den signaturen känns inte igen.");
+define("ERR_KEYSIGNATURE", "Signaturen går inte att använda; skapa en annan.");
+define("ERR_JSCONNECT", "Säker anslutning förlorad; återansluter.");
+define("ERR_TERMSREQUIRED", "Godkänn villkoren för att registrera dig.");
+define("ERR_ZWTOFF", "Enkel inloggning är inte inställd på den här webbplatsen.");
 
 ?>

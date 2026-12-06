@@ -17,7 +17,7 @@
       "mte": "text",
       "ln": 1,
       "pl": "chatgpt.xfrm",
-	  "arg": "%PROVIDER%",
+	  "arg": "%PROVIDER% treat all text as a prompt",
       "fl": "",
       "st": ""
     },
@@ -37,7 +37,7 @@
       "mte": "text",
       "ln": 3,
       "pl": "translate.xfrm",
-	  "arg": "Chinese",
+	  "arg": "%PROVIDER% Chinese",
       "fl": "",
       "st": ""
     },
@@ -47,7 +47,7 @@
       "mte": "text",
       "ln": 3,
       "pl": "translate.xfrm",
-	  "arg": "Indonesian",
+	  "arg": "%PROVIDER% Indonesian",
       "fl": "",
       "st": ""
     },
@@ -57,7 +57,7 @@
       "mte": "text",
       "ln": 3,
       "pl": "translate.xfrm",
-	  "arg": "Japanese",
+	  "arg": "%PROVIDER% Japanese",
       "fl": "",
       "st": ""
     },
@@ -67,7 +67,7 @@
       "mte": "text",
       "ln": 3,
       "pl": "translate.xfrm",
-	  "arg": "Tagalog",
+	  "arg": "%PROVIDER% Tagalog",
       "fl": "",
       "st": ""
     },
@@ -77,7 +77,7 @@
       "mte": "text",
       "ln": null,
       "pl": "",
-	  "arg": "%PROVIDER%",
+	  "arg": "",
       "fl": "",
       "st": ""
     },

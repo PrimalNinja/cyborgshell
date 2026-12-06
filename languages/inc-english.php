@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "Invalid JSON.");
 define("ERR_NOTYETIMPLEMENTED", "Not yet implemented.");
 define("ERR_PARAMETERSMISSING", "Missing parameters.");
 define("ERR_PASSWORDINVALIDNEW", "Invalid new password. Password must be at least 8 characters long.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "Invalid previous password.");
 define("ERR_REGISTRATION", "Registration error.");
 define("ERR_SHAREKEYINVALID", "Invalid share key.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "Username unavailable.");
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% is not defined.");
+
+// projects
+define("MSG_PROJECTCREATED", "Project '%%NAME%%' created. Type 'space %%NAME%%' to work in it.");
+define("MSG_PROJECTS", "Your projects:");
+define("MSG_NOPROJECTS", "You have no projects yet. Create one with 'project <name>'.");
+define("MSG_KEYREGISTERED", "Registered %%USERNAME%%.");
+define("MSG_TERMSNONE", "This site has no terms and conditions.");
+define("MSG_ZWTOFF", "Single login is not set up on this site.");
+define("MSG_ZWTSITES", "Sites sharing your login (sites <number> takes you there, logged in):");
+define("MSG_ZWTTHISSITE", "(this site)");
+define("ERR_PROJECTEXISTS", "You already have a space called '%%NAME%%'.");
+define("ERR_NOSUCHPROJECT", "You have no project called '%%NAME%%'.");
+define("ERR_SPACEREADONLY", "This space is read-only.");
+define("ERR_ZWTHUBONLY", "Log in at the hub: %%HUB%%");
+define("ERR_ZWTINVALID", "That login is not current on any related site.");
+define("ERR_COMMANDLOCKED", "That command is not available on this site.");
+define("ERR_KEYINVALID", "That signature is not recognised.");
+define("ERR_KEYSIGNATURE", "The signature is not usable; create another.");
+define("ERR_JSCONNECT", "Secure connection lost; reconnecting.");
+define("ERR_TERMSREQUIRED", "Accept the terms and conditions to sign up.");
+define("ERR_ZWTOFF", "Single login is not set up on this site.");
 
 ?>

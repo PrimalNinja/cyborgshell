@@ -16,3 +16,11 @@ reset
 startup
 
 	Displays the startup text.
+
+terms
+
+	naDev mIw 'agh, tu'lu'chugh. bIghojDI' bIlaj.
+
+app <key> <operation>
+
+	Daq 'ochbogh mIw'e' lo'lu'bogh De'wI' (app.php ghajbogh) ta' yIqet. mIw mu'mey 'oH De'wI' Qu''e'; SoHvaD ta' Qorwaghmeyvam.

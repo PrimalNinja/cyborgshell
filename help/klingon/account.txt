@@ -45,6 +45,10 @@ register <username> <password> [<alias>]
 
 	Creates a new user account. Note: This does not log you into the newly created account.
 	
+sites [<number>]
+
+	Daq bIlo'bogh 'el cha', mI' lugh; sites <mI'> pa' Daghom bI'elpu'. lo'wI' 'el qeng, cookie ghobe', pagh ngeH. wa' 'el Hoch Daq lo' - pagh tlha'. wa'vo' bImejDI' Hochvo' bImej.
+	
 username [<username>]
 
 	Shows your username or sets a new one.

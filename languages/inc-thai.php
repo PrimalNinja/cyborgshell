@@ -51,6 +51,7 @@ define("ERR_JSONINVALID", "JSON ไม่ถูกต้อง.");
 define("ERR_NOTYETIMPLEMENTED", "ยังไม่ได้ดำเนินการ.");
 define("ERR_PARAMETERSMISSING", "ขาดพารามิเตอร์.");
 define("ERR_PASSWORDINVALIDNEW", "รหัสผ่านใหม่ไม่ถูกต้อง. รหัสผ่านต้องมีความยาวอย่างน้อย 8 ตัวอักษร.");
+define("ERR_PASSWORDSOFF", "Passwords are not used on this install: the login is the user name alone.");
 define("ERR_PASSWORDINVALIDPREVIOUS", "รหัสผ่านก่อนหน้านี้ไม่ถูกต้อง.");
 define("ERR_REGISTRATION", "เกิดข้อผิดพลาดในการลงทะเบียน.");
 define("ERR_SHAREKEYINVALID", "คีย์แชร์ไม่ถูกต้อง.");
@@ -61,5 +62,26 @@ define("ERR_USERNAMEUNAVAILABLE", "ชื่อผู้ใช้ไม่สา
 
 // errors with placeholders / fragments
 define("ERR_COMMANDNOTDEFINED", "%%COMMAND%% ไม่ได้ถูกกำหนด.");
+
+// projects
+define("MSG_PROJECTCREATED", "สร้างโปรเจกต์ '%%NAME%%' แล้ว พิมพ์ 'space %%NAME%%' เพื่อทำงานในโปรเจกต์นั้น");
+define("MSG_PROJECTS", "โปรเจกต์ของคุณ:");
+define("MSG_NOPROJECTS", "คุณยังไม่มีโปรเจกต์ สร้างได้ด้วย 'project <ชื่อ>'");
+define("MSG_KEYREGISTERED", "ลงทะเบียน %%USERNAME%% แล้ว");
+define("MSG_TERMSNONE", "ไซต์นี้ไม่มีข้อกำหนดและเงื่อนไข");
+define("MSG_ZWTOFF", "ไม่ได้ตั้งค่าการเข้าสู่ระบบครั้งเดียวในไซต์นี้");
+define("MSG_ZWTSITES", "ไซต์ที่ใช้การเข้าสู่ระบบของคุณร่วมกัน (sites <หมายเลข> พาคุณไปที่นั่นโดยเข้าสู่ระบบแล้ว):");
+define("MSG_ZWTTHISSITE", "(ไซต์นี้)");
+define("ERR_PROJECTEXISTS", "คุณมีพื้นที่ชื่อ '%%NAME%%' อยู่แล้ว");
+define("ERR_NOSUCHPROJECT", "คุณไม่มีโปรเจกต์ชื่อ '%%NAME%%'");
+define("ERR_SPACEREADONLY", "พื้นที่นี้อ่านได้อย่างเดียว");
+define("ERR_ZWTHUBONLY", "เข้าสู่ระบบที่ไซต์ศูนย์กลาง: %%HUB%%");
+define("ERR_ZWTINVALID", "การเข้าสู่ระบบนั้นไม่ได้ใช้งานอยู่ในไซต์ที่เกี่ยวข้องใด ๆ");
+define("ERR_COMMANDLOCKED", "คำสั่งนี้ไม่สามารถใช้ได้บนไซต์นี้");
+define("ERR_KEYINVALID", "ไม่รู้จักลายเซ็นนั้น");
+define("ERR_KEYSIGNATURE", "ลายเซ็นใช้ไม่ได้ กรุณาสร้างใหม่");
+define("ERR_JSCONNECT", "การเชื่อมต่อที่ปลอดภัยขาดหาย กำลังเชื่อมต่อใหม่");
+define("ERR_TERMSREQUIRED", "ยอมรับข้อกำหนดและเงื่อนไขเพื่อสมัคร");
+define("ERR_ZWTOFF", "ไม่ได้ตั้งค่าการเข้าสู่ระบบครั้งเดียวในไซต์นี้");
 
 ?>

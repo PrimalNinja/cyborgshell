@@ -2,6 +2,110 @@
 
 **RELEASE CANDIDATE 12**
 
+## 6th December 2026
+
+### Fixes
+- The status line at the bottom of the terminal sits under its rule again (the title bar had lost its padding)
+- The scripts pass JavaScript Lint again: a branch that is meant to be empty calls doNothing()
+
+### ZOSCII
+- Decoders never refuse: every address is used as read and wraps round the ROM
+- Whether a decode is right is the scheme's integrity step's job, not the decoder's
+
+## 4th December 2026
+
+### Without Bootstrap and jQuery UI
+- The page no longer loads Bootstrap, jQuery UI or its rotatable
+- css/cyborgBootstrap.css and js/cyborgUI.js (with css/cyborgUI.css) take their place under the same class and call names
+- jQuery itself stays
+
+## 3rd December 2026
+
+### Assets Through The Entry Point
+- The page the server gives is a stub; scripts, style sheets and the body are fetched by name from index.php
+- The list is system/assets.json (stages: connect, page, ondemand)
+- New commands:
+
+```bash
+fetchassets - Lists the page's assets
+fetchasset <name> - Fetches one asset
+```
+
+### Delivery And Bundles
+- ASSETDELIVERY in inc-env.php: SEALED, PLAIN or STATIC
+- BUNDLED in inc-env.php: TRUE serves js/bundle.js, 3p/bundle3p.js and css/bundle.css (system/assets-bundled.json)
+- An asset marked "cache": true is kept while the page is open and not asked for twice
+
+### Switches
+- The on / off switches are now in inc-env.php: JSCONNECT, JSCONNECTREQUIRED, KEYLOGIN, ASSETDELIVERY, BUNDLED
+- The JSON files in system/ keep only details and lists
+
+### User Data Folder
+- New u: volume: home-data/<user>, beside home, for what applications keep for the logged-in user
+- Works with load, save, del, dir and filelist for one command, like c: and d:
+
+```bash
+load u:youtube-library.json
+```
+
+### Toolbars
+- A toolbar is one row; the buttons that do not fit go under a More button
+- api.toolbarFit(formID) fits every toolbar in a form
+
+## 30th November 2026
+
+### Sealed Connection (jsconnect)
+- JSCONNECT in inc-env.php: the page exchanges keys, then every command and reply is sealed under a session ROM
+- JSCONNECTREQUIRED refuses any request that is not sealed
+- The spec is docs/JSCONNECT.md
+
+### Key Login
+- KEYLOGIN in inc-env.php: a gated site's members log in with two pictures of their own in place of a password
+- The server is sent only a signature; the pictures never leave the browser
+- New commands: keyregister, keylogin, keyverify
+- The description is docs/KEYLOGIN.md
+
+## 29th November 2026
+
+### Locking A Site Down
+- system/lockdown.json narrows a hosted shell without touching the code
+- commands - the only commands anyone but a maintainer may run
+- autorun - every login runs it
+- gate - a login / sign-up panel over the terminal until logged in
+- terms - a terms file shown at sign-up; the terms command shows it
+
+### Application Server Side
+- An installed application may have a server side of its own (<key>/app.php)
+- New command:
+
+```bash
+app <key> <operation> [p3] [r]
+```
+
+## 24th November 2026
+
+### Single Login Across Related Sites (ZWT)
+- A login on one CyborgShell site is a login on every related site, with no third party
+- logout revokes it everywhere
+- Setup is system/zwt/zwt.json (docs/zwt.json.example)
+- New commands:
+
+```bash
+sites - Lists the related sites, numbered
+sites <n> - Goes to that site, logged in
+```
+
+## November 2026
+
+### Google Drive Space
+- Google Drive as the current space: dir, load, save, type, era, rename and run work on My Drive/CyborgShell
+- Sign-in is Google's own in the browser; set GOOGLE_CLIENT_ID in inc-env.php
+
+```bash
+space google
+cd google
+```
+
 ## 28th November 2025
 
 ### Langues:
@@ -299,7 +403,7 @@ is the port of the UNINTELLIGENCE codecs it needs (wire-compatible with the nuge
 
 Setup, per site: `system/zwt/zwt.json` (absent = the feature is off; `docs/zwt.json.example` shows it) with the
 site's own URL, the list of all related sites, the hub (optional), the two schemes as Saturn publishes them (`SCHEMEDETAILS__GUID`,
-`SCHEMEDETAILS__NAME`, `STEPS[{ ENCODING, ROMS, POSITIONS, TANGO, INTEGRITY }]` (POSITIONS: where in its key file each ROM starts, 0 to 99 - `docs/KEYLOGIN.md`); the token scheme's last step BRICS) and the
+`SCHEMEDETAILS__NAME`, `STEPS[{ ENCODING, ROMS, POSITIONS, TANGO, INTEGRITY }]` (POSITIONS: where in its key file each ROM starts, 0 to 100 - `docs/KEYLOGIN.md`); the token scheme's last step BRICS) and the
 ROM files under `system/zwt/roms/`. Sessions are one file per guid in `system/zwt/sessions/`. The same ROMs and
 schemes on every related site; the intersite scheme never leaves the servers. Help: `help account` (sites).
 Tests: `tests/test-zwt.php` (three sites in-process, 38 checks), `tests/test-zwt-sites.php` (a hub and a spoke, two
@@ -322,34 +426,34 @@ comes up; `settings`: desktop settings defaults such as a background image). The
 An installed application may have a server side of its own: `app <key> <operation> [p3] [r]` runs
 `<key>Command($op, $p3, $r, $content)` from `<key>/app.php` in the application space (`cmdApp`); the reply is the
 shell's shape. The page reaches it with `api.serverCommand(commandLine, content, cb)` (also on the desktop's api). The
-Forum bundle (../forum) is the first use of both: its boards, posts, messages and attachments are its own app.php;
-the site is a locked shell with the Forum window opened at the start.
+Forum (the cyborgforums product: a copy of this shell with `forum/` at its root) is the first use of both: its boards,
+posts, messages and attachments are its own app.php; the site is a locked shell with the Forum window opened at the start.
 
 Messages: ERR_COMMANDLOCKED, ERR_TERMSREQUIRED, MSG_TERMSNONE in all 31 languages; help general (terms, app). Tests:
 `tests/test-lockdown.php` (14); the Forum's tests cover the gate and the launcher under the lockdown end to end.
 
 ## jsconnect - the sealed connection (November 2026)
 
-`system/jsconnect.json` (absent = off; `docs/jsconnect.json.example`; the spec is `docs/JSCONNECT.md`) makes the page's
+`JSCONNECT` in `inc-env.php` (its details in `system/jsconnect.json`, `docs/jsconnect.json.example`; the spec is `docs/JSCONNECT.md`) makes the page's
 traffic private end to end whatever carries it: the page runs a Diffie-Hellman handshake in trits (`js/trits.js`;
 four exchanges in the 2048-bit group of RFC 3526), XORs the shared secrets into a micro ROM, receives a 128 KB session
 ROM under microBRICS (`js/zoscii.js`, the codecs of `inc-zoscii.php` on the page), and from then on every request is
 the command `s` carrying BRICS of the real request under that ROM and every reply comes back the same way
-(`js/jsconnect.js`, `inc-jsconnect.php`, `inc-trits.php` - gmp, else bcmath, else trits in PHP). `required` refuses any
+(`js/jsconnect.js`, `inc-jsconnect.php`, `inc-trits.php` - gmp, else bcmath, else trits in PHP). `JSCONNECTREQUIRED` refuses any
 plain POST but the handshake. The page shows "Securing the connection..." for a few seconds on its first load; every
-load of the page handshakes (the session is in the page's memory only, never in the browser's storage). Message ERR_JSCONNECT in all 31 languages. Tests: `tests/test-jsconnect.js` (28,
+load of the page handshakes (the session is in the page's memory only, never in the browser's storage). Message ERR_JSCONNECT in all 31 languages. Tests: `tests/test-jsconnect.js` (36,
 the page's scripts against a live server with the wire checked for plaintext), `tests/test-trits.php` (8).
 
 ## The key login - a signature in place of a password (November 2026)
 
-`system/keylogin.json` (absent = off; `docs/keylogin.json.example`; the description is `docs/KEYLOGIN.md`) changes a
+`KEYLOGIN` in `inc-env.php` (its details in `system/keylogin.json`, `docs/keylogin.json.example`; the description is `docs/KEYLOGIN.md`) changes a
 gated site's login: the gate takes two pictures of the member's own, which open the login the browser keeps under
 them (`js/lss.js`: rolling hash + microBRICS + BRICS), and the server is sent only the signature kept with it -
 `keyregister`, `keylogin`, `keyverify` (`inc-keylogin.php`). Signatures are kept and checked through a key store of
 two functions, `keystoreStore` and `keystoreVerify` (`inc-keystore.php`), for now a stub on the same server and later
 the key validation server. `passwordlogin` leaves the `login` command for accounts that have a password; `register`
 by password is refused while the key login is on. What a login grants is now `cmdLoginGrant`, shared by both ways in.
-Messages ERR_KEYINVALID, ERR_KEYSIGNATURE, MSG_KEYREGISTERED in all 31 languages. Tests: `tests/test-keylogin.js` (33).
+Messages ERR_KEYINVALID, ERR_KEYSIGNATURE, MSG_KEYREGISTERED in all 31 languages. Tests: `tests/test-keylogin.js` (76).
 
 ## Assets through the entry point (December 2026)
 
@@ -366,7 +470,7 @@ same single entry point the commands use, by name. Nothing is loaded by address.
   `page` is fetched after it, sealed where the site seals, and put in the page in order; `ondemand` is fetched when
   something asks for it.
 - Commands: `fetchassets` (the list: name, type, stage, and whether the site seals) and `fetchasset <name>` (one
-  asset; metadata `type` and `encoding`). Where jsconnect is `required`, only the connect stage is served in the clear.
+  asset; metadata `type` and `encoding`). Where `JSCONNECTREQUIRED` is `TRUE`, only the connect stage is served in the clear.
   A name the list does not have is refused - a path is not a name.
 - The stub's line changes to "Fetching assets... n/m name" and goes when the page is complete.
 - A style sheet's `url(...)` files are carried inside it (data URIs). A script a form asks jQuery for by address
@@ -388,17 +492,17 @@ same single entry point the commands use, by name. Nothing is loaded by address.
   AWAF's createbundles does: `inc-deletebundle.bat`, `inc-appendbundle.bat`) into `js/bundle.js` (in-house script as
   written), `js/bundle.min.js` (the same minified - `MINIFIED` in `inc-env.php` still chooses), `3p/bundle3p.js`
   (third-party script: jQuery) and `css/bundle.css`. The connection's own scripts are not bundled. To serve
-  them, copy `docs/assets-bundled.json.example` over `system/assets.json`: four page requests where there were fourteen.
-- Delivery: `"delivery"` at the top of `system/assets.json` - `sealed` (the default: the stub, every page asset
-  through the web service under the session), `plain` (the stub, every asset through the web service by name but
-  never sealed) or `static` (the ordinary page: script and style tags built from the same list, the files by address
+  them, set `BUNDLED` to `TRUE` in `inc-env.php` (the list is then `system/assets-bundled.json`): four page requests where there were fourteen.
+- Delivery: `ASSETDELIVERY` in `inc-env.php` - `SEALED` (the default: the stub, every page asset
+  through the web service under the session), `PLAIN` (the stub, every asset through the web service by name but
+  never sealed) or `STATIC` (the ordinary page: script and style tags built from the same list, the files by address
   and cached by the browser; `RELEASEDIRSUFFIX` renames the folders per release). Commands and data are sealed the
   same in all three. Measured here, sealed shell, to a ready terminal: sealed about 17 s, plain about 4.5 s, static
   under 1 s to the page plus the exchange (about 3.5 s) before the first command.
-- Tests: `tests/test-assets.js` (36).
-- The shell ships with `system/jsconnect.json` on (`enabled` true, `required` false): the page boots as the forum's does -
-  the exchange, then everything sealed - while callers that do not seal (shell.exe, the node client, API callers) are
-  still answered. Delete the file for the shell as it always was; set `required` true to refuse the callers that do not seal.
+- Tests: `tests/test-assets.js` (38).
+- With `JSCONNECT` `TRUE` and `JSCONNECTREQUIRED` `FALSE` the page boots as the forum's does - the exchange, then
+  everything sealed - while callers that do not seal (shell.exe, the node client, API callers) are still answered.
+  `JSCONNECT` `FALSE` is the shell as it always was; `JSCONNECTREQUIRED` `TRUE` refuses the callers that do not seal.
 
 ## The user's data folder - `home-data/<user>`, the `u:` volume (December 2026)
 
@@ -528,5 +632,17 @@ The on / off switches are in `inc-env.php`, with the server's other settings:
 
 The JSON files in `system/` keep only details and lists: `jsconnect.json` (material folder, exchanges, session life),
 `keylogin.json` (signature size, whether password login stays), `assets.json` / `assets-bundled.json` (the lists),
-`lockdown.json`, `zwt.json`. Where anything below says a JSON file's `enabled`, `required` or `delivery`, or "absent =
-off", read the switch above.
+`lockdown.json`, `zwt.json`. The last two have no switch: each is on when its file is there and off when it is not.
+
+## Lint, the title bar, decoders (6 December 2026)
+
+- JavaScript Lint: a branch that is meant to be empty calls `doNothing()`, a top-level function in
+  `js/cyborgShell_API.js` (the shell's forms and the desktop's reach it; `js/formRenderer.js` keeps its own). The
+  chained `.replace` calls in `js/cyborgWiki.js` are on one line. What the lint still reports is its "regular
+  expressions should be preceded by..." warning, which stays.
+- The stub (`inc-html.php`) puts the page's body in front of its own script, so the title bar is the body's first
+  element once the stub's line has gone and `css/shell.css` pads it (`body > div:first-child`); the status text at
+  the bottom sits under its line again. `tests/test-assets.js` checks it.
+- ZOSCII decoders never refuse (`inc-zoscii.php`, `js/zoscii.js`): every address is used as read and wraps round the
+  ROM, a block takes what is there, a position above 100 wraps round the key file; the only null is no ROM or no key
+  file. What says whether a decode is right is the scheme's integrity step, not the decoder (`docs/KEYLOGIN.md`).

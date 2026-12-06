@@ -1,6 +1,109 @@
 CyborgShell Release Notes - RELEASE CANDIDATE 12
 
 ================================================================================
+6th December 2026
+================================================================================
+
+Fixes:
+- The status line at the bottom of the terminal sits under its rule again (the title bar had lost its padding)
+- The scripts pass JavaScript Lint again: a branch that is meant to be empty calls doNothing()
+
+ZOSCII:
+- Decoders never refuse: every address is used as read and wraps round the ROM
+- Whether a decode is right is the scheme's integrity step's job, not the decoder's
+
+================================================================================
+4th December 2026
+================================================================================
+
+Without Bootstrap and jQuery UI:
+- The page no longer loads Bootstrap, jQuery UI or its rotatable
+- css/cyborgBootstrap.css and js/cyborgUI.js (with css/cyborgUI.css) take their place under the same class and call names
+- jQuery itself stays
+
+================================================================================
+3rd December 2026
+================================================================================
+
+Assets Through The Entry Point:
+- The page the server gives is a stub; scripts, style sheets and the body are fetched by name from index.php
+- The list is system/assets.json (stages: connect, page, ondemand)
+- New commands:
+  fetchassets - Lists the page's assets
+  fetchasset <name> - Fetches one asset
+
+Delivery And Bundles:
+- ASSETDELIVERY in inc-env.php: SEALED, PLAIN or STATIC
+- BUNDLED in inc-env.php: TRUE serves js/bundle.js, 3p/bundle3p.js and css/bundle.css (system/assets-bundled.json)
+- An asset marked "cache": true is kept while the page is open and not asked for twice
+
+Switches:
+- The on / off switches are now in inc-env.php: JSCONNECT, JSCONNECTREQUIRED, KEYLOGIN, ASSETDELIVERY, BUNDLED
+- The JSON files in system/ keep only details and lists
+
+User Data Folder:
+- New u: volume: home-data/<user>, beside home, for what applications keep for the logged-in user
+- Works with load, save, del, dir and filelist for one command, like c: and d:
+  load u:youtube-library.json
+
+Toolbars:
+- A toolbar is one row; the buttons that do not fit go under a More button
+- api.toolbarFit(formID) fits every toolbar in a form
+
+================================================================================
+30th November 2026
+================================================================================
+
+Sealed Connection (jsconnect):
+- JSCONNECT in inc-env.php: the page exchanges keys, then every command and reply is sealed under a session ROM
+- JSCONNECTREQUIRED refuses any request that is not sealed
+- The spec is docs/JSCONNECT.md
+
+Key Login:
+- KEYLOGIN in inc-env.php: a gated site's members log in with two pictures of their own in place of a password
+- The server is sent only a signature; the pictures never leave the browser
+- New commands: keyregister, keylogin, keyverify
+- The description is docs/KEYLOGIN.md
+
+================================================================================
+29th November 2026
+================================================================================
+
+Locking A Site Down:
+- system/lockdown.json narrows a hosted shell without touching the code
+- commands - the only commands anyone but a maintainer may run
+- autorun - every login runs it
+- gate - a login / sign-up panel over the terminal until logged in
+- terms - a terms file shown at sign-up; the terms command shows it
+
+Application Server Side:
+- An installed application may have a server side of its own (<key>/app.php)
+- New command:
+  app <key> <operation> [p3] [r]
+
+================================================================================
+24th November 2026
+================================================================================
+
+Single Login Across Related Sites (ZWT):
+- A login on one CyborgShell site is a login on every related site, with no third party
+- logout revokes it everywhere
+- Setup is system/zwt/zwt.json (docs/zwt.json.example)
+- New commands:
+  sites - Lists the related sites, numbered
+  sites <n> - Goes to that site, logged in
+
+================================================================================
+November 2026
+================================================================================
+
+Google Drive Space:
+- Google Drive as the current space: dir, load, save, type, era, rename and run work on My Drive/CyborgShell
+- Sign-in is Google's own in the browser; set GOOGLE_CLIENT_ID in inc-env.php
+  space google
+  cd google
+
+================================================================================
 28th November 2025
 ================================================================================
 

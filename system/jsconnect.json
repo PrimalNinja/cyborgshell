@@ -1,5 +1,6 @@
 {
 	"material": "system/jsconnect/material",
-	"exchanges": 4,
+	"exchanges": 64,
+	"groupbytes": 32,
 	"ttl": 86400
 }

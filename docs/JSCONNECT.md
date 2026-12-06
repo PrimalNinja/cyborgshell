@@ -74,9 +74,9 @@ script.
 
 ## The handshake
 
-The group is the 2048-bit MODP group of RFC 3526 (group 14), g = 2. Each side's private exponent is 256 random bits
+The group is as the configuration's `groupbytes` says; as shipped the 2048-bit MODP group of RFC 3526 (group 14), g = 2. Each side's private exponent is 256 random bits
 (the page: 32 trit bytes, 160 trits, ~253 bits; the server: 32 bytes). There are N exchanges per handshake (N = 4 by
-default, `exchanges` in the configuration, 1..8).
+default, `exchanges` in the configuration, 1..256).
 
 1. The page draws N private values a₁..aN and sends `jsconnect` with `{"publics": [hex(2^a₁ mod p), ...]}`.
 2. The server checks each public value is in the group and not 1 or p-1, draws its own b₁..bN, computes the N shared
@@ -158,6 +158,7 @@ command inside a sealed request is checked against the lockdown like any other.
   "required": true,
   "material": "system/jsconnect/material",
   "exchanges": 4,
+  "groupbytes": 256,
   "ttl": 86400
 }
 ```
@@ -167,11 +168,16 @@ command inside a sealed request is checked against the lockdown like any other.
   (a transition setting; shell.exe and other API callers that do not seal keep working).
 * `material` - a folder under the install whose files skew the session ROM. Absent or empty, the system's random
   bytes alone (which is already uniform; the material is belt and braces against a weak system generator).
-* `exchanges` - Diffie-Hellman exchanges per handshake, 1..8.
+* `exchanges` - Diffie-Hellman exchanges per handshake, 1..256.
+* `groupbytes` - the size of the group each exchange is in, in bytes: 32, 64, 128, 256, 384 or 512 (256, 512, 1024,
+  2048, 3072 or 4096 bits). Absent, or a size not in the list: 256. The micro ROM is `exchanges` x `groupbytes` bytes.
+  The primes are `jsconnectGroupPrimes()` in `inc-jsconnect.php` and `JSCONNECT_GROUP_PRIMES` in `js/jsconnect.js`
+  (the same list): 128 to 512 are the RFC 2409 / RFC 3526 groups, 32 and 64 the same form at that size. A group's
+  size is what an exchange's strength rests on; many small exchanges only add where they travel by different routes.
 * `ttl` - seconds a session is served for after its handshake. Sessions are files in
   `system/jsconnect/sessions/`; the folder is made on first use and must be writable.
 
-The page reads `g_objCyborgShellConfig.jsconnect` (`enabled`, `exchanges`) from `inc-jsconfig.php`.
+The page reads `g_objCyborgShellConfig.jsconnect` (`enabled`, `exchanges`, `groupbytes`) from `inc-jsconfig.php`.
 
 ## Using it from your own page
 

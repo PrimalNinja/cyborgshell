@@ -1,7 +1,8 @@
 <?php
 // inc-jsconnect.php - jsconnect: the page's connection to this server sealed end to end, whatever carries it (http or
-// https). The first thing the page does is a Diffie-Hellman handshake (4 exchanges in the 2048-bit MODP group of RFC
-// 3526, g = 2); the 4 shared secrets interleaved byte by byte are a 1024-byte micro ROM; under that micro ROM (microBRICS2, rolling
+// https). The first thing the page does is a Diffie-Hellman handshake (as shipped 4 exchanges in the 2048-bit MODP group
+// of RFC 3526, g = 2 - how many and in which group are the settings' "exchanges" and "groupbytes"); the shared secrets
+// interleaved byte by byte are the micro ROM (1024 bytes for 4 of 256); under that micro ROM (microBRICS2, rolling
 // hash) the server hands the page a 128 KB session ROM - its material folder's bytes XOR the system's random bytes -
 // and from then on every request and every response is BRICS under the session ROM. The page's side is js/jsconnect.js
 // (with js/trits.js and js/zoscii.js); the arithmetic here is inc-trits.php, the codecs inc-zoscii.php. The spec is
@@ -12,7 +13,9 @@
 //   {
 //     "material": "system/jsconnect/material",   a folder (under the install) whose files' bytes skew the session ROM;
 //                                        absent or empty = the system's random bytes alone
-//     "exchanges": 4,                    Diffie-Hellman exchanges per handshake (1..8)
+//     "exchanges": 4,                    Diffie-Hellman exchanges per handshake (1..256)
+//     "groupbytes": 256,                 the size of the group each exchange is in, in bytes: 32, 64, 128, 256, 384 or 512
+//                                        (256, 512, 1024, 2048, 3072 or 4096 bits - jsconnectGroupPrimes)
 //     "ttl": 86400                       seconds a session is served for after its handshake
 //   }
 //
@@ -27,9 +30,9 @@
 require_once('inc-trits.php');
 require_once('inc-zoscii.php');
 
-define("JSCONNECT_GROUP_PRIME", "ffffffffffffffffc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22514a08798e3404ddef9519b3cd3a431b302b0a6df25f14374fe1356d6d51c245e485b576625e7ec6f44c42e9a637ed6b0bff5cb6f406b7edee386bfb5a899fa5ae9f24117c4b1fe649286651ece45b3dc2007cb8a163bf0598da48361c55d39a69163fa8fd24cf5f83655d23dca3ad961c62f356208552bb9ed529077096966d670c354e4abc9804f1746c08ca18217c32905e462e36ce3be39e772c180e86039b2783a2ec07a28fb5c55df06f4c52c9de2bcbf6955817183995497cea956ae515d2261898fa051015728e5a8aacaa68ffffffffffffffff");
 define("JSCONNECT_GROUP_GENERATOR", "2");
-define("JSCONNECT_GROUP_BYTES", 256);			// the prime's size: a shared secret is written as this many bytes
+define("JSCONNECT_GROUP_BYTES_DEFAULT", 256);	// the group used when the settings name none (or one that is not in jsconnectGroupPrimes)
+define("JSCONNECT_EXCHANGES_MAX", 256);			// the most exchanges a handshake may be set to
 define("JSCONNECT_PRIVATE_BYTES", 32);			// a private exponent: 256 random bits (the group's strength is 112)
 define("JSCONNECT_ROM_BYTES", 131072);			// the session ROM
 define("JSCONNECT_SEQ_WINDOW", 64);				// sequence numbers remembered against replay
@@ -49,14 +52,15 @@ function jsconnectConfig()
 	if ($g_objJsconnectConfig === null)
 	{
 		// on or off, and whether required, are inc-env.php's (JSCONNECT, JSCONNECTREQUIRED); the details are the file's, with these when it is absent
-		$g_objJsconnectConfig = array('enabled' => (defined('JSCONNECT') && (JSCONNECT == "TRUE")), 'required' => (defined('JSCONNECT') && (JSCONNECT == "TRUE") && defined('JSCONNECTREQUIRED') && (JSCONNECTREQUIRED == "TRUE")), 'material' => 'system/jsconnect/material', 'exchanges' => 4, 'ttl' => 86400);
+		$g_objJsconnectConfig = array('groupbytes' => JSCONNECT_GROUP_BYTES_DEFAULT, 'enabled' => (defined('JSCONNECT') && (JSCONNECT == "TRUE")), 'required' => (defined('JSCONNECT') && (JSCONNECT == "TRUE") && defined('JSCONNECTREQUIRED') && (JSCONNECTREQUIRED == "TRUE")), 'material' => 'system/jsconnect/material', 'exchanges' => 4, 'ttl' => 86400);
 		if (file_exists($strFile))
 		{
 			$arrRead = json_decode(file_get_contents($strFile), true);
 			if (is_array($arrRead))
 			{
 				$g_objJsconnectConfig['material'] = (isset($arrRead['material']) && is_string($arrRead['material'])) ? $arrRead['material'] : '';
-				$g_objJsconnectConfig['exchanges'] = (isset($arrRead['exchanges']) && is_int($arrRead['exchanges'])) ? min(max($arrRead['exchanges'], 1), 8) : 4;
+				$g_objJsconnectConfig['exchanges'] = (isset($arrRead['exchanges']) && is_int($arrRead['exchanges'])) ? min(max($arrRead['exchanges'], 1), JSCONNECT_EXCHANGES_MAX) : 4;
+				$g_objJsconnectConfig['groupbytes'] = (isset($arrRead['groupbytes']) && is_int($arrRead['groupbytes']) && array_key_exists($arrRead['groupbytes'], jsconnectGroupPrimes())) ? $arrRead['groupbytes'] : JSCONNECT_GROUP_BYTES_DEFAULT;
 				$g_objJsconnectConfig['ttl'] = (isset($arrRead['ttl']) && is_int($arrRead['ttl'])) ? max($arrRead['ttl'], 60) : 86400;
 			}
 		}
@@ -101,6 +105,37 @@ function jsconnectRequired()
 	return $arrConfig['enabled'] && $arrConfig['required'];
 }
 
+// the size of the group each exchange is in, in bytes (the settings' "groupbytes"): a shared secret is this many bytes
+function jsconnectGroupBytes()
+{
+	$arrConfig = jsconnectConfig();
+
+	return $arrConfig['groupbytes'];
+}
+
+// the prime of the group in use, as hex
+function jsconnectGroupPrime()
+{
+	$arrPrimes = jsconnectGroupPrimes();
+
+	return $arrPrimes[jsconnectGroupBytes()];
+}
+
+// the groups an exchange may be in: the prime's size in bytes => the prime as hex. Each is a safe prime (p and
+// (p - 1) / 2 both prime) of the one form, with 2 as its generator. The page's list is the same (js/jsconnect.js):
+// a size added here is added there
+function jsconnectGroupPrimes()
+{
+	return array(
+		32 => 'ffffffffffffffffc90fdaa22168c234c4c6628b80dc2964ffffffffffffffff',	// 256 bits: 2^256 - 2^192 - 1 + 2^64 * ([2^126 pi] + 3220), the form of the groups below at this size
+		64 => 'ffffffffffffffffc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22514a08798e3404ddef9519b3cd3a439dffffffffffffffff',	// 512 bits: 2^512 - 2^448 - 1 + 2^64 * ([2^382 pi] + 131), the same form
+		128 => 'ffffffffffffffffc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22514a08798e3404ddef9519b3cd3a431b302b0a6df25f14374fe1356d6d51c245e485b576625e7ec6f44c42e9a637ed6b0bff5cb6f406b7edee386bfb5a899fa5ae9f24117c4b1fe649286651ece65381ffffffffffffffff',	// 1024 bits: the second Oakley group of RFC 2409
+		256 => 'ffffffffffffffffc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22514a08798e3404ddef9519b3cd3a431b302b0a6df25f14374fe1356d6d51c245e485b576625e7ec6f44c42e9a637ed6b0bff5cb6f406b7edee386bfb5a899fa5ae9f24117c4b1fe649286651ece45b3dc2007cb8a163bf0598da48361c55d39a69163fa8fd24cf5f83655d23dca3ad961c62f356208552bb9ed529077096966d670c354e4abc9804f1746c08ca18217c32905e462e36ce3be39e772c180e86039b2783a2ec07a28fb5c55df06f4c52c9de2bcbf6955817183995497cea956ae515d2261898fa051015728e5a8aacaa68ffffffffffffffff',	// 2048 bits: group 14 of RFC 3526
+		384 => 'ffffffffffffffffc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22514a08798e3404ddef9519b3cd3a431b302b0a6df25f14374fe1356d6d51c245e485b576625e7ec6f44c42e9a637ed6b0bff5cb6f406b7edee386bfb5a899fa5ae9f24117c4b1fe649286651ece45b3dc2007cb8a163bf0598da48361c55d39a69163fa8fd24cf5f83655d23dca3ad961c62f356208552bb9ed529077096966d670c354e4abc9804f1746c08ca18217c32905e462e36ce3be39e772c180e86039b2783a2ec07a28fb5c55df06f4c52c9de2bcbf6955817183995497cea956ae515d2261898fa051015728e5a8aaac42dad33170d04507a33a85521abdf1cba64ecfb850458dbef0a8aea71575d060c7db3970f85a6e1e4c7abf5ae8cdb0933d71e8c94e04a25619dcee3d2261ad2ee6bf12ffa06d98a0864d87602733ec86a64521f2b18177b200cbbe117577a615d6c770988c0bad946e208e24fa074e5ab3143db5bfce0fd108e4b82d120a93ad2caffffffffffffffff',	// 3072 bits: group 15 of RFC 3526
+		512 => 'ffffffffffffffffc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22514a08798e3404ddef9519b3cd3a431b302b0a6df25f14374fe1356d6d51c245e485b576625e7ec6f44c42e9a637ed6b0bff5cb6f406b7edee386bfb5a899fa5ae9f24117c4b1fe649286651ece45b3dc2007cb8a163bf0598da48361c55d39a69163fa8fd24cf5f83655d23dca3ad961c62f356208552bb9ed529077096966d670c354e4abc9804f1746c08ca18217c32905e462e36ce3be39e772c180e86039b2783a2ec07a28fb5c55df06f4c52c9de2bcbf6955817183995497cea956ae515d2261898fa051015728e5a8aaac42dad33170d04507a33a85521abdf1cba64ecfb850458dbef0a8aea71575d060c7db3970f85a6e1e4c7abf5ae8cdb0933d71e8c94e04a25619dcee3d2261ad2ee6bf12ffa06d98a0864d87602733ec86a64521f2b18177b200cbbe117577a615d6c770988c0bad946e208e24fa074e5ab3143db5bfce0fd108e4b82d120a92108011a723c12a787e6d788719a10bdba5b2699c327186af4e23c1a946834b6150bda2583e9ca2ad44ce8dbbbc2db04de8ef92e8efc141fbecaa6287c59474e6bc05d99b2964fa090c3a2233ba186515be7ed1f612970cee2d7afb81bdd762170481cd0069127d5b05aa993b4ea988d8fddc186ffb7dc90a6c08f4df435c934063199ffffffffffffffff'	// 4096 bits: group 16 of RFC 3526
+	);
+}
+
 // the handshake: the page's public values in, this side's public values and the sealed session ROM out
 // (the response JSON as a string, to echo)
 function jsconnectHandshake($strContent_a)
@@ -142,8 +177,8 @@ function jsconnectHandshake($strContent_a)
 		for ($intI = 0; $intI < $intExchanges; $intI++)
 		{
 			$strPrivate = bin2hex(jsconnectRandomBytes(JSCONNECT_PRIVATE_BYTES));
-			$arrMine[] = tritsModPowHex(JSCONNECT_GROUP_GENERATOR, $strPrivate, JSCONNECT_GROUP_PRIME);
-			$arrSecrets[] = jsconnectSecretBytes(tritsModPowHex(strtolower($arrPublics[$intI]), $strPrivate, JSCONNECT_GROUP_PRIME));
+			$arrMine[] = tritsModPowHex(JSCONNECT_GROUP_GENERATOR, $strPrivate, jsconnectGroupPrime());
+			$arrSecrets[] = jsconnectSecretBytes(tritsModPowHex(strtolower($arrPublics[$intI]), $strPrivate, jsconnectGroupPrime()));
 		}
 		$strMicro = jsconnectMicroRom($arrSecrets);
 		// every nibble must have a place in the first 256 for microBRICS headers; the odd handshake without is retried
@@ -196,8 +231,9 @@ function jsconnectMicroRom($arrSecrets_a)
 	$strResult = '';
 	$intI = 0;
 	$intJ = 0;
+	$intBytes = jsconnectGroupBytes();
 
-	for ($intJ = 0; $intJ < JSCONNECT_GROUP_BYTES; $intJ++)
+	for ($intJ = 0; $intJ < $intBytes; $intJ++)
 	{
 		for ($intI = 0; $intI < count($arrSecrets_a); $intI++)
 		{
@@ -216,9 +252,9 @@ function jsconnectMicroScheme()
 // a public value is hex, below the prime and above 1 (so no trivial shared secret)
 function jsconnectPublicOk($strHex_a)
 {
-	$blnResult = is_string($strHex_a) && (strlen($strHex_a) > 1) && (strlen($strHex_a) <= strlen(JSCONNECT_GROUP_PRIME)) && (preg_match('/^[0-9a-fA-F]+$/', $strHex_a) === 1);
+	$blnResult = is_string($strHex_a) && (strlen($strHex_a) > 1) && (strlen($strHex_a) <= strlen(jsconnectGroupPrime())) && (preg_match('/^[0-9a-fA-F]+$/', $strHex_a) === 1);
 	$strHex = $blnResult ? ltrim(strtolower($strHex_a), '0') : '';
-	$strPrime = ltrim(JSCONNECT_GROUP_PRIME, '0');
+	$strPrime = ltrim(jsconnectGroupPrime(), '0');
 	$strTop = substr($strPrime, 0, -1) . 'e';		// p - 1 (the prime ends in f)
 
 	if ($blnResult)
@@ -294,7 +330,7 @@ function jsconnectSealOutput()
 // a shared secret as the group's bytes, big-endian, zero padded
 function jsconnectSecretBytes($strHex_a)
 {
-	return hex2bin(str_pad($strHex_a, JSCONNECT_GROUP_BYTES * 2, '0', STR_PAD_LEFT));
+	return hex2bin(str_pad($strHex_a, jsconnectGroupBytes() * 2, '0', STR_PAD_LEFT));
 }
 
 // a fresh 128 KB session ROM: the material folder's bytes (a random file, from its start, wrapped when short) XOR the

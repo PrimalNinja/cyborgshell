@@ -18,7 +18,8 @@ $objConfig = array(
 	'zwtrole' => zwtIsHub() ? 'hub' : (zwtIsSpoke() ? 'spoke' : ''),
 	'jsconnect' => array(						// the sealed connection (inc-jsconnect.php): the page handshakes before anything else when enabled
 		'enabled' => jsconnectEnabled(),
-		'exchanges' => jsconnectExchanges()
+		'exchanges' => jsconnectExchanges(),
+		'groupbytes' => jsconnectGroupBytes()
 	),
 	'keylogin' => array(						// the key login (inc-keylogin.php): the gate takes two pictures and a signature in place of a password
 		'enabled' => keyloginEnabled(),

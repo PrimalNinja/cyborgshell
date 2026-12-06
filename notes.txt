@@ -1,4 +1,4 @@
-CyborgShell Release Notes - RELEASE CANDIDATE 13
+CyborgShell Release Notes - RELEASE CANDIDATE 12
 
 ================================================================================
 6th December 2026
@@ -7,6 +7,10 @@ CyborgShell Release Notes - RELEASE CANDIDATE 13
 Fixes:
 - The status line at the bottom of the terminal sits under its rule again (the title bar had lost its padding)
 - The scripts pass JavaScript Lint again: a branch that is meant to be empty calls doNothing()
+
+Sealed Connection:
+- The sealed connection's exchanges are settable: how many (exchanges, 1 to 256) and in a group of what size (groupbytes: 32 to 512 bytes) in system/jsconnect.json
+- As shipped: 4 exchanges in the 2048-bit group, as before
 
 ZOSCII:
 - Decoders never refuse: every address is used as read and wraps round the ROM

@@ -1,6 +1,6 @@
 # CyborgShell Release Notes
 
-**RELEASE CANDIDATE 12**
+**RELEASE CANDIDATE 13**
 
 ## 6th December 2026
 

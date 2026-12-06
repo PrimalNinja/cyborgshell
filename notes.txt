@@ -1,4 +1,4 @@
-CyborgShell Release Notes - RELEASE CANDIDATE 12
+CyborgShell Release Notes - RELEASE CANDIDATE 13
 
 ================================================================================
 6th December 2026

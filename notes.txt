@@ -10,7 +10,7 @@ Fixes:
 
 Sealed Connection:
 - The sealed connection's exchanges are settable: how many (exchanges, 1 to 256) and in a group of what size (groupbytes: 32 to 512 bytes) in system/jsconnect.json
-- As shipped: 4 exchanges in the 2048-bit group, as before
+- As shipped: 64 exchanges, each in a 256-bit group (exchanges 64, groupbytes 32)
 
 ZOSCII:
 - Decoders never refuse: every address is used as read and wraps round the ROM

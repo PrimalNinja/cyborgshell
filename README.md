@@ -10,7 +10,7 @@
 
 ### Sealed Connection
 - The sealed connection's exchanges are settable: how many (exchanges, 1 to 256) and in a group of what size (groupbytes: 32 to 512 bytes) in system/jsconnect.json
-- As shipped: 4 exchanges in the 2048-bit group, as before
+- As shipped: 64 exchanges, each in a 256-bit group (exchanges 64, groupbytes 32)
 
 ### ZOSCII
 - Decoders never refuse: every address is used as read and wraps round the ROM
@@ -440,7 +440,8 @@ Messages: ERR_COMMANDLOCKED, ERR_TERMSREQUIRED, MSG_TERMSNONE in all 31 language
 
 `JSCONNECT` in `inc-env.php` (its details in `system/jsconnect.json`, `docs/jsconnect.json.example`; the spec is `docs/JSCONNECT.md`) makes the page's
 traffic private end to end whatever carries it: the page runs a Diffie-Hellman handshake in trits (`js/trits.js`;
-four exchanges in the 2048-bit group of RFC 3526), XORs the shared secrets into a micro ROM, receives a 128 KB session
+as shipped 64 exchanges, each in a 256-bit group - `exchanges` and `groupbytes` in `system/jsconnect.json` say how many
+and how large, up to the 4096-bit group of RFC 3526), interleaves the shared secrets into a micro ROM, receives a 128 KB session
 ROM under microBRICS (`js/zoscii.js`, the codecs of `inc-zoscii.php` on the page), and from then on every request is
 the command `s` carrying BRICS of the real request under that ROM and every reply comes back the same way
 (`js/jsconnect.js`, `inc-jsconnect.php`, `inc-trits.php` - gmp, else bcmath, else trits in PHP). `JSCONNECTREQUIRED` refuses any

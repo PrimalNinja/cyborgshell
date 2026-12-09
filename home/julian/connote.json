@@ -1,0 +1,340 @@
+[
+   {
+      "id":"section-connote-header",
+      "caption":"Form Header",
+      "containers":[
+         {
+            "id":"container-connote-header",
+            "type":"verticalcontainer",
+            "caption":"Form Header Container",
+            "name":"FORMHEADER",
+            "label":"Form Header",
+            "children":[
+               {
+                  "id":"field-connote-entity",
+                  "type":"textbox",
+                  "caption":"Entity Name",
+                  "label":"Entity Name",
+                  "name":"ENTITYNAME",
+                  "value":"Connote",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-formver",
+                  "type":"number",
+                  "caption":"Form Version",
+                  "label":"Form Version",
+                  "name":"FORMVERSION",
+                  "value":"1",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-connote-basic",
+      "caption":"Connote Details",
+      "containers":[
+         {
+            "id":"container-connote-basic",
+            "type":"verticalcontainer",
+            "caption":"Basic Information",
+            "name":"CONNOTEBASIC",
+            "label":"Connote Information",
+            "children":[
+               {
+                  "id":"field-connote-number",
+                  "type":"textbox",
+                  "caption":"Connote Number",
+                  "label":"Connote Number",
+                  "name":"CONNOTENUMBER",
+                  "required":"yes",
+                  "readonly":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-date",
+                  "type":"date",
+                  "caption":"Connote Date",
+                  "label":"Connote Date",
+                  "name":"CONNOTEDATE",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-customerref",
+                  "type":"textbox",
+                  "caption":"Customer Reference",
+                  "label":"Customer Reference",
+                  "name":"CUSTOMERREFERENCE",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-carrier",
+                  "type":"list",
+                  "caption":"Carrier",
+                  "label":"Carrier",
+                  "name":"CARRIERCODE",
+                  "required":"yes",
+                  "datasource":"Carriers",
+                  "datafilter":"ISENABLED=yes",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-service",
+                  "type":"list",
+                  "caption":"Service",
+                  "label":"Service",
+                  "name":"SERVICECODE",
+                  "required":"yes",
+                  "datasource":"Services",
+                  "datafilter":"CARRIERCODE={CARRIERCODE} AND ISENABLED=yes",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-connote-parties",
+      "caption":"Parties",
+      "containers":[
+         {
+            "id":"container-connote-parties",
+            "type":"horizontalcontainer",
+            "caption":"Sender and Receiver",
+            "name":"CONNOTEPARTIES",
+            "children":[
+               {
+                  "id":"container-connote-sender",
+                  "type":"verticalcontainer",
+                  "caption":"Sender",
+                  "name":"CONNOTESENDER",
+                  "children":[
+                     {
+                        "id":"field-connote-sendercode",
+                        "type":"list",
+                        "caption":"Sender",
+                        "label":"Sender",
+                        "name":"SENDERCODE",
+                        "required":"yes",
+                        "datasource":"Senders",
+                        "datafilter":"ISENABLED=yes",
+                        "container":false
+                     }
+                  ]
+               },
+               {
+                  "id":"container-connote-receiver",
+                  "type":"verticalcontainer",
+                  "caption":"Receiver",
+                  "name":"CONNOTERECEIVER",
+                  "children":[
+                     {
+                        "id":"field-connote-receivercode",
+                        "type":"list",
+                        "caption":"Receiver",
+                        "label":"Receiver",
+                        "name":"RECEIVERCODE",
+                        "required":"yes",
+                        "datasource":"Receivers",
+                        "datafilter":"ISENABLED=yes",
+                        "container":false
+                     }
+                  ]
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-connote-payment",
+      "caption":"Payment Details",
+      "containers":[
+         {
+            "id":"container-connote-payment",
+            "type":"verticalcontainer",
+            "caption":"Payment Information",
+            "name":"CONNOTEPAYMENT",
+            "label":"Payment",
+            "children":[
+               {
+                  "id":"field-connote-paymenttype",
+                  "type":"list",
+                  "caption":"Payment Type",
+                  "label":"Payment Type",
+                  "name":"PAYMENTTYPE",
+                  "required":"yes",
+                  "options":[
+                     {
+                        "value":"SENDER",
+                        "code":"SENDER",
+                        "description":"Sender Pays"
+                     },
+                     {
+                        "value":"RECEIVER",
+                        "code":"RECEIVER",
+                        "description":"Receiver Pays"
+                     },
+                     {
+                        "value":"THIRDPARTY",
+                        "code":"THIRDPARTY",
+                        "description":"Third Party Pays"
+                     }
+                  ],
+                  "container":false
+               },
+               {
+                  "id":"field-connote-freightcharge",
+                  "type":"number",
+                  "caption":"Freight Charge",
+                  "label":"Freight Charge",
+                  "name":"FREIGHTCHARGE",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-fuellevy",
+                  "type":"number",
+                  "caption":"Fuel Levy",
+                  "label":"Fuel Levy",
+                  "name":"FUELLEVY",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-totalcharge",
+                  "type":"number",
+                  "caption":"Total Charge",
+                  "label":"Total Charge",
+                  "name":"TOTALCHARGE",
+                  "readonly":"yes",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-connote-items",
+      "caption":"Items",
+      "containers":[
+         {
+            "id":"container-connote-items",
+            "type":"verticalcontainer",
+            "caption":"Item Details",
+            "name":"CONNOTEITEMS",
+            "label":"Items",
+            "children":[
+               {
+                  "id":"field-connote-pieces",
+                  "type":"number",
+                  "caption":"Number of Pieces",
+                  "label":"Number of Pieces",
+                  "name":"NUMBEROFPIECES",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-weight",
+                  "type":"number",
+                  "caption":"Total Weight (kg)",
+                  "label":"Total Weight (kg)",
+                  "name":"TOTALWEIGHT",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-volume",
+                  "type":"number",
+                  "caption":"Total Volume (m³)",
+                  "label":"Total Volume (m³)",
+                  "name":"TOTALVOLUME",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-description",
+                  "type":"multilinetextbox",
+                  "caption":"Item Description",
+                  "label":"Item Description",
+                  "name":"ITEMDESCRIPTION",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-dangerous",
+                  "type":"checkbox",
+                  "caption":"Dangerous Goods?",
+                  "label":"Dangerous Goods?",
+                  "name":"ISDANGEROUS",
+                  "container":false
+               },
+               {
+                  "id":"field-connote-specialinst",
+                  "type":"multilinetextbox",
+                  "caption":"Special Instructions",
+                  "label":"Special Instructions",
+                  "name":"SPECIALINSTRUCTIONS",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-connote-status",
+      "caption":"Status",
+      "containers":[
+         {
+            "id":"container-connote-status",
+            "type":"verticalcontainer",
+            "caption":"Status Information",
+            "name":"CONNOTESTATUS",
+            "label":"Status",
+            "children":[
+               {
+                  "id":"field-connote-status",
+                  "type":"list",
+                  "caption":"Status",
+                  "label":"Status",
+                  "name":"STATUS",
+                  "required":"yes",
+                  "value":"CREATED",
+                  "options":[
+                     {
+                        "value":"CREATED",
+                        "code":"CREATED",
+                        "description":"Created"
+                     },
+                     {
+                        "value":"BOOKED",
+                        "code":"BOOKED",
+                        "description":"Booked"
+                     },
+                     {
+                        "value":"PICKEDUP",
+                        "code":"PICKEDUP",
+                        "description":"Picked Up"
+                     },
+                     {
+                        "value":"INTRANSIT",
+                        "code":"INTRANSIT",
+                        "description":"In Transit"
+                     },
+                     {
+                        "value":"DELIVERED",
+                        "code":"DELIVERED",
+                        "description":"Delivered"
+                     },
+                     {
+                        "value":"CANCELLED",
+                        "code":"CANCELLED",
+                        "description":"Cancelled"
+                     }
+                  ],
+                  "container":false
+               }
+            ]
+         }
+      ]
+   }
+]

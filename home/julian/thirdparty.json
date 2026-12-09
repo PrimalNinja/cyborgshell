@@ -1,0 +1,246 @@
+[
+   {
+      "id":"section-thirdparty-header",
+      "caption":"Form Header",
+      "containers":[
+         {
+            "id":"container-thirdparty-header",
+            "type":"verticalcontainer",
+            "caption":"Form Header Container",
+            "name":"FORMHEADER",
+            "label":"Form Header",
+            "children":[
+               {
+                  "id":"field-thirdparty-entity",
+                  "type":"textbox",
+                  "caption":"Entity Name",
+                  "label":"Entity Name",
+                  "name":"ENTITYNAME",
+                  "value":"ThirdPartyPayer",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-formver",
+                  "type":"number",
+                  "caption":"Form Version",
+                  "label":"Form Version",
+                  "name":"FORMVERSION",
+                  "value":"1",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-thirdparty-data",
+      "caption":"Form Data",
+      "containers":[
+         {
+            "id":"container-thirdparty-info",
+            "type":"verticalcontainer",
+            "caption":"Third Party Payer Information",
+            "name":"THIRDPARTYINFO",
+            "label":"Payer Information",
+            "children":[
+               {
+                  "id":"field-thirdparty-code",
+                  "type":"textbox",
+                  "caption":"Payer Code",
+                  "label":"Payer Code",
+                  "name":"PAYERCODE",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-name",
+                  "type":"textbox",
+                  "caption":"Payer Name",
+                  "label":"Payer Name",
+                  "name":"PAYERNAME",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-company",
+                  "type":"textbox",
+                  "caption":"Company Name",
+                  "label":"Company Name",
+                  "name":"COMPANYNAME",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-abn",
+                  "type":"textbox",
+                  "caption":"ABN",
+                  "label":"ABN",
+                  "name":"ABN",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-acn",
+                  "type":"textbox",
+                  "caption":"ACN",
+                  "label":"ACN",
+                  "name":"ACN",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-email",
+                  "type":"textbox",
+                  "caption":"Email",
+                  "label":"Email",
+                  "name":"EMAIL",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-phone",
+                  "type":"textbox",
+                  "caption":"Phone",
+                  "label":"Phone",
+                  "name":"PHONE",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-accountnum",
+                  "type":"textbox",
+                  "caption":"Account Number",
+                  "label":"Account Number",
+                  "name":"ACCOUNTNUMBER",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-creditlimit",
+                  "type":"number",
+                  "caption":"Credit Limit",
+                  "label":"Credit Limit",
+                  "name":"CREDITLIMIT",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-enabled",
+                  "type":"checkbox",
+                  "caption":"Is Enabled?",
+                  "label":"Is Enabled?",
+                  "name":"ISENABLED",
+                  "value":"yes",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-thirdparty-address",
+      "caption":"Billing Address",
+      "containers":[
+         {
+            "id":"container-thirdparty-address",
+            "type":"verticalcontainer",
+            "caption":"Address Details",
+            "name":"PAYERADDRESS",
+            "label":"Billing Address",
+            "children":[
+               {
+                  "id":"field-thirdparty-addr1",
+                  "type":"textbox",
+                  "caption":"Address Line 1",
+                  "label":"Address Line 1",
+                  "name":"ADDRESSLINE1",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-addr2",
+                  "type":"textbox",
+                  "caption":"Address Line 2",
+                  "label":"Address Line 2",
+                  "name":"ADDRESSLINE2",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-suburb",
+                  "type":"textbox",
+                  "caption":"Suburb",
+                  "label":"Suburb",
+                  "name":"SUBURB",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-state",
+                  "type":"list",
+                  "caption":"State",
+                  "label":"State",
+                  "name":"STATE",
+                  "required":"yes",
+                  "options":[
+                     {
+                        "value":"NSW",
+                        "code":"NSW",
+                        "description":"New South Wales"
+                     },
+                     {
+                        "value":"VIC",
+                        "code":"VIC",
+                        "description":"Victoria"
+                     },
+                     {
+                        "value":"QLD",
+                        "code":"QLD",
+                        "description":"Queensland"
+                     },
+                     {
+                        "value":"SA",
+                        "code":"SA",
+                        "description":"South Australia"
+                     },
+                     {
+                        "value":"WA",
+                        "code":"WA",
+                        "description":"Western Australia"
+                     },
+                     {
+                        "value":"TAS",
+                        "code":"TAS",
+                        "description":"Tasmania"
+                     },
+                     {
+                        "value":"NT",
+                        "code":"NT",
+                        "description":"Northern Territory"
+                     },
+                     {
+                        "value":"ACT",
+                        "code":"ACT",
+                        "description":"Australian Capital Territory"
+                     }
+                  ],
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-postcode",
+                  "type":"textbox",
+                  "caption":"Postcode",
+                  "label":"Postcode",
+                  "name":"POSTCODE",
+                  "length":"4",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-thirdparty-country",
+                  "type":"textbox",
+                  "caption":"Country",
+                  "label":"Country",
+                  "name":"COUNTRY",
+                  "value":"Australia",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   }
+]

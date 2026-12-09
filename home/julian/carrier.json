@@ -1,0 +1,232 @@
+[
+   {
+      "id":"section-carrier-header",
+      "caption":"Form Header",
+      "containers":[
+         {
+            "id":"container-carrier-header",
+            "type":"verticalcontainer",
+            "caption":"Form Header Container",
+            "name":"FORMHEADER",
+            "label":"Form Header",
+            "children":[
+               {
+                  "id":"field-carrier-entity",
+                  "type":"textbox",
+                  "caption":"Entity Name",
+                  "label":"Entity Name",
+                  "name":"ENTITYNAME",
+                  "value":"Carrier",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-formver",
+                  "type":"number",
+                  "caption":"Form Version",
+                  "label":"Form Version",
+                  "name":"FORMVERSION",
+                  "value":"1",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-carrier-data",
+      "caption":"Form Data",
+      "containers":[
+         {
+            "id":"container-carrier-info",
+            "type":"verticalcontainer",
+            "caption":"Carrier Information",
+            "name":"CARRIERINFO",
+            "label":"Carrier Information",
+            "children":[
+               {
+                  "id":"field-carrier-code",
+                  "type":"textbox",
+                  "caption":"Carrier Code",
+                  "label":"Carrier Code",
+                  "name":"CARRIERCODE",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-name",
+                  "type":"textbox",
+                  "caption":"Carrier Name",
+                  "label":"Carrier Name",
+                  "name":"CARRIERNAME",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-abn",
+                  "type":"textbox",
+                  "caption":"ABN",
+                  "label":"ABN",
+                  "name":"ABN",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-acn",
+                  "type":"textbox",
+                  "caption":"ACN",
+                  "label":"ACN",
+                  "name":"ACN",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-email",
+                  "type":"textbox",
+                  "caption":"Email",
+                  "label":"Email",
+                  "name":"EMAIL",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-phone",
+                  "type":"textbox",
+                  "caption":"Phone",
+                  "label":"Phone",
+                  "name":"PHONE",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-mobile",
+                  "type":"textbox",
+                  "caption":"Mobile",
+                  "label":"Mobile",
+                  "name":"MOBILE",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-website",
+                  "type":"url",
+                  "caption":"Website",
+                  "label":"Website",
+                  "name":"WEBSITE",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-enabled",
+                  "type":"checkbox",
+                  "caption":"Is Enabled?",
+                  "label":"Is Enabled?",
+                  "name":"ISENABLED",
+                  "value":"yes",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-carrier-address",
+      "caption":"Carrier Address",
+      "containers":[
+         {
+            "id":"container-carrier-address",
+            "type":"verticalcontainer",
+            "caption":"Address Details",
+            "name":"CARRIERADDRESS",
+            "label":"Address",
+            "children":[
+               {
+                  "id":"field-carrier-addr1",
+                  "type":"textbox",
+                  "caption":"Address Line 1",
+                  "label":"Address Line 1",
+                  "name":"ADDRESSLINE1",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-addr2",
+                  "type":"textbox",
+                  "caption":"Address Line 2",
+                  "label":"Address Line 2",
+                  "name":"ADDRESSLINE2",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-suburb",
+                  "type":"textbox",
+                  "caption":"Suburb",
+                  "label":"Suburb",
+                  "name":"SUBURB",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-state",
+                  "type":"list",
+                  "caption":"State",
+                  "label":"State",
+                  "name":"STATE",
+                  "options":[
+                     {
+                        "value":"NSW",
+                        "code":"NSW",
+                        "description":"New South Wales"
+                     },
+                     {
+                        "value":"VIC",
+                        "code":"VIC",
+                        "description":"Victoria"
+                     },
+                     {
+                        "value":"QLD",
+                        "code":"QLD",
+                        "description":"Queensland"
+                     },
+                     {
+                        "value":"SA",
+                        "code":"SA",
+                        "description":"South Australia"
+                     },
+                     {
+                        "value":"WA",
+                        "code":"WA",
+                        "description":"Western Australia"
+                     },
+                     {
+                        "value":"TAS",
+                        "code":"TAS",
+                        "description":"Tasmania"
+                     },
+                     {
+                        "value":"NT",
+                        "code":"NT",
+                        "description":"Northern Territory"
+                     },
+                     {
+                        "value":"ACT",
+                        "code":"ACT",
+                        "description":"Australian Capital Territory"
+                     }
+                  ],
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-postcode",
+                  "type":"textbox",
+                  "caption":"Postcode",
+                  "label":"Postcode",
+                  "name":"POSTCODE",
+                  "length":"4",
+                  "container":false
+               },
+               {
+                  "id":"field-carrier-country",
+                  "type":"textbox",
+                  "caption":"Country",
+                  "label":"Country",
+                  "name":"COUNTRY",
+                  "value":"Australia",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   }
+]

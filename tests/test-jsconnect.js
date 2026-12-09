@@ -4,7 +4,10 @@
 // a command with content; the replies open; the password, the user name and the content never appear on the wire in
 // the clear; a replayed request is refused; a plain command is refused when sealing is required; a session the server
 // has forgotten makes the page handshake again; neither side's jsconnect uses CRC32; the page keeps the session in
-// memory only (nothing in sessionStorage, and a session an earlier version left there is taken out).
+// memory only (nothing in sessionStorage, and a session an earlier version left there is taken out). The pre-shared
+// key (9 Dec 2026): the base-62 strings read as the nuget reads them, on the page and the server alike; the key in
+// place of the Diffie-Hellman; the key never on the wire; the session and a login recorded as psk; another key does
+// not open the session ROM; each method refused when inc-env.php turns it off; the page told which.
 // usage: node tests/test-jsconnect.js <root dir>     (starts its own php -S on CS_JSCONNECT_PORT or 8773)
 
 var fs = require('fs');
@@ -356,7 +359,7 @@ function main()
 												send(objPage, 'about', [], function(strOpened_a, strRaw_a)
 												{
 													check(strOpened_a !== null && flat(strOpened_a).result === 0, 'and the next sealed command is served', String(strOpened_a).slice(0, 300));
-													finish();
+													testPreshared(objPage);
 												});
 											});
 										});
@@ -370,6 +373,189 @@ function main()
 			});
 		});
 	}, 1500);
+}
+
+// three random pre-shared key strings that make a micro ROM able to carry microBRICS2
+function presharedStrings(objPage_a)
+{
+	var arrResult = [];
+	var intI = 0;
+	var intJ = 0;
+	var arrRandom = null;
+
+	while ((arrResult.length === 0) || !objPage_a.jsconnectMicroRomHolds(objPage_a.jsconnectPresharedRom(arrResult)))
+	{
+		arrResult = [];
+		for (intI = 0; intI < 3; intI++)
+		{
+			arrRandom = crypto.randomBytes(54);
+			arrResult.push('');
+			for (intJ = 0; intJ < 54; intJ++) { arrResult[intI] += objPage_a.JSCONNECT_BASE62.charAt(arrRandom[intJ] % 62); }
+		}
+	}
+
+	return arrResult;
+}
+
+// the pre-shared key: the strings read as the nuget reads them (MicroZOSCII.Base62ChunkToHex - the value mod 16^80, as
+// 80 nibbles), the key in place of the Diffie-Hellman, the refusals, and how the connection is recorded
+function testPreshared(objPage_a)
+{
+	// value mod 16^80 as 80 hex nibbles - computed independently (Python big integers, the nuget's arithmetic)
+	var arrVectors = [
+		['zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', 'e18d4946880216cf8728b76da8557e0a03acc8e3b8fae8fe0a35399ac84a5515503fffffffffffff'],
+		['100000000000000000000000000000000000000000000000000000', '0be560264c8429a8822e137982b70e6b843034c9ddd27fa1002a26172443436fd3e0000000000000'],
+		['CyborgUnicornPreSharedKeyOneCyborgUnicornPreSharedKey1', '9a619b89d96f13fce8cd2e5ad31a1a3233de5d4687e2e279c197176c2bfbb58bf9d830fb90f7ee39'],
+		['000000000000000000000000000000000000000000000000000000', '00000000000000000000000000000000000000000000000000000000000000000000000000000000']
+	];
+	var arrKey = presharedStrings(objPage_a);
+	var arrOther = presharedStrings(objPage_a);
+	var strUser = 'psk' + crypto.randomBytes(3).toString('hex');
+	var strPassword = 'Shared' + crypto.randomBytes(4).toString('hex') + '!';
+	var intBad = 0;
+	var intI = 0;
+	var strPhp = '';
+	var strSessions = path.join(g_strSite, 'system', 'jsconnect', 'sessions');
+	var strKeyFile = path.join(g_strSite, 'system', 'jsconnect', 'presharedkey.json');
+	var objPskRequest = { metadata: [], command: 'jsconnect', parameters: [{ name: 'content', value: '{"method":"psk"}' }] };
+
+	function reply(strText_a)
+	{
+		return objPage_a.jsconnectReply(true, strText_a);
+	}
+
+	function opens(objReply_a, arrStrings_a)
+	{
+		var arrMicro = objPage_a.jsconnectPresharedRom(arrStrings_a);
+
+		return (objReply_a !== null) && (objPage_a.zschemeDecode(objPage_a.zbytesFromBase64(objReply_a.rom), objPage_a.jsconnectMicroScheme(), function() { return arrMicro; }) !== null);
+	}
+
+	console.log('pre-shared key');
+	for (intI = 0; intI < arrVectors.length; intI++)
+	{
+		if (objPage_a.jsconnectBase62ToHex(arrVectors[intI][0]) !== arrVectors[intI][1]) { intBad++; }
+	}
+	check(intBad === 0, 'the page reads 54 base-62 characters as the nuget does: the value mod 16^80, 80 nibbles (4 vectors, one past 16^80)', intBad + ' wrong');
+	strPhp = childProcess.execFileSync('php', ['-r', 'function getResponseJSON() { return ""; } $g_strServerSystemDir = ""; require "' + path.join(g_strRoot, 'inc-zoscii.php') + '"; require "' + path.join(g_strRoot, 'inc-jsconnect.php') + '"; $v = json_decode($argv[1], true); $b = 0; foreach ($v as $p) { if (jsconnectBase62ToHex($p[0]) !== $p[1]) { $b++; } } echo $b . "," . bin2hex(jsconnectPresharedRom(json_decode($argv[2], true)));', JSON.stringify(arrVectors), JSON.stringify(arrKey)]).toString();
+	check(strPhp === '0,' + Buffer.from(objPage_a.jsconnectPresharedRom(arrKey)).toString('hex'), 'the server reads them the same, and makes the same 240-nibble key (120 bytes) from the three', strPhp.slice(0, 60));
+	check((objPage_a.jsconnectPresharedRom(arrKey).length === 120) && (objPage_a.jsconnectBase62ToHex(arrKey[0].slice(1)) === '') && (objPage_a.jsconnectBase62ToHex(arrKey[0].slice(1) + '-') === '') && (objPage_a.jsconnectPresharedRom([arrKey[0], arrKey[1]]) === null), 'three strings make 120 bytes; 53 characters, a character that is not base-62, or two strings make nothing', '');
+
+	fs.writeFileSync(strKeyFile, JSON.stringify({ keys: arrKey }));
+	envSet(g_strSite, 'JSCONNECTPSK', 'TRUE');
+	http.get({ host: '127.0.0.1', port: g_intPort, path: '/inc-jsconfig.php' }, function(objResponse_a)
+	{
+		var strConfig = '';
+		objResponse_a.on('data', function(objChunk_a) { strConfig += objChunk_a; });
+		objResponse_a.on('end', function()
+		{
+			check((strConfig.indexOf('"dh":true') > 0) && (strConfig.indexOf('"psk":true') > 0), 'the page is told both methods are offered (inc-jsconfig.php)', strConfig.slice(0, 200));
+
+			objPage_a.jsconnectReset();
+			objPage_a.g_objJsconnectMethod = { method: 'psk', micro: objPage_a.jsconnectPresharedRom(arrKey) };
+			fs.readdirSync(strSessions).forEach(function(strFile_a) { fs.unlinkSync(path.join(strSessions, strFile_a)); });
+			g_arrWire = [];
+			objPage_a.jsconnectStart(function() { }, function(blnOk_a, strError_a)
+			{
+				var objSession = null;
+				var strMicroHex = Buffer.from(objPage_a.jsconnectPresharedRom(arrKey)).toString('hex');
+
+				check(blnOk_a && objPage_a.jsconnectActive(), 'a handshake with the server\'s pre-shared key completes', strError_a);
+				check((g_arrWire.length === 2) && (g_arrWire[0].indexOf('psk') > 0) && (g_arrWire[0].indexOf('publics') < 0), 'one round trip, no Diffie-Hellman: the key replaces it', g_arrWire[0].slice(0, 120));
+				check(!wireHas(arrKey[0]) && !wireHas(arrKey[1]) && !wireHas(arrKey[2]) && !wireHas(strMicroHex.slice(0, 32)), 'neither the key strings nor the key\'s nibbles crossed the wire', '');
+				objSession = JSON.parse(fs.readFileSync(path.join(strSessions, fs.readdirSync(strSessions)[0]), 'utf8'));
+				check(objSession.method === 'psk', 'the server\'s session says psk', JSON.stringify({ method: objSession.method }));
+				send(objPage_a, 'register', [{ name: 'p1', value: strUser }, { name: 'p2', value: strPassword }, { name: 'p3', value: strPassword }], function(strOpened_a)
+				{
+					check((strOpened_a !== null) && (flat(strOpened_a).result === 0), 'register goes through sealed under the session the key made', strOpened_a ? flat(strOpened_a).error : '');
+					send(objPage_a, 'login', [{ name: 'p1', value: strUser }, { name: 'p2', value: strPassword }], function(strOpened_a)
+					{
+						var objUser = null;
+						var arrUsers = fs.readdirSync(path.join(g_strSite, 'users'));
+						var intK = 0;
+
+						for (intK = 0; intK < arrUsers.length; intK++)
+						{
+							if (/\.json$/.test(arrUsers[intK]))
+							{
+								try { if (JSON.parse(fs.readFileSync(path.join(g_strSite, 'users', arrUsers[intK]), 'utf8')).username === strUser) { objUser = JSON.parse(fs.readFileSync(path.join(g_strSite, 'users', arrUsers[intK]), 'utf8')); } } catch (objError) { }
+							}
+						}
+						check((strOpened_a !== null) && (flat(strOpened_a).result === 0), 'login goes through sealed', strOpened_a ? flat(strOpened_a).error : '');
+						check((objUser !== null) && objUser.connected && (objUser.connected.connection === 'psk'), 'the login is recorded as connected by psk', objUser ? JSON.stringify(objUser.connected) : 'no user file');
+						check(!wireHas(strPassword) && !wireHas(strUser), 'the password and user name never crossed the wire in the clear', '');
+
+						console.log('pre-shared key refusals');
+						objPage_a.jsconnectPost(objPskRequest, function(blnOk_a, strText_a)
+						{
+							var objRead = reply(strText_a);
+
+							check(opens(objRead.reply, arrKey) && !opens(objRead.reply, arrOther), 'the session ROM opens under the server\'s key and not under another', strText_a.slice(0, 120));
+							fs.writeFileSync(strKeyFile, JSON.stringify({ keys: [arrKey[0], arrKey[1]] }));
+							objPage_a.jsconnectPost(objPskRequest, function(blnOk_a, strText_a)
+							{
+								var objRead = reply(strText_a);
+
+								check(objRead.refused && (objRead.error.indexOf('no usable pre-shared key') > 0), 'a server whose key file is not three good strings refuses, sealing nothing', strText_a.slice(0, 200));
+								fs.unlinkSync(strKeyFile);
+								objPage_a.jsconnectPost(objPskRequest, function(blnOk_a, strText_a)
+								{
+									var objRead = reply(strText_a);
+
+									check(objRead.refused && (objRead.error.indexOf('no usable pre-shared key') > 0), 'so does a server with no key file', strText_a.slice(0, 200));
+									fs.writeFileSync(strKeyFile, JSON.stringify({ keys: arrKey }));
+									envSet(g_strSite, 'JSCONNECTPSK', 'FALSE');
+									objPage_a.jsconnectPost(objPskRequest, function(blnOk_a, strText_a)
+									{
+										var objRead = reply(strText_a);
+
+										check(objRead.refused && (objRead.error.indexOf('not accepted') > 0), 'with JSCONNECTPSK off, the pre-shared key is refused', strText_a.slice(0, 200));
+										envSet(g_strSite, 'JSCONNECTPSK', 'TRUE');
+										envSet(g_strSite, 'JSCONNECTDH', 'FALSE');
+										objPage_a.jsconnectReset();
+										objPage_a.g_objJsconnectMethod = null;
+										g_objStorage = {};
+										window.g_objCyborgShellConfig = { jsconnect: { enabled: true, exchanges: 4, dh: true, psk: false } };
+										// a page told DH only (a stale page) meets a server that has turned DH off
+										objPage_a.jsconnectStart(function() { }, function(blnOk_a, strError_a)
+										{
+											check(!blnOk_a && (strError_a.indexOf('Diffie-Hellman key exchange is not offered') >= 0), 'with JSCONNECTDH off, a Diffie-Hellman handshake is refused', strError_a);
+											envSet(g_strSite, 'JSCONNECTDH', 'TRUE');
+											objPage_a.g_objJsconnectMethod = null;
+											window.g_objCyborgShellConfig = { jsconnect: { enabled: true, exchanges: 4, dh: false, psk: false } };
+											objPage_a.jsconnectStart(function() { }, function(blnOk_a, strError_a)
+											{
+												check(!blnOk_a && (strError_a.indexOf('no way to secure') >= 0), 'a page told of neither method says so and does not handshake', strError_a);
+												objPage_a.g_objJsconnectMethod = { method: 'psk', micro: objPage_a.jsconnectPresharedRom(arrKey) };
+												objPage_a.jsconnectStart(function() { }, function(blnOk_a, strError_a)
+												{
+													check(blnOk_a, 'the pre-shared key connects again', strError_a);
+													// the server forgets the session: the page makes it again with the same key, without asking
+													fs.readdirSync(strSessions).forEach(function(strFile_a) { fs.unlinkSync(path.join(strSessions, strFile_a)); });
+													send(objPage_a, 'about', [], function(strOpened_a)
+													{
+														check((strOpened_a === null) && !objPage_a.jsconnectActive(), 'a forgotten session is dropped by the page', '');
+														objPage_a.jsconnectStart(function() { }, function(blnOk_a, strError_a)
+														{
+															var objSession = JSON.parse(fs.readFileSync(path.join(strSessions, fs.readdirSync(strSessions)[0]), 'utf8'));
+
+															check(blnOk_a && (objSession.method === 'psk'), 'and made again with the same key, from the page\'s memory', strError_a);
+															check(Object.keys(g_objStorage).length === 0, 'nothing of the key or the choice is in sessionStorage', JSON.stringify(Object.keys(g_objStorage)));
+															finish();
+														});
+													});
+												});
+											});
+										});
+									});
+								});
+							});
+						});
+					});
+				});
+			});
+		});
+	});
 }
 
 function finish()

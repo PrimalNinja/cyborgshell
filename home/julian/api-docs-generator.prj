@@ -1,0 +1,85 @@
+{
+	"projectName": "api-docs-generator",
+	"files": [
+		{
+			"fn": "api-endpoints.json",
+			"mt": "application/json",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "openapi-spec.json",
+			"mt": "application/json",
+			"mte": "text",
+			"ln": 1,
+			"pl": "chatgpt.xfrm",
+			"arg": "openai convert this to OpenAPI 3.0 specification format",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "markdown-docs.md",
+			"mt": "text/plain",
+			"mte": "text",
+			"ln": 2,
+			"pl": "chatgpt.xfrm",
+			"arg": "openai generate beautiful markdown documentation with examples for each endpoint",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "postman-collection.json",
+			"mt": "application/json",
+			"mte": "text",
+			"ln": 2,
+			"pl": "chatgpt.xfrm",
+			"arg": "openai create a Postman collection with sample requests for testing",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "client-sdk-python.py",
+			"mt": "text/plain",
+			"mte": "text",
+			"ln": 2,
+			"pl": "chatgpt.xfrm",
+			"arg": "openai generate a Python client SDK with type hints and async support",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "client-sdk-javascript.js",
+			"mt": "text/javascript",
+			"mte": "text",
+			"ln": 2,
+			"pl": "chatgpt.xfrm",
+			"arg": "openai generate a JavaScript/TypeScript client SDK with promises",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "integration-guide.md",
+			"mt": "text/plain",
+			"mte": "text",
+			"ln": [3, 5, 6],
+			"pl": "chatgpt.xfrm",
+			"arg": "openai create a comprehensive integration guide with quickstart examples in Python and JavaScript",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "chatgpt.xfrm",
+			"mt": "text/javascript transformer",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		}
+	]
+}

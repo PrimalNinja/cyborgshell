@@ -1,0 +1,115 @@
+{
+	"projectName": "template-report-generator",
+	"files": [
+		{
+			"fn": "report-template.html",
+			"mt": "text/html",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "company-data.json",
+			"mt": "application/json",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "financial-data.json",
+			"mt": "application/json",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "performance-data.json",
+			"mt": "application/json",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "merged-data.json",
+			"mt": "application/json",
+			"mte": "text",
+			"ln": [2, 3, 4],
+			"pl": "jsonmerge.xfrm",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "generated-report.html",
+			"mt": "text/html",
+			"mte": "text",
+			"ln": [1, 5],
+			"pl": "template.xfrm",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "insights.txt",
+			"mt": "text/plain",
+			"mte": "text",
+			"ln": 5,
+			"pl": "chatgpt.xfrm",
+			"arg": "openai analyze this data and provide key insights and recommendations",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "final-report.html",
+			"mt": "text/html",
+			"mte": "text",
+			"ln": [6, 7],
+			"pl": "chatgpt.xfrm",
+			"arg": "openai enhance the report by adding the insights section with proper HTML formatting",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "jsonmerge.xfrm",
+			"mt": "text/javascript transformer",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "template.xfrm",
+			"mt": "text/javascript transformer",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "chatgpt.xfrm",
+			"mt": "text/javascript transformer",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		}
+	]
+}

@@ -1,0 +1,366 @@
+/* plaintext.css - the PlainText's own styles (plainText.js, plaintextform.js), loaded by its window
+   with api.loadStyle: from the application's space, or the desktop's where it is a desktop form.
+   (c) 2026 Cyborg Unicorn Pty Ltd - MIT License */
+
+/* the word processor (plainText.js): Protext's layout in the desktop's colours - buttons, the status line, the
+   ruler, the page, then the command bar and the command line (Esc turns the command line on and off) */
+.gs-wp {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.gs-wpbar {
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+/* the View menu: a menu, not a button - it never goes under More, and its ticks show or hide the window's parts */
+.gs-wpview {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.gs-wpviewbutton {
+    padding: 2px 8px;
+    background: transparent;
+    color: #FFD700;
+    border: 0;
+    border-bottom: 2px solid #FFD700;
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.gs-wpviewmenu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 9500;
+    margin-top: 4px;
+    padding: 4px 0;
+    min-width: 190px;
+    background: #0a1238;
+    border: 1px solid #FFD700;
+    border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.gs-wpview-open .gs-wpviewmenu {
+    display: block;
+}
+
+.gs-wpviewitem {
+    display: block;
+    width: 100%;
+    padding: 5px 12px 5px 6px;
+    background: transparent;
+    color: #9ad8ff;
+    border: 0;
+    font-family: monospace;
+    font-size: 14px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.gs-wpviewitem:hover {
+    background: blue;
+    color: #FFD700;
+}
+
+.gs-wptick {
+    display: inline-block;
+    width: 20px;
+    color: #FFD700;
+    text-align: center;
+}
+
+/* the little x on a part of the window: it hides the part (View brings it back) */
+.gs-wpx {
+    flex: 0 0 auto;
+    order: 99;
+    margin-left: auto;
+    padding: 0 6px;
+    background: transparent;
+    color: #FFD700;
+    border: 0;
+    font-family: monospace;
+    font-size: 15px;
+    line-height: 1.2;
+    cursor: pointer;
+    opacity: 0.75;
+}
+
+.gs-wpx:hover {
+    opacity: 1;
+}
+
+.gs-wpx:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* More stays beside the last button; the x after it, at the end of the row */
+.gs-wpbar .gs-toolbarmore {
+    order: 98;
+}
+
+.gs-wpbar .btn {
+    padding: 2px 8px;
+    font-size: 13px;
+}
+
+.gs-wpstatus {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    padding: 3px 8px;
+    background: blue;
+    color: #FFD700;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.gs-wpstatusitem b {
+    color: #fff;
+}
+
+.gs-wpruler {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    margin: 2px 0 4px 0;
+}
+
+.gs-wprulerline {
+    flex: 1 1 auto;
+    height: 1px;
+    border-bottom: 1px dashed #9ad8ff;
+}
+
+.gs-wpmiddle {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+}
+
+.gs-wppagearea {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    background: #222;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.gs-wpdocument {
+    min-height: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    box-sizing: border-box;
+    background: #fff;
+    color: #000;
+    font-family: Georgia, serif;
+    font-size: 12pt;
+    line-height: 1.4;
+    outline: none;
+    border-radius: 2px;
+}
+
+.gs-wpdocument p {
+    margin: 0 0 0.6em 0;
+}
+
+.gs-wpdocument table, .gs-wptable {
+    border-collapse: collapse;
+    margin: 0 0 0.6em 0;
+}
+
+.gs-wpdocument td, .gs-wpdocument th {
+    border: 1px solid #000;
+    padding: 4px 8px;
+    min-width: 40px;
+}
+
+.gs-wppagebreak {
+    border-top: 2px dashed #9ad8ff;
+    margin: 12px -32px;
+    height: 0;
+}
+
+.gs-wpcommandbartext {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+}
+
+.gs-wpcommandbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    margin-top: 4px;
+    padding: 3px 8px;
+    background: blue;
+    color: #FFD700;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.gs-wpcommandline {
+    flex: 0 0 auto;
+    background: #0a1238;
+    color: #9ad8ff;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 18px;
+    padding: 2px 8px;
+    height: 94px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+}
+
+.gs-wphidden {
+    display: none;
+}
+
+.gs-wpoutput {
+    overflow: hidden;
+}
+
+.gs-wpoutputline, .gs-wpoutputerror {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gs-wpoutputerror {
+    color: #ff4444;
+}
+
+.gs-wpprompt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gs-wppromptmark {
+    color: #FFD700;
+}
+
+.gs-wpinput {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: #FFD700;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 18px;
+    padding: 0;
+}
+
+.gs-wpprintframe {
+    position: absolute;
+    left: -10000px;
+    top: 0;
+    width: 10px;
+    height: 10px;
+    border: 0;
+}
+
+.gs-wphost {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* the titles down the side: the document's headings, a book's chapters */
+.gs-wpstructure {
+    flex: 0 0 200px;
+    min-height: 0;
+    overflow: auto;
+    background: #0a1238;
+    color: #9ad8ff;
+    font-family: monospace;
+    font-size: 12px;
+    margin-left: 4px;
+}
+
+.gs-wpstructuretitle {
+    display: flex;
+    align-items: center;
+    padding: 3px 8px;
+    background: blue;
+    color: #FFD700;
+}
+
+.gs-wpstructureitem {
+    padding: 3px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gs-wpstructureh1 {
+    color: #FFD700;
+    font-weight: bold;
+}
+
+.gs-wpstructureh2 {
+    padding-left: 20px;
+}
+
+.gs-wpstructureh3 {
+    padding-left: 32px;
+    color: #fff;
+}
+
+.gs-wpstructurenone {
+    padding: 8px;
+}
+
+/* the window: the word processor fills it; Open's list of documents lies over it */
+.gs-wproot {
+    position: relative;
+}
+
+.gs-wpchooser {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    box-sizing: border-box;
+    background: #0a1238;
+}
+
+.gs-wpchooser.gs-wphidden {
+    display: none;
+}
+
+.gs-wpchooserlist {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 6px;
+    box-sizing: border-box;
+    background: #fff;
+    border-radius: 6px;
+    overflow: auto;
+}

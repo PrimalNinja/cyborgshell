@@ -117,12 +117,31 @@
 				objRequest.send(JSON.stringify({ metadata: [], command: strCommand_a + ((strP1_a.length > 0) ? (' ' + strP1_a) : ''), parameters: [{ name: 'p1', value: strP1_a }] }));
 			}
 
-			// the one line at the top of the page
+			// what is happening: the one line at the top of the page until the page's body is in, then a line of the
+			// terminal's (#ge-clioutput .ge-loadprogress), so the page is not pushed down; js/assets.js takes it out
+			// when the page is done
 			function stubStatus(strText_a)
 			{
 				var objLine = document.getElementById('ge-stub');
+				var objTerminal = document.getElementById('ge-clioutput');
+				var objProgress = null;
 
-				if (objLine) { objLine.textContent = strText_a; }
+				if (objTerminal)
+				{
+					if (objLine && objLine.parentNode) { objLine.parentNode.removeChild(objLine); }
+					objProgress = objTerminal.querySelector('.ge-loadprogress');
+					if (!objProgress)
+					{
+						objProgress = document.createElement('div');
+						objProgress.className = 'ge-loadprogress';
+						objTerminal.appendChild(objProgress);
+					}
+					objProgress.textContent = strText_a;
+				}
+				else if (objLine)
+				{
+					objLine.textContent = strText_a;
+				}
 			}
 
 			stubPost('fetchassets', '', function(objResponse_a)

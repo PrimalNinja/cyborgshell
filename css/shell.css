@@ -303,3 +303,61 @@ body.desktop-mode .gs-clidesktop {
 .gs-toolbarmore-menu > :last-child {
 	margin-bottom: 0;
 }
+
+/* jsconnect's choice of key exchange (js/jsconnect.js), asked in the terminal as lines of its own once the shell is
+   in the page. Before the shell is there (assets delivered sealed) jsconnect shows its own card, styled by itself */
+.gs-jsconnectline {
+	color: yellow;
+	display: flex;
+	flex-direction: column;
+	font-family: monospace;
+	font-size: 16px;
+	font-weight: bold;
+	gap: 4px;
+	margin: 4px 0;
+}
+
+.gs-jsconnectline .gs-jsconnectoption {
+	cursor: pointer;
+}
+
+.gs-jsconnectline .gs-jsconnectinput {
+	background: transparent;
+	border: 0;
+	border-bottom: 1px solid yellow;
+	color: yellow;
+	font-family: monospace;
+	font-size: 16px;
+	font-weight: bold;
+	max-width: 60ch;
+	outline: none;
+}
+
+.gs-jsconnectline .gs-jsconnectinput:disabled,
+.gs-jsconnectline .gs-jsconnectdim,
+.gs-jsconnectline .gs-jsconnectbutton:disabled {
+	opacity: 0.4;
+}
+
+.gs-jsconnectline .gs-jsconnectslot {
+	border: 1px dashed yellow;
+	cursor: pointer;
+	max-width: 60ch;
+	padding: 6px;
+}
+
+.gs-jsconnectline .gs-jsconnectfile {
+	display: none;
+}
+
+.gs-jsconnectline .gs-jsconnectbutton {
+	align-self: flex-start;
+	background: blue;
+	border: 1px solid yellow;
+	color: yellow;
+	cursor: pointer;
+	font-family: monospace;
+	font-size: 16px;
+	font-weight: bold;
+	padding: 2px 12px;
+}

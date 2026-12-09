@@ -1,0 +1,151 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><!-- tests/chrome-audit.js: one desktop window (w1) over the shell checkout with a stand-in api and host; the bundles' forms are loaded into it -->
+<link rel="stylesheet" href="/css/cyborgBootstrap.css"><link rel="stylesheet" href="/css/cyborgUI.css">
+<link rel="stylesheet" href="/css/shell.css"><link rel="stylesheet" href="/css/formRenderer.css"><link rel="stylesheet" href="/css/listRenderer.css"><link rel="stylesheet" href="/home/desktop/desktop.css">
+<style>body{background:#0000aa;margin:0} .ge-formbody{color:#fff}</style></head><body>
+<div id="w2" style="position:absolute;left:40px;top:40px;width:1000px;height:650px;background:#001060;border:1px solid yellow;display:none;"><div class="ge-formheader"><span>test2</span><span class="ge-formbuttons"></span></div><div class="ge-formbody" style="height:610px;"></div></div><div id="w1" style="position:absolute;left:20px;top:20px;width:1500px;height:1000px;background:#001060;border:1px solid yellow;"><div class="ge-formheader"><span>test</span><span class="ge-formbuttons"></span></div><div class="ge-formbody" style="height:960px;"></div></div>
+<script src="/3p/jquery-3.7.1.min.js"></script><script src="/js/cyborgUI.js"></script><script src="/js/cyborgShell_API.js"></script>
+<script>
+window.g_strJSDir = '/js/';
+window.g_arrErrors = []; window.onerror = function(m, s, l) { window.g_arrErrors.push(m + ' @' + s + ':' + l); };
+window.g_objFiles = {};   // the dbms space's user layer, in memory: name -> content
+// the records as the forms hold them (the stored form read back), for the checks
+window.tlRead = function(strType_a, strGuid_a) { return window.tlRecordFromStored(JSON.parse(window.g_objFiles[strType_a + '--' + strGuid_a + '.json'])); };
+window.tlWrite = function(objRecord_a) { var o = objRecord_a._RECORD; window.formRecordSetValues(o, objRecord_a.DATA, true); window.g_objFiles[objRecord_a.TYPE + '--' + objRecord_a.GUID + '.json'] = JSON.stringify(o); };
+window.tlReadSettings = function() { return window.g_objFiles['SETTINGS--SETTINGS.json'] ? window.tlRead('SETTINGS', 'SETTINGS').DATA : {}; };
+window.tlWriteSettings = function(objSettings_a) { var r = window.tlRead('SETTINGS', 'SETTINGS'); r.DATA = objSettings_a; window.tlWrite(r); };
+window.g_arrOpened = [];
+window.g_arrAlerts = []; window.g_arrConfirms = []; window.g_blnConfirmAnswer = true; window.g_strPromptAnswer = '';
+var g_objFakeAPI = {
+	dialogAlert: function(strMessage_a, cb_a) { window.g_arrAlerts.push(String(strMessage_a)); if (typeof cb_a === 'function') { cb_a(); } },
+	dialogConfirm: function(strMessage_a, cb_a) { window.g_arrConfirms.push(String(strMessage_a)); cb_a(window.g_blnConfirmAnswer); },
+	dialogPrompt: function(strMessage_a, strDefault_a, cb_a) { window.g_arrConfirms.push(String(strMessage_a)); cb_a(window.g_strPromptAnswer); },
+	application: 'APPKEY',
+	element: function(strScope_a, strSel_a) { return (arguments.length === 1) ? $(strScope_a) : $(strSel_a, strScope_a); },
+	isFunction: function(fn_a) { return typeof fn_a === 'function'; },
+	getOpener: function() { return { userID: 'root1', orientation: '^' }; },
+	openApplication: function(strForm_a, strOr_a, strUser_a, objParams_a, cb_a) { window.g_arrOpened.push({ form: strForm_a, parameters: objParams_a }); if (cb_a) { cb_a({}, ''); } },
+	loadFile: function(strFile_a, cb_a)
+	{
+		var strName = strFile_a.replace(/^(a|targetlock):\\?/, '');
+		var strDir = /^(a|APPKEY):/.test(strFile_a) ? '/APPKEY/' : '/d/';
+		if (window.g_objFiles.hasOwnProperty(strName)) { cb_a({ error: '', content: window.g_objFiles[strName] }); }
+		else { $.ajax({ url: strDir + strName, dataType: 'text', cache: false, success: function(strText_a) { cb_a({ error: '', content: strText_a }); }, error: function() { cb_a({ error: 'not found', content: '' }); } }); }
+	},
+	saveFile: function(strFile_a, strContent_a, cb_a) { window.g_objFiles[strFile_a.replace(/^(a|targetlock):\\?/, '')] = String(strContent_a); cb_a({ error: '' }); },
+	deleteFile: function(strFile_a, cb_a) { delete window.g_objFiles[strFile_a.replace(/^(a|targetlock):\\?/, '')]; cb_a({ error: '' }); },
+	listFiles: function(strPattern_a, cb_a)
+	{
+		var strPat = strPattern_a.replace(/^(a|targetlock):\\?/, '').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+		var re = new RegExp('^' + strPat + '$', 'i');
+		cb_a(Object.keys(window.g_objFiles).filter(function(n) { return re.test(n); }).map(function(n) { return { filename: n, filesize: window.g_objFiles[n].length, modified: '', extension: 'json' }; }));
+	},
+	closeForm: function(strID_a) { window.g_strClosed = strID_a; },
+	print: function(strText_a) { console.log(strText_a); }
+};
+
+// the generic members the shell / desktop api has (the same implementations)
+g_objFakeAPI.escapeHTML = function(strText_a) { return String(strText_a === undefined || strText_a === null ? '' : strText_a).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+g_objFakeAPI.getGUID = function() { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) { var r = Math.random() * 16 | 0; return ((c === 'x') ? r : ((r & 3) | 8)).toString(16); }); };
+g_objFakeAPI.getGUIDHex = function() { var s = ''; for (var i = 0; i < 32; i++) { s += Math.floor(Math.random() * 16).toString(16); } return s; };
+g_objFakeAPI.isGUID = function(strText_a) { return (/^[0-9a-f]{32}$/i.test(String(strText_a || ''))); };
+g_objFakeAPI.parseJSON = function(strText_a, varDefault_a) { var v = varDefault_a; try { v = JSON.parse(strText_a); } catch (e) { v = varDefault_a; } return v; };
+g_objFakeAPI.loadJSON = function(strFile_a, cb_a) { this.loadFile(strFile_a, function(r) { cb_a((r && (!r.error || r.error.length === 0) && r.content) ? g_objFakeAPI.parseJSON(r.content, null) : null); }); };
+g_objFakeAPI.saveJSON = function(strFile_a, v, cb_a) { this.saveFile(strFile_a, JSON.stringify(v), function(r) { cb_a(!r || !r.error || r.error.length === 0); }); };
+g_objFakeAPI.loadStyle = function(strFile_a, fnDone_a) { var strID = 'ge-style-' + (this.application || 'desktop') + '-' + strFile_a.replace(/[^a-zA-Z0-9]/g, ''); if ($('#' + strID).length > 0) { fnDone_a(); } else { this.loadFile((this.application ? 'a:' : '') + strFile_a, function(r) { if (r && (!r.error || r.error.length === 0) && r.content) { $('head').append('<style id="' + strID + '">' + r.content + '</style>'); } fnDone_a(); }); } };
+g_objFakeAPI.hostNative = function() { return (window.chrome && window.chrome.webview && window.chrome.webview.hostObjects && window.chrome.webview.hostObjects.sync) ? (window.chrome.webview.hostObjects.sync.objNative || null) : null; };
+g_objFakeAPI.hostNativeAsync = function() { return (window.chrome && window.chrome.webview && window.chrome.webview.hostObjects) ? (window.chrome.webview.hostObjects.objNative || null) : null; };
+g_objFakeAPI.desktopLayerZ = function(strLayer_a) { return ({ map: 1501, robotwars: 1601 })[strLayer_a] || 1501; };
+g_objFakeAPI.fitToContent = function(strFormID_a, strSelector_a) { window.g_arrFitted = window.g_arrFitted || []; window.g_arrFitted.push(strFormID_a + ' ' + strSelector_a); };
+// a command line to the server (an application's own server side: app <key> <op>): answered from the bundle's canned replies
+// (tests/chrome-stubs.json beside its app folder, loaded by the audit into g_objServerReplies: the longest key the line starts with
+// wins; a reply's content may be an object, sent as JSON text), else an empty success - the server is not here
+window.g_objServerReplies = window.g_objServerReplies || {};
+g_objFakeAPI.serverCommand = function(strLine_a, strContent_a, cb_a) { var strBest = ''; var objReply = null; var strKey = ''; for (strKey in window.g_objServerReplies) { if (window.g_objServerReplies.hasOwnProperty(strKey) && (String(strLine_a).indexOf(strKey) === 0) && (strKey.length > strBest.length)) { strBest = strKey; } } objReply = (strBest.length > 0) ? JSON.parse(JSON.stringify(window.g_objServerReplies[strBest])) : { error: '', message: '', content: '' }; if (objReply.content && (typeof objReply.content === 'object')) { objReply.content = JSON.stringify(objReply.content); } objReply.error = objReply.error || ''; objReply.message = objReply.message || ''; setTimeout(function() { cb_a(objReply); }, 0); };
+g_objFakeAPI.setStatus = function(strFormID_a, strText_a) { window.g_strStatus = String(strText_a); $('#' + strFormID_a + ' .gs-formstatus').text(strText_a); };
+g_objFakeAPI.openApplicationForm = function(objOwner_a, strForm_a, strTitle_a, objParams_a) { var p = objParams_a || {}; p.space = this.application; p.title = strTitle_a; this.openApplication(strForm_a, '^', 'root1', p, function() {}); };
+g_objFakeAPI.listForm = function(strFormID_a, strTarget_a, objLister_a, arrBefore_a) { var arrChildren = (arrBefore_a || []).slice(); var objField = { id: 'field-list-items', type: 'lister', caption: '', label: '', name: 'ITEMS', container: false }; for (var k in objLister_a) { if (objLister_a.hasOwnProperty(k)) { objField[k] = objLister_a[k]; } } arrChildren.push(objField); return new window.formRenderer(this, strFormID_a, { fill: true, readonly: false, target: strTarget_a, layoutSections: [{ id: 'section-list', caption: '', containers: [{ id: 'container-list', type: 'verticalcontainer', name: 'LIST', caption: '', label: '', children: arrChildren }] }] }); };
+// the language members as desktop_api.js has them (api.desktop.language / loadStrings / T), english only here
+g_objFakeAPI.language = 'english';
+g_objFakeAPI.languageStrings = {};
+g_objFakeAPI.loadStrings = function(cb_a)
+{
+	var objThisAPI = this; var strSpace = String(objThisAPI.application || 'desktop'); var strLanguage = g_objFakeAPI.language || 'english';
+	var objSpace = g_objFakeAPI.languageStrings[strSpace] || {};
+	function loadOne(strName_a, cbDone_a) { if (objSpace[strName_a]) { cbDone_a(); } else { objThisAPI.loadJSON('a:lang-' + strName_a + '.json', function(v) { objSpace[strName_a] = v || {}; cbDone_a(); }); } }
+	g_objFakeAPI.languageStrings[strSpace] = objSpace;
+	loadOne('english', function() { if (strLanguage === 'english') { cb_a(); } else { loadOne(strLanguage, cb_a); } });
+};
+g_objFakeAPI.T = function(strSection_a, strKey_a, objReplace_a)
+{
+	var strSpace = String(this.application || 'desktop'); var strLanguage = g_objFakeAPI.language || 'english'; var objSpace = g_objFakeAPI.languageStrings[strSpace] || {}; var strResult = null; var strName = '';
+	if (objSpace[strLanguage] && objSpace[strLanguage][strSection_a] && (objSpace[strLanguage][strSection_a][strKey_a] !== undefined)) { strResult = String(objSpace[strLanguage][strSection_a][strKey_a]); }
+	else if (objSpace.english && objSpace.english[strSection_a] && (objSpace.english[strSection_a][strKey_a] !== undefined)) { strResult = String(objSpace.english[strSection_a][strKey_a]); }
+	else { strResult = strKey_a; }
+	if (objReplace_a) { for (strName in objReplace_a) { if (Object.prototype.hasOwnProperty.call(objReplace_a, strName)) { strResult = strResult.split('{' + strName + '}').join(String(objReplace_a[strName])); } } }
+	return strResult;
+};
+g_objFakeAPI.broadcast = function(strQueue_a, strMessage_a, objData_a) { window.g_arrBroadcasts = window.g_arrBroadcasts || []; window.g_arrBroadcasts.push(strQueue_a + '/' + strMessage_a); };
+g_objFakeAPI.loadScripts = function(strFormID_a, arrNeeded_a, fnDone_a)
+{
+	var self = this; var arrScripts = []; var i = 0;
+	for (i = 0; i < arrNeeded_a.length; i++) { if (!window[arrNeeded_a[i].name]) { arrScripts.push(arrNeeded_a[i].url); } }
+	i = 0;
+	function next()
+	{
+		if (i < arrScripts.length)
+		{
+			if (arrScripts[i].indexOf('space:') === 0 || arrScripts[i].indexOf('desktop:') === 0) { self.loadFile(((arrScripts[i].indexOf('space:') === 0 && self.application) ? 'a:' : '') + arrScripts[i].substring(arrScripts[i].indexOf(':') + 1), function(r) { if (r && !r.error && r.content) { $.globalEval(r.content); i++; next(); } else { $('#' + strFormID_a + ' .ge-formbody').html('<div class="gs-formmessage">Could not load ' + arrScripts[i] + '</div>'); } }); }
+			else { $.ajax({ url: arrScripts[i], dataType: 'script', cache: true, success: function() { i++; next(); }, error: function() { $('#' + strFormID_a + ' .ge-formbody').html('<div class="gs-formmessage">Could not load ' + arrScripts[i] + '</div>'); } }); }
+		}
+		else { fnDone_a(); }
+	}
+	next();
+};
+// the toolbars fitted to their width as the desktop has them (the shell's own toolbarFit, not a stand-in)
+g_objFakeAPI.toolbarFit = (new cyborgShell_API({})).toolbarFit;
+// as desktop_api.js has it
+g_objFakeAPI.setFormTitle = function(strFormID_a, strTitle_a) { $('#' + strFormID_a + ' .ge-formheader').children('span').first().text(strTitle_a); };
+// ?w=360: the window as a phone has it, from the start (tests/chrome-audit.js --phone)
+if (/[?&]w=(\d+)/.test(location.search)) { document.getElementById('w1').style.width = RegExp.$1 + 'px'; document.getElementById('w2').style.width = RegExp.$1 + 'px'; }
+window.g_objFakeAPI = g_objFakeAPI;
+window.g_objQueues = {};
+window.g_arrNative = [];
+window.chrome = { webview: { hostObjects: { sync: { objNative: {
+	schemeList: function() { return JSON.stringify([{ guid: 'a0000000000000000000000000000001', name: 'FLEET', steps: 2 }, { guid: 'a0000000000000000000000000000002', name: 'OTHER', steps: 1 }]); },
+	schemeEncode: function(sc, t) { return (sc === 'a0000000000000000000000000000001') ? btoa(unescape(encodeURIComponent('S1:' + t))) : ''; },
+	schemeDecode: function(sc, b) { var p = ''; try { p = decodeURIComponent(escape(atob(b))); } catch (e) { p = ''; } return (sc === 'a0000000000000000000000000000001' && p.indexOf('S1:') === 0) ? p.substring(3) : ''; },
+	mqFetchNext: function(sc, s, q, after) { var arr = window.g_objQueues[q] || []; var next = null; for (var i = 0; i < arr.length; i++) { if (next === null && (after === '' || arr[i].filename > after)) { next = arr[i]; } } window.g_arrNative.push('fetch:' + sc + ':' + q + ':' + after); if (sc !== 'a0000000000000000000000000000001') { return JSON.stringify({ filename: '', text: '', error: 'scheme' }); } return next ? JSON.stringify(next.bad ? { filename: next.filename, text: '', error: 'decode' } : { filename: next.filename, text: next.text.replace(/^MSG:/, '') }) : ''; },
+	mqSend: function(sc, s, q, text) { window.g_arrSent = window.g_arrSent || []; window.g_arrSent.push({ scheme: sc, server: s, queue: q, message: JSON.parse(text) }); return s !== 'https://down.example/mq.php' && sc === 'a0000000000000000000000000000001'; },
+	allocateMessageROM: function(p) { window.g_arrNative.push('rom:' + p); return 3; },
+	freeMessageROM: function(h) { window.g_arrNative.push('free:' + h); return true; },
+	openFileDialog: function(t, f) { window.g_arrNative.push('open:' + t); return window.g_strFileAnswer || ''; },
+	loadJSONFile: function(p) { window.g_arrNative.push('load:' + p); return window.g_strFileText || ''; },
+	httpFetchNext: function(s, q, after) { var arr = window.g_objQueues[q] || []; var next = null; for (var i = 0; i < arr.length; i++) { if (next === null && (after === '' || arr[i].filename > after)) { next = arr[i]; } } window.g_arrNative.push('fetch:' + q + ':' + after); return next ? JSON.stringify({ filename: next.filename, data: btoa(unescape(encodeURIComponent(next.text))) }) : ''; },
+	httpFetchNextDetectBase64: function(h, s, q, after) { return this.httpFetchNext(s, q, after); }
+	,
+	// Saturn's NTS natives (the jsdom suites' fake): files in a map, nothing mounted, no containers
+	getDefaultDataFolder: function() { return 'D:\\NTS'; },
+	saveJSONFile: function(p, t) { window.g_objHostFiles = window.g_objHostFiles || {}; window.g_objHostFiles[p] = t; return true; },
+	createFolder: function() { return true; },
+	getFiles: function(f) { var arr = []; var k; var o = window.g_objHostFiles || {}; for (k in o) { if (o.hasOwnProperty(k) && (k.indexOf(f + '\\') === 0) && (k.slice(f.length + 1).indexOf('\\') < 0)) { arr.push(k); } } return arr; },
+	decodeFileToString: function(p) { var o = window.g_objHostFiles || {}; return o.hasOwnProperty(p) ? o[p] : ''; },
+	encodeStringToFile: function(t, p) { window.g_objHostFiles = window.g_objHostFiles || {}; window.g_objHostFiles[p] = t; return true; },
+	secureDelete: function(p) { var o = window.g_objHostFiles || {}; var b = o.hasOwnProperty(p); delete o[p]; return b; },
+	getLayerSchemes: function() { return '[]'; },
+	getDataScheme: function() { return JSON.stringify({ STEPS: [{ ENCODING: 'BRICS', ROMS: ['@structural'], TANGO: false, INTEGRITY: 'NONE' }] }); },
+	filestoreIsMounted: function() { return false; },
+	filestoreLastWritten: function() { return 0; },
+	listContainers: function() { return '[]'; },
+	getProductName: function() { return 'SATURN'; },
+	getRegistrationInfo: function() { return '{}'; },
+	fileExists: function() { return false; },
+	getEntropy: function() { return ''; },
+	loadBinaryFile: function() { return ''; },
+	getResidentROMDisplayBase64: function() { return ''; },
+	getResidentROM2DisplayBase64: function() { return ''; },
+	getResidentROM3DisplayBase64: function() { return ''; },
+	collectFastEntropy: function() { return true; },
+	collectOnDemandEntropy: function() { return true; },
+	decodeROMToBase64: function() { return ''; }
+} } } } };
+</script></body></html>

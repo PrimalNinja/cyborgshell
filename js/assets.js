@@ -231,7 +231,8 @@ function assetsPost(strName_a, cb_a, blnRetry_a)
 }
 
 // the page built: the sealed connection made where the site has one, then every page-stage asset fetched and put
-// in the page, in order. The stub's line says what is happening and goes at the end
+// in the page, in order. The stub's line says what is happening (a line of the terminal's once the body is in) and goes
+// at the end
 function assetsStart()
 {
 	var arrPage = [];
@@ -264,6 +265,9 @@ function assetsStart()
 		else
 		{
 			objLine = document.getElementById('ge-stub');
+			if (objLine && objLine.parentNode) { objLine.parentNode.removeChild(objLine); }
+			// the progress the terminal showed once the body was in (the stub's stubStatus)
+			objLine = document.querySelector('#ge-clioutput .ge-loadprogress');
 			if (objLine && objLine.parentNode) { objLine.parentNode.removeChild(objLine); }
 		}
 	}

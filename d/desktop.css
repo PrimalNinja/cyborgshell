@@ -1,0 +1,767 @@
+::selection {
+    background-color: #FFD700;
+    color: #000;
+}
+
+a {
+    color: cyan;
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+body {
+    background: blue;
+    color: yellow;
+    height: 800px;
+    overflow: hidden;
+}
+
+.gs-add-user {
+    cursor: pointer;
+    display: inline-block;
+    font-weight: bold;
+    height: 50px;
+    line-height: 50px;
+    text-align: center;
+    vertical-align: middle;
+    width: 50px;
+}
+
+.gs-add-user:hover {
+    background: #222;
+    border-radius: 3px;
+    color: #FFD700;
+}
+
+.gs-center-card {
+    background-color: rgba(0,0,0,0.7);
+    border: 1px solid yellow;
+    border-radius: 12px;
+    left: 50% !important;
+    padding: 32px;
+    position: fixed !important;
+    text-align: center;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    backdrop-filter: blur(10px);
+	z-index: 9999 !important;
+}
+
+.gs-center-card h1 {
+    color: #FFD700;
+    font-family: monospace;
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.gs-center-card p {
+    color: yellow;
+    font-family: monospace;
+    margin-bottom: 24px;
+}
+
+.gs-clicommand {
+    background: blue;
+    border: none;
+    box-sizing: border-box;
+    color: yellow;
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: bold;
+    outline: none;
+    overflow: none;
+    width: 100%;
+}
+
+.gs-clicontent {
+    box-sizing: border-box;
+    padding-bottom: 5px;
+    padding-top: 5px;
+    width: 100%;
+}
+
+.gs-clidesktop {
+    z-index: 2001;
+}
+
+.gs-clidesktoptaskbar {
+    align-items: center;
+    backdrop-filter: blur(10px);
+    background: rgba(30,30,60,0.50);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    bottom: 10px;
+    box-shadow: 0 2px 12px 2px rgba(0,0,0,0.18);
+    color: #ffffc0;
+    display: flex;
+    height: 40px;
+    justify-content: flex-start;
+    left: 10px;
+    padding: 0 8px;
+    position: absolute;
+    right: 10px;
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.gs-clidesktoptaskbar-icon {
+    border-radius: 4px;
+    cursor: pointer;
+    height: 32px;
+    padding: 4px;
+    width: 32px;
+}
+
+.gs-clidesktoptaskbar-icon:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    transform: scale(1.1);
+}
+
+.gs-clidesktoptaskbar-icon svg {
+    color: yellow;
+    height: 100%;
+    width: 100%;
+}
+
+.gs-clidesktoptaskbar-icons {
+    align-items: center;
+    display: flex;
+    gap: 20px;
+}
+
+.gs-clidesktop-icon {
+    align-items: center;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    height: 80px;
+    justify-content: center;
+    position: absolute;
+    transition: all 0.2s;
+    width: 80px;
+}
+
+.gs-clidesktop-icon:hover {
+    background-color: rgba(255,255,255,0.1);
+    transform: scale(1.05);
+}
+
+.gs-clidesktop-icon span {
+    color: yellow;
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.gs-clidesktop-icon svg {
+    color: yellow;
+    height: 32px;
+    margin-bottom: 8px;
+    width: 32px;
+}
+
+.gs-nop-delete {
+    display: inline-block;
+    height: 50px;
+    line-height: 50px;
+    width: 50px;
+}
+
+.gs-nop-user {
+    display: inline-block;
+    height: 50px;
+    line-height: 50px;
+    text-align: center;
+    vertical-align: middle;
+    width: 100px;
+}
+
+.gs-ocr-container {
+    display: none;
+}
+
+/* .gs-desktopheader {
+    border-bottom: 1px solid yellow;
+    box-sizing: border-box;
+    font-family: monospace !important;
+    font-size: 16px !important;
+    font-weight: bold !important;
+    overflow: hidden;
+    padding: 10px;
+    padding-right: 50px;
+    position: relative;
+    tab-size: 4;
+    white-space: pre-wrap;
+    width: 100%;
+} */
+
+.gs-popup-close-btn:hover {
+    background-color: rgba(255, 0, 0, 0.2);
+    border-radius: 50%;
+}
+
+.gs-remove-btn {
+    color: #ff4444;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    opacity: 1;
+    position: absolute;
+    right: 10px;
+    top: 10px;
+}
+
+.gs-simple-taskbar {
+    align-items: center;
+    backdrop-filter: blur(10px);
+    background: rgba(30,30,60,0.50);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    box-shadow: 0 2px 12px 2px rgba(0,0,0,0.18);
+    color: #ffffc0;
+    display: flex;
+    justify-content: center;
+    padding: 4px;
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.gs-table-position {
+    cursor: pointer;
+    display: inline-block;
+    font-weight: bold;
+    height: 50px;
+    line-height: 50px;
+    text-align: center;
+    vertical-align: middle;
+    width: 50px;
+}
+
+.gs-table-position:hover {
+    background: #222;
+    border-radius: 3px;
+    color: #FFD700;
+}
+
+.gs-user-name {
+    cursor: pointer;
+    display: inline-block;
+    font-size: 16px;
+    font-weight: bold;
+    height: 50px;
+    line-height: 50px;
+    text-align: center;
+    vertical-align: middle;
+    width: 100px;
+}
+
+.gs-user-space-popup {
+    align-items: center;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    height: 100%;
+    justify-content: center;
+    left: 0;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 6001;
+}
+
+.gs-user-space-popupcontainer {
+    border: 2px solid yellow;
+    position: relative;
+	margin: 20px; 
+}
+
+.gs-table-scroll-wrapper {
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow: auto;
+    border-radius: 8px;
+}
+
+.gs-user-space-glass {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(0.7px);
+    -webkit-backdrop-filter: blur(0.7px);
+    box-shadow: 0 2px 12px 2px rgba(0,0,0,0.18);
+}
+
+.gs-user-spaces {
+    z-index: 2002;
+}
+
+.gs-space-label {
+    z-index: 2003;
+}
+
+.gs-user-table
+{
+	white-space: nowrap;
+    border-collapse: collapse;
+    background: darkblue;
+    border: 1px solid yellow;
+    min-width: 300px;
+}
+
+.gs-user-table td {
+    padding: 4px 8px;
+    xborder: 1px solid yellow;
+    text-align: center;
+    vertical-align: middle;
+    min-width: 60px;
+}
+
+.gs-user-table .gs-cell {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.gs-delete-user {
+    cursor: pointer;
+    display: inline-block;
+    font-weight: bold;
+    height: 50px;
+    line-height: 50px;
+    text-align: center;
+    vertical-align: middle;
+    width: 50px;
+}
+
+.gs-delete-user:hover {
+    background: #222;
+    border-radius: 3px;
+    color: #FFD700;
+}
+
+.gs-orientation {
+    cursor: pointer;
+    display: inline-block;
+    font-weight: bold;
+    height: 50px;
+    line-height: 50px;
+    text-align: center;
+    vertical-align: middle;
+    width: 50px;
+}
+
+.gs-orientation:hover {
+    background: #222;
+    border-radius: 3px;
+    color: #FFD700;
+}
+
+gs-table-scroll-wrapper::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+.gs-table-scroll-wrapper::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+}
+
+.gs-table-scroll-wrapper::-webkit-scrollbar-thumb {
+    background: yellow;
+    border-radius: 6px;
+    border: 2px solid rgba(0,0,0,0.3);
+}
+
+.gs-table-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #FFD700;
+}
+
+.gs-table-scroll-wrapper::-webkit-scrollbar-corner {
+    background: rgba(0,0,0,0.3);
+}
+
+/* For Firefox */
+.gs-table-scroll-wrapper {
+    scrollbar-width: thin;
+    scrollbar-color: yellow rgba(0,0,0,0.3);
+}
+
+.rtli {
+    text-align: right;
+}
+
+.rtlo {
+    direction: rtl;
+    unicode-bidi: bidi-override;
+}
+
+.dragover-highlight {
+    background-color: grey;
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+    xborder: 2px solid #007bff;
+}
+
+#ge-cyborg-desktop {
+    background: blue;
+    box-sizing: border-box;
+    color: yellow;
+    height: 99%;
+    left: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1001;
+}
+
+@media only screen and (max-width: 650px) {
+    .gs-clicontainer {
+        height: 93%;
+    }
+}
+@media only screen and (max-height: 650px) {
+    .gs-clicontainer {
+        height: 85%;
+    }
+}
+
+/* ---- Table Setup: a nicer look in the same boxes (the grid's size is unchanged, so it still suits small screens) */
+.gs-user-space-popup {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.gs-user-space-popup ::selection {
+    background: transparent;
+}
+
+.gs-user-space-popupcontainer {
+    border: 1px solid rgba(255, 215, 0, 0.65);
+    border-radius: 14px;
+    box-shadow: 0 0 32px rgba(255, 215, 0, 0.22);
+    overflow: hidden;
+}
+
+.gs-user-table {
+    background: radial-gradient(circle at center, #1d2f8a 0%, #101c5a 55%, #0a1238 100%);
+    border: none;
+}
+
+.gs-user-table .gs-cell.gs-setup-table {
+    background: linear-gradient(135deg, #6b4a1f 0%, #3d2a10 100%);
+    border: 2px solid rgba(255, 215, 0, 0.55);
+    border-radius: 14px;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+    color: #FFD700;
+    font-family: monospace;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.gs-add-user,
+.gs-delete-user,
+.gs-orientation {
+    background-clip: content-box;
+    border-radius: 50%;
+    box-sizing: border-box;
+    color: #fff;
+    font-size: 20px;
+    line-height: 32px;
+    padding: 9px;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.gs-add-user {
+    background-color: #1e7a3c;
+}
+
+.gs-add-user:hover {
+    background: #2fae58;
+    background-clip: content-box;
+    border-radius: 50%;
+    color: #fff;
+}
+
+.gs-delete-user {
+    background-color: #8c1d2a;
+    font-size: 16px;
+}
+
+.gs-delete-user:hover {
+    background: #c22c3d;
+    background-clip: content-box;
+    border-radius: 50%;
+    color: #fff;
+}
+
+.gs-orientation {
+    background-color: #c49012;
+    color: #1a1200;
+    font-size: 22px;
+}
+
+.gs-orientation:hover {
+    background: #FFD700;
+    background-clip: content-box;
+    border-radius: 50%;
+    color: #1a1200;
+}
+
+.gs-add-user:active,
+.gs-delete-user:active,
+.gs-orientation:active {
+    transform: scale(0.9);
+}
+
+.gs-user-name {
+    background-clip: content-box;
+    background-color: #142474;
+    border-radius: 20px;
+    box-sizing: border-box;
+    color: #FFD700;
+    font-size: 14px;
+    line-height: 36px;
+    overflow: hidden;
+    padding: 7px 4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gs-table-position {
+    background: #FFD700;
+    background-clip: content-box;
+    border-radius: 18px;
+    box-sizing: border-box;
+    color: #1a1200 !important;
+    display: inline-block;
+    height: 50px;
+    line-height: 34px;
+    padding: 8px 6px;
+    text-align: center;
+    vertical-align: middle;
+    width: 100px;
+}
+
+.gs-setupbar {
+    align-items: center;
+    display: flex;
+    gap: 4px;
+    left: 8px;
+    position: absolute;
+    top: 8px;
+    z-index: 5;
+}
+
+.gs-setupselect {
+    background: #0a1238;
+    border: 1px solid rgba(255, 215, 0, 0.6);
+    border-radius: 6px;
+    color: #FFD700;
+    font-family: monospace;
+    font-size: 12px;
+    height: 30px;
+    max-width: 150px;
+    padding: 0 4px;
+}
+
+.gs-setupbtn {
+    background: #142474;
+    border: 1px solid rgba(255, 215, 0, 0.6);
+    border-radius: 50%;
+    color: #FFD700;
+    cursor: pointer;
+    font-size: 14px;
+    height: 30px;
+    line-height: 26px;
+    padding: 0;
+    text-align: center;
+    width: 30px;
+}
+
+.gs-setupbtn:active {
+    transform: scale(0.9);
+}
+
+
+/* the desktop's dialogs (api.dialogAlert / dialogConfirm / dialogPrompt): a modal over the table, the standard buttons */
+.gs-dtdialog-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gs-dtdialog {
+    background: #0a1238;
+    color: #FFD700;
+    border: 1px solid #FFD700;
+    border-radius: 8px;
+    min-width: 300px;
+    max-width: 560px;
+    max-height: 80vh;
+    overflow: auto;
+    padding: 16px 18px 12px 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.gs-dtdialog-message div {
+    margin-bottom: 4px;
+}
+
+.gs-dtdialog-input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 6px;
+    background: #111;
+    color: #FFD700;
+    border: 1px solid #FFD700;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-family: monospace;
+}
+
+.gs-dtdialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.gs-dtdialog-button {
+    background: #FFD700;
+    color: #000;
+    border: 0;
+    border-radius: 6px;
+    padding: 5px 14px;
+    font-family: monospace;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* the pieces every desktop form is made of: a flex column root, the status line, yellow buttons, white panels, the
+   lister's white box, a message in place of a form; a form writes <button class="gs-formbutton ge-save"> and nothing else */
+/* a form taller than its window scrolls as a whole (a panel of fields); a form with a gs-formfill / gs-formlist
+   box fits its window and that box scrolls instead */
+.gs-formroot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.gs-formbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    margin-bottom: 6px;
+}
+
+.gs-formbar .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.gs-formstatus {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: monospace;
+    font-size: 12px;
+    color: #9ad8ff;
+    min-height: 16px;
+}
+
+.gs-formbutton {
+    background: #FFD700;
+    color: #000;
+    border: 0;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: monospace;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.gs-formpanel {
+    background: #fff;
+    border-radius: 6px;
+    padding: 8px;
+    color: #000;
+}
+
+.gs-formfill {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.gs-formlist {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    background: #fff;
+    color: #212529;
+    border-radius: 6px;
+    padding: 6px;
+    box-sizing: border-box;
+}
+
+.gs-formbuttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+/* a status line straight under the root (no bar around it) keeps to one line */
+.gs-formroot > .gs-formstatus {
+    flex: 0 0 auto;
+    margin-bottom: 6px;
+}
+
+.gs-formtext {
+    font-family: monospace;
+    font-size: 13px;
+    color: #FFD700;
+}
+
+.gs-formheading {
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: bold;
+    color: #FFD700;
+    margin: 10px 0 6px 0;
+}
+
+.gs-formmessage {
+    padding: 40px;
+    color: yellow;
+    font-family: monospace;
+}
+
+.gs-formnote {
+    flex: 0 0 auto;
+    background: #fff;
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: #000;
+    margin-bottom: 6px;
+}
+
+.gs-formnote p {
+    margin: 0;
+}

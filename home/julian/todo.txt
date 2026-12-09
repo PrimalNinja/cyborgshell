@@ -1,0 +1,75 @@
+done:
+
+	DONE: HCJS rebranded to CyborgShell.
+	DONE: resolved xbox one browser's autocapitalisation issues by using email instead of text input types.
+	DONE: mime detection
+	DONE: transformations
+	DONE: linked transformations, I.e. transform js to c and z80
+	DONE: turn off autocapitalise https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/autocapitalize
+	DONE: have a way to enter blank lines
+
+BUGS:
+
+	fix session timeout issue
+
+binary files:
+
+	need to code build to revert unbuild of binary HEX files
+	drag to binary
+	editable data format savable to binary maybe with header and data
+
+desktop:
+
+	fetch username via API for desktop
+	choose drop box layout, assign project, drag files to box
+	
+editing:
+
+	fullscreen editor
+
+events:
+
+	link drop <project>
+
+general files:
+
+	add upload command
+	add download command
+	database plugin
+	mapped backend drives as spaces
+	qztray frontend drives as spaces
+
+integration / networking:
+
+	CORS gateway
+	JSON API for commands
+
+languages:
+
+	update language translation files
+
+messaging:
+
+	feedback command
+	messages command
+	message command
+	reply command
+
+projects:
+
+	hidden users with autoshares as projects / spaces
+
+scheduling:
+
+	scheduling of projects or transformers
+
+security:
+
+	ZOSCII for API Keys
+	ZOSCII for programs system programs
+	ZOSCII for user programs
+
+transformers:
+
+	session transformer based on passthrough with session clearing/loading/saving etc
+

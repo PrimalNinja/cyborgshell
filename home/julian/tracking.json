@@ -1,0 +1,102 @@
+[
+   {
+      "id":"section-tracking-header",
+      "caption":"Form Header",
+      "containers":[
+         {
+            "id":"container-tracking-header",
+            "type":"verticalcontainer",
+            "caption":"Form Header Container",
+            "name":"FORMHEADER",
+            "label":"Form Header",
+            "children":[
+               {
+                  "id":"field-tracking-entity",
+                  "type":"textbox",
+                  "caption":"Entity Name",
+                  "label":"Entity Name",
+                  "name":"ENTITYNAME",
+                  "value":"Tracking",
+                  "container":false
+               },
+               {
+                  "id":"field-tracking-formver",
+                  "type":"number",
+                  "caption":"Form Version",
+                  "label":"Form Version",
+                  "name":"FORMVERSION",
+                  "value":"1",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-tracking-data",
+      "caption":"Tracking Information",
+      "containers":[
+         {
+            "id":"container-tracking-basic",
+            "type":"verticalcontainer",
+            "caption":"Basic Information",
+            "name":"TRACKINGBASIC",
+            "label":"Tracking Details",
+            "children":[
+               {
+                  "id":"field-tracking-id",
+                  "type":"textbox",
+                  "caption":"Tracking ID",
+                  "label":"Tracking ID",
+                  "name":"TRACKINGID",
+                  "required":"yes",
+                  "readonly":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-tracking-connote",
+                  "type":"textbox",
+                  "caption":"Connote Number",
+                  "label":"Connote Number",
+                  "name":"CONNOTENUMBER",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-tracking-datetime",
+                  "type":"date",
+                  "caption":"Date/Time",
+                  "label":"Date/Time",
+                  "name":"TRACKINGDATETIME",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-tracking-location",
+                  "type":"textbox",
+                  "caption":"Location",
+                  "label":"Location",
+                  "name":"LOCATION",
+                  "container":false
+               },
+               {
+                  "id":"field-tracking-notes",
+                  "type":"multilinetextbox",
+                  "caption":"Notes",
+                  "label":"Notes",
+                  "name":"TRACKINGNOTES",
+                  "container":false
+               },
+               {
+                  "id":"field-tracking-gps",
+                  "type":"gps",
+                  "caption":"GPS Coordinates",
+                  "label":"GPS Coordinates",
+                  "name":"GPSCOORDINATES",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   }
+]

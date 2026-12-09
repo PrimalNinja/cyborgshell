@@ -20,6 +20,8 @@ The on / off switches are in `inc-env.php`, with the server's other settings:
 |---|---|---|
 | `JSCONNECT` | `TRUE` / `FALSE` | the sealed connection for commands and data |
 | `JSCONNECTREQUIRED` | `TRUE` / `FALSE` | `TRUE` refuses any command that is not sealed (shell.exe and API callers too) |
+| `JSCONNECTDH` | `TRUE` / `FALSE` | the page may make the connection by Diffie-Hellman key exchange (absent = `TRUE`) |
+| `JSCONNECTPSK` | `TRUE` / `FALSE` | the page may make the connection with the pre-shared key instead (absent = `FALSE`); with both on, the page asks which |
 | `KEYLOGIN` | `TRUE` / `FALSE` | members log in with two pictures |
 | `ASSETDELIVERY` | `SEALED` / `PLAIN` / `STATIC` | how the page's files reach the browser |
 | `BUNDLED` | `TRUE` / `FALSE` | `TRUE` serves the bundles (`system/assets-bundled.json`) in place of the files one by one (`system/assets.json`) |
@@ -70,7 +72,9 @@ script.
 | `inc-jsconnect.php` | server | the handshake, the session ROM, the sessions, opening and sealing |
 | `inc-zoscii.php` | server | the codecs (already part of CyborgShell for ZWT) |
 | `system/jsconnect.json` | server | the switch and the settings |
-| `tests/test-jsconnect.js`, `tests/test-trits.php` | tests | the page's scripts against a live server, the wire checked for plaintext; the arithmetic against gmp and bcmath |
+| `system/jsconnect/presharedkey.json` | server | the pre-shared key the server holds (only read with `JSCONNECTPSK` on; `docs/presharedkey.json.example`) |
+| `tests/test-jsconnect.js`, `tests/test-trits.php` | tests | the page's scripts against a live server, the wire checked for plaintext; the arithmetic against gmp and bcmath; the pre-shared key in place of the exchange, and its refusals |
+| `tests/test-jsconnect-choice.js` | tests | the choice form in headless chromium (playwright): dimming, typed and browsed keys, refusal, both methods connecting |
 
 ## The handshake
 
@@ -107,6 +111,72 @@ The arithmetic is in trits because a table of 243 × 243 products is a fixed loo
 square of the trit-byte count, like any schoolbook multiply, with no 32-bit or 53-bit overflow to think about in ES5.
 One 2048-bit power with a 160-trit exponent is about 0.5 s in a current browser; a 4-exchange handshake is 8 of them,
 run one per timer tick so the page can show "Securing the connection... k/8".
+
+## The pre-shared key (9 December 2026)
+
+Diffie-Hellman is the last of the three in the order of key trust; a key handed over in the office is the first.
+With `JSCONNECTPSK` on, a key the two ends already hold replaces the Diffie-Hellman: it is the micro ROM the session
+ROM comes sealed under, in place of the exchanged secrets. Nothing else differs.
+
+**The choice is the user's, explicitly.** When the server offers the pre-shared key (`JSCONNECTPSK`), before anything
+sealed is fetched the page shows a small form of jsconnect's own: *Diffie-Hellman key exchange* or *Pre-shared key*.
+Neither is chosen for the user, so Connect is dimmed until one is; the three key boxes and the key file are dimmed
+until *Pre-shared key* is chosen; a method the server has turned off is dimmed. A server offering Diffie-Hellman only
+(`JSCONNECTPSK` off - the shipped setting) asks nothing and connects as it always did.
+
+Where it is asked (10 December 2026):
+
+- **Before the shell is in the page** (the assets delivered sealed): a card of jsconnect's own over the page, in the look
+  of the login card. There is no style sheet yet - the page's come through the connection being made - so its style is
+  embedded in `js/jsconnect.js` (`JSCONNECT_CARDSTYLE`, put in the head once as `#ge-jsconnectstyle`) and covers only the
+  `gs-jsconnectcard` classes.
+- **Once the shell is in the page** (an element `#ge-clioutput`, the terminal's output): as lines of the terminal right
+  under its output (`gs-jsconnectline`, styled in `css/shell.css`) - not inside it, since the shell redraws its output
+  line by line and would take the choice with it.
+
+The key file can be browsed to or dropped on its slot. The elements carry `ge-` classes for the code (`ge-dh`, `ge-psk`,
+`ge-key1..3`, `ge-keyslot`, `ge-keyfile`, `ge-connect`, `ge-error`) and `gs-jsconnect*` classes for the look.
+
+**After the connection** the page's assets arrive through it. Once the page's body is in, the stub's progress
+("Fetching assets... n/m") is a line of the terminal - a `div.ge-loadprogress` inside `#ge-clioutput` - in place of the
+stub's line above the page, so the page is not pushed down; it goes when the page is done.
+
+**The key** is the nuget's hand-typed microZOSCII key (`MicroZOSCII.FromBase62` / `ToBase62`): three strings of 54
+base-62 characters, digits `0-9A-Za-z` in that order. Each string is one number, most significant character first,
+written as 80 hex nibbles - the value mod 16^80, zero padded, as `Base62ChunkToHex` does (a string can be worth
+slightly more than 16^80; the excess is dropped there and here alike). The three in order are the 240-nibble micro
+ROM (carried as 120 bytes, high nibble first). Any 54 base-62 characters are a valid string, so a key can be made with
+the nuget (`MicroZOSCII.ToBase62` of any 240 nibbles) or simply typed at random. A key lacking one of the sixteen
+nibble values cannot carry microBRICS2; the page says so before sending anything, and a server holding one refuses
+(for random keys the odds are about one in five million).
+
+On the page the user types the three strings, or browses to the key file, which fills the three boxes (spaces and
+line breaks a string picks up when copied are ignored). The server holds the same file as
+`system/jsconnect/presharedkey.json`:
+
+```json
+{ "keys": ["<54 base-62>", "<54 base-62>", "<54 base-62>"] }
+```
+
+**The handshake:**
+
+1. The page sends `jsconnect` with `{"method": "psk"}`.
+2. The server makes a session ROM as in step 3 above and answers `{"session": id, "rom": base64(microBRICS2(rollinghash
+   + session ROM) under the key)}` - exactly the Diffie-Hellman answer without the public values. Should the position
+   drawn lack a value its headers need, the session ROM is drawn again (the key is fixed, so there is nothing to
+   exchange again). The session file records `"method": "psk"`.
+3. The page opens the session ROM under its key. From here on nothing differs from Diffie-Hellman.
+
+A key other than the server's does not open the session ROM (the rolling hash does not hold), and the page puts the
+choice to the user again, saying so. The key never crosses the wire. The method and the key are kept in the page's
+memory only, like the session, so a session the server drops is made again the same way without asking; a reload
+asks again.
+
+**What is recorded:** a login (and a login passed on by a related site) records `"connection": "psk"` on the device key
+and on the account's `"connected"`, beside `"dh"` and `"plain"`, so the site's keepers can see who connected by key.
+
+The Diffie-Hellman request now carries `"method": "dh"` as well; a server reads anything that is not `"psk"` as
+Diffie-Hellman, so either side may be older than the other.
 
 ## The wire after the handshake
 
@@ -177,7 +247,9 @@ command inside a sealed request is checked against the lockdown like any other.
 * `ttl` - seconds a session is served for after its handshake. Sessions are files in
   `system/jsconnect/sessions/`; the folder is made on first use and must be writable.
 
-The page reads `g_objCyborgShellConfig.jsconnect` (`enabled`, `exchanges`, `groupbytes`) from `inc-jsconfig.php`.
+The page reads `g_objCyborgShellConfig.jsconnect` (`enabled`, `exchanges`, `groupbytes`, `dh`, `psk`) from
+`inc-jsconfig.php`. `dh` and `psk` are `inc-env.php`'s `JSCONNECTDH` and `JSCONNECTPSK`; the pre-shared key itself is
+`system/jsconnect/presharedkey.json` (see "The pre-shared key").
 
 ## Using it from your own page
 

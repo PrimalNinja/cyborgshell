@@ -8,8 +8,16 @@
 // (with js/trits.js and js/zoscii.js); the arithmetic here is inc-trits.php, the codecs inc-zoscii.php. The spec is
 // docs/JSCONNECT.md.
 //
-// On or off is inc-env.php's: JSCONNECT (TRUE / FALSE), and JSCONNECTREQUIRED (TRUE = every command but jsconnect
-// must arrive sealed, ERR_JSCONNECT otherwise). The details are system/jsconnect.json's (absent = the defaults):
+// The micro ROM comes one of two ways, the page's user choosing which when the server allows both:
+//   dh   the Diffie-Hellman exchanges above
+//   psk  a pre-shared key in place of the exchange: three strings of 54 base-62 characters (the nuget's
+//        MicroZOSCII.FromBase62 - each string 80 nibbles, the key 240 nibbles, 120 bytes), typed or browsed to as a
+//        JSON file on the page, and held by the server in system/jsconnect/presharedkey.json. It is the micro ROM:
+//        the session ROM is sealed under it exactly as under the exchanged secrets, and nothing else differs.
+//
+// On or off is inc-env.php's: JSCONNECT (TRUE / FALSE), JSCONNECTREQUIRED (TRUE = every command but jsconnect
+// must arrive sealed, ERR_JSCONNECT otherwise), JSCONNECTDH and JSCONNECTPSK (which of the two the page may choose;
+// absent = DH on, PSK off). The details are system/jsconnect.json's (absent = the defaults):
 //   {
 //     "material": "system/jsconnect/material",   a folder (under the install) whose files' bytes skew the session ROM;
 //                                        absent or empty = the system's random bytes alone
@@ -19,9 +27,13 @@
 //     "ttl": 86400                       seconds a session is served for after its handshake
 //   }
 //
+// The pre-shared key the server holds is system/jsconnect/presharedkey.json (only read when JSCONNECTPSK is on), the
+// same file the page's user browses to: { "keys": ["<54 base-62>", "<54 base-62>", "<54 base-62>"] }
+//
 // Sessions live in system/jsconnect/sessions/<id>.json and are read-only to everyone but this file.
-// Wire: the handshake is the command "jsconnect" with content {"publics": [hex...]}; it answers {"publics": [hex...],
-// "session": id, "rom": base64} (the ROM sealed under the micro ROM). A sealed request is the command "s" with
+// Wire: the handshake is the command "jsconnect" with content {"publics": [hex...]} (Diffie-Hellman; "method": "dh" may
+// be given); it answers {"publics": [hex...], "session": id, "rom": base64} (the ROM sealed under the micro ROM). With
+// a pre-shared key the content is {"method": "psk"} and the answer {"session": id, "rom": base64}. A sealed request is the command "s" with
 // parameters session (the id) and content (base64 BRICS of the ordinary request JSON plus "seq"); its response is
 // {"result": 0, "sealed": base64} (BRICS of {"seq": n, "response": the ordinary response}). A sealed request that
 // cannot be opened gets a plain {"result": 1, metadata error ERR_JSCONNECT, jsconnect "reset"} and the page starts over.
@@ -36,10 +48,58 @@ define("JSCONNECT_EXCHANGES_MAX", 256);			// the most exchanges a handshake may 
 define("JSCONNECT_PRIVATE_BYTES", 32);			// a private exponent: 256 random bits (the group's strength is 112)
 define("JSCONNECT_ROM_BYTES", 131072);			// the session ROM
 define("JSCONNECT_SEQ_WINDOW", 64);				// sequence numbers remembered against replay
+define("JSCONNECT_BASE62", "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");	// the nuget's base-62 digits, in its order
+define("JSCONNECT_PSK_CHARS", 54);				// a pre-shared key string: 54 base-62 characters
+define("JSCONNECT_PSK_NIBBLES", 80);			// ... which make 80 nibbles (the value mod 16^80, as the nuget's Base62ChunkToHex)
+define("JSCONNECT_PSK_STRINGS", 3);				// three strings make the pre-shared key: 240 nibbles, 120 bytes
+define("JSCONNECT_PSK_SEALTRIES", 16);			// a session ROM drawn again when one will not seal under the key (rare)
 
 $g_objJsconnectConfig = null;
 $g_objJsconnectSession = null;		// the session the request now being served arrived under (set by jsconnectUnseal)
 $g_intJsconnectSeq = 0;
+
+// a pre-shared key string as the nuget's MicroZOSCII.Base62ChunkToHex makes it: the 54 base-62 characters read as one
+// number, most significant first, written as 80 hex nibbles (the value mod 16^80, zero padded); '' when it is not 54
+// characters all of them base-62 digits
+function jsconnectBase62ToHex($strBase62_a)
+{
+	$strResult = '';
+	$arrNibbles = array_fill(0, JSCONNECT_PSK_NIBBLES, 0);
+	$blnOk = is_string($strBase62_a) && (strlen($strBase62_a) == JSCONNECT_PSK_CHARS);
+	$intI = 0;
+	$intJ = 0;
+	$intDigit = 0;
+	$intValue = 0;
+
+	for ($intI = 0; $blnOk && ($intI < JSCONNECT_PSK_CHARS); $intI++)
+	{
+		$intDigit = strpos(JSCONNECT_BASE62, $strBase62_a[$intI]);
+		if ($intDigit === false)
+		{
+			$blnOk = false;
+		}
+		else
+		{
+			// the number so far times 62, plus the digit, nibble by nibble from the least significant; what carries past
+			// the 80th nibble is dropped (mod 16^80)
+			for ($intJ = JSCONNECT_PSK_NIBBLES - 1; $intJ >= 0; $intJ--)
+			{
+				$intValue = ($arrNibbles[$intJ] * 62) + $intDigit;
+				$arrNibbles[$intJ] = $intValue & 0x0F;
+				$intDigit = $intValue >> 4;
+			}
+		}
+	}
+	if ($blnOk)
+	{
+		for ($intI = 0; $intI < JSCONNECT_PSK_NIBBLES; $intI++)
+		{
+			$strResult .= dechex($arrNibbles[$intI]);
+		}
+	}
+
+	return $strResult;
+}
 
 // the configuration as an array, read once: the switches from inc-env.php, the details from the file
 function jsconnectConfig()
@@ -52,7 +112,7 @@ function jsconnectConfig()
 	if ($g_objJsconnectConfig === null)
 	{
 		// on or off, and whether required, are inc-env.php's (JSCONNECT, JSCONNECTREQUIRED); the details are the file's, with these when it is absent
-		$g_objJsconnectConfig = array('groupbytes' => JSCONNECT_GROUP_BYTES_DEFAULT, 'enabled' => (defined('JSCONNECT') && (JSCONNECT == "TRUE")), 'required' => (defined('JSCONNECT') && (JSCONNECT == "TRUE") && defined('JSCONNECTREQUIRED') && (JSCONNECTREQUIRED == "TRUE")), 'material' => 'system/jsconnect/material', 'exchanges' => 4, 'ttl' => 86400);
+		$g_objJsconnectConfig = array('groupbytes' => JSCONNECT_GROUP_BYTES_DEFAULT, 'enabled' => (defined('JSCONNECT') && (JSCONNECT == "TRUE")), 'required' => (defined('JSCONNECT') && (JSCONNECT == "TRUE") && defined('JSCONNECTREQUIRED') && (JSCONNECTREQUIRED == "TRUE")), 'material' => 'system/jsconnect/material', 'exchanges' => 4, 'ttl' => 86400, 'dh' => (!defined('JSCONNECTDH') || (JSCONNECTDH == "TRUE")), 'psk' => (defined('JSCONNECTPSK') && (JSCONNECTPSK == "TRUE")));
 		if (file_exists($strFile))
 		{
 			$arrRead = json_decode(file_get_contents($strFile), true);
@@ -67,6 +127,29 @@ function jsconnectConfig()
 	}
 
 	return $g_objJsconnectConfig;
+}
+
+// how the request now being served arrived: 'dh' or 'psk' (sealed, by the method its session's micro ROM came by), or
+// 'plain'
+function jsconnectConnection()
+{
+	global $g_objJsconnectSession;
+	$strResult = 'plain';
+
+	if ($g_objJsconnectSession !== null)
+	{
+		$strResult = isset($g_objJsconnectSession['method']) ? $g_objJsconnectSession['method'] : 'dh';
+	}
+
+	return $strResult;
+}
+
+// the page may connect by Diffie-Hellman key exchange (inc-env.php's JSCONNECTDH; absent = yes)
+function jsconnectDhEnabled()
+{
+	$arrConfig = jsconnectConfig();
+
+	return $arrConfig['dh'];
 }
 
 // the error a sealed request that cannot be opened gets: the language's text once the language file is loaded (the
@@ -136,13 +219,34 @@ function jsconnectGroupPrimes()
 	);
 }
 
-// the handshake: the page's public values in, this side's public values and the sealed session ROM out
-// (the response JSON as a string, to echo)
+// the handshake: the request's content in, the response JSON out as a string, to echo. The method is the content's
+// "method" - "psk" for pre-shared keys, else Diffie-Hellman
 function jsconnectHandshake($strContent_a)
 {
-	global $g_strServerSystemDir;
 	$strResult = '';
 	$arrRequest = json_decode($strContent_a, true);
+
+	if (!is_array($arrRequest))
+	{
+		$arrRequest = array();
+	}
+	if (isset($arrRequest['method']) && ($arrRequest['method'] === 'psk'))
+	{
+		$strResult = jsconnectHandshakePsk($arrRequest);
+	}
+	else
+	{
+		$strResult = jsconnectHandshakeDh($arrRequest);
+	}
+
+	return $strResult;
+}
+
+// the Diffie-Hellman handshake: the page's public values in, this side's public values and the sealed session ROM out
+function jsconnectHandshakeDh($arrRequest_a)
+{
+	$strResult = '';
+	$arrRequest = $arrRequest_a;
 	$arrPublics = (is_array($arrRequest) && isset($arrRequest['publics']) && is_array($arrRequest['publics'])) ? $arrRequest['publics'] : array();
 	$intExchanges = jsconnectExchanges();
 	$arrMine = array();
@@ -153,13 +257,14 @@ function jsconnectHandshake($strContent_a)
 	$strId = '';
 	$strError = '';
 	$intI = 0;
-	$intJ = 0;
-	$objMicro = null;
-	$blnFull = true;
 
 	if (!jsconnectEnabled())
 	{
 		$strError = 'jsconnect is not enabled on this server';
+	}
+	else if (!jsconnectDhEnabled())
+	{
+		$strError = 'jsconnect: Diffie-Hellman key exchange is not offered by this server';
 	}
 	else if (count($arrPublics) != $intExchanges)
 	{
@@ -182,12 +287,7 @@ function jsconnectHandshake($strContent_a)
 		}
 		$strMicro = jsconnectMicroRom($arrSecrets);
 		// every nibble must have a place in the first 256 for microBRICS headers; the odd handshake without is retried
-		$objMicro = zmicroRomLoad($strMicro, 512);
-		for ($intJ = 0; $intJ < 16; $intJ++)
-		{
-			$blnFull = $blnFull && (count($objMicro['positions'][$intJ]) > 0) && ($objMicro['positions'][$intJ][0] < 256);
-		}
-		if (!$blnFull)
+		if (!jsconnectMicroRomHolds($strMicro))
 		{
 			$strError = 'jsconnect: retry';
 		}
@@ -206,7 +306,7 @@ function jsconnectHandshake($strContent_a)
 	{
 		jsconnectSessionPrune();
 		$strId = bin2hex(jsconnectRandomBytes(16));
-		if (!jsconnectSessionWrite($strId, array('rom' => base64_encode($strRom), 'created' => time(), 'seq' => array())))
+		if (!jsconnectSessionWrite($strId, array('rom' => base64_encode($strRom), 'created' => time(), 'seq' => array(), 'method' => 'dh')))
 		{
 			$strError = 'jsconnect: the sessions folder is not writable';
 		}
@@ -214,6 +314,68 @@ function jsconnectHandshake($strContent_a)
 	if (strlen($strError) == 0)
 	{
 		$strResult = getResponseJSON('', '', array(), json_encode(array('publics' => $arrMine, 'session' => $strId, 'rom' => base64_encode($strSealed))));
+	}
+	else
+	{
+		$strResult = getResponseJSON('', $strError, array(), '');
+	}
+
+	return $strResult;
+}
+
+// the pre-shared key handshake: the server's pre-shared key is the micro ROM, in place of the exchanged secrets; the
+// session ROM out, sealed under it. A page holding another key cannot open it
+function jsconnectHandshakePsk($arrRequest_a)
+{
+	$strResult = '';
+	$strMicro = '';
+	$strRom = '';
+	$strSealed = null;
+	$strId = '';
+	$strError = '';
+	$intI = 0;
+
+	if (!jsconnectEnabled())
+	{
+		$strError = 'jsconnect is not enabled on this server';
+	}
+	else if (!jsconnectPskEnabled())
+	{
+		$strError = 'jsconnect: pre-shared keys are not accepted by this server';
+	}
+	else
+	{
+		$strMicro = jsconnectPresharedKey();
+		if (strlen($strMicro) == 0)
+		{
+			$strError = 'jsconnect: this server has no usable pre-shared key';
+		}
+	}
+	if (strlen($strError) == 0)
+	{
+		// the key is fixed, so the session ROM is what is drawn again when the position drawn lacks a value (rare)
+		for ($intI = 0; ($strSealed === null) && ($intI < JSCONNECT_PSK_SEALTRIES); $intI++)
+		{
+			$strRom = jsconnectSessionRom();
+			$strSealed = zschemeEncode($strRom, jsconnectMicroScheme(), function($strId_a) use ($strMicro) { return $strMicro; });
+		}
+		if ($strSealed === null)
+		{
+			$strError = 'jsconnect: the session could not be sealed under the pre-shared key';
+		}
+	}
+	if (strlen($strError) == 0)
+	{
+		jsconnectSessionPrune();
+		$strId = bin2hex(jsconnectRandomBytes(16));
+		if (!jsconnectSessionWrite($strId, array('rom' => base64_encode($strRom), 'created' => time(), 'seq' => array(), 'method' => 'psk')))
+		{
+			$strError = 'jsconnect: the sessions folder is not writable';
+		}
+	}
+	if (strlen($strError) == 0)
+	{
+		$strResult = getResponseJSON('', '', array(), json_encode(array('session' => $strId, 'rom' => base64_encode($strSealed))));
 	}
 	else
 	{
@@ -244,9 +406,82 @@ function jsconnectMicroRom($arrSecrets_a)
 	return $strResult;
 }
 
+// true when a micro ROM can carry microBRICS2: every nibble value has a place in its first 256 nibbles (where the
+// headers address)
+function jsconnectMicroRomHolds($strMicro_a)
+{
+	$blnResult = true;
+	$objMicro = zmicroRomLoad($strMicro_a, 512);
+	$intJ = 0;
+
+	for ($intJ = 0; $intJ < 16; $intJ++)
+	{
+		$blnResult = $blnResult && (count($objMicro['positions'][$intJ]) > 0) && ($objMicro['positions'][$intJ][0] < 256);
+	}
+
+	return $blnResult;
+}
+
 function jsconnectMicroScheme()
 {
 	return array('STEPS' => array(array('ENCODING' => ZSCHEME_ENCODING_MICROBRICS2, 'ROMS' => array('dh'), 'INTEGRITY' => ZSCHEME_INTEGRITY_ROLLINGHASH)));
+}
+
+// the pre-shared key this server holds (system/jsconnect/presharedkey.json, {"keys": [three strings]}) as the 120-byte
+// micro ROM; '' when there is none, it is not three good strings, or it cannot carry microBRICS2
+function jsconnectPresharedKey()
+{
+	global $g_strServerSystemDir;
+	$strResult = '';
+	$strFile = $g_strServerSystemDir . 'jsconnect/presharedkey.json';
+	$arrRead = null;
+
+	if (file_exists($strFile))
+	{
+		$arrRead = json_decode(file_get_contents($strFile), true);
+		if (is_array($arrRead) && isset($arrRead['keys']))
+		{
+			$strResult = jsconnectPresharedRom($arrRead['keys']);
+			if ((strlen($strResult) > 0) && !jsconnectMicroRomHolds($strResult))
+			{
+				$strResult = '';
+			}
+		}
+	}
+
+	return $strResult;
+}
+
+// three pre-shared key strings as the micro ROM: their nibbles in order (the nuget's MicroZOSCII.FromBase62), 120
+// bytes; '' when there are not three good strings
+function jsconnectPresharedRom($arrStrings_a)
+{
+	$strResult = '';
+	$strHex = '';
+	$strChunk = '';
+	$blnOk = is_array($arrStrings_a) && (count($arrStrings_a) == JSCONNECT_PSK_STRINGS);
+	$intI = 0;
+
+	for ($intI = 0; $blnOk && ($intI < JSCONNECT_PSK_STRINGS); $intI++)
+	{
+		$strChunk = isset($arrStrings_a[$intI]) ? jsconnectBase62ToHex($arrStrings_a[$intI]) : '';
+		$blnOk = (strlen($strChunk) == JSCONNECT_PSK_NIBBLES);
+		$strHex .= $strChunk;
+	}
+	if ($blnOk)
+	{
+		$strResult = hex2bin($strHex);
+	}
+
+	return $strResult;
+}
+
+// the page may connect with pre-shared keys (inc-env.php's JSCONNECTPSK; absent = no)
+function jsconnectPskEnabled()
+{
+	$arrConfig = jsconnectConfig();
+
+	return $arrConfig['psk'];
 }
 
 // a public value is hex, below the prime and above 1 (so no trivial shared secret)

@@ -1,0 +1,65 @@
+{
+	"projectName": "code-review-pipeline",
+	"files": [
+		{
+			"fn": "source-code.py",
+			"mt": "text/javascript",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "code-analysis.txt",
+			"mt": "text/javascript",
+			"mte": "text",
+			"ln": 1,
+			"pl": "chatgpt.xfrm",
+			"arg": "openai analyze this code for bugs, security issues, and code smells",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "suggestions.txt",
+			"mt": "text/javascript",
+			"mte": "text",
+			"ln": 1,
+			"pl": "chatgpt.xfrm",
+			"arg": "openai suggest improvements for readability, performance, and maintainability",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "test-cases.py",
+			"mt": "text/javascript",
+			"mte": "text",
+			"ln": 1,
+			"pl": "chatgpt.xfrm",
+			"arg": "openai generate comprehensive unit tests using pytest",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "review-report.md",
+			"mt": "text/javascript",
+			"mte": "text",
+			"ln": [2, 3, 4],
+			"pl": "chatgpt.xfrm",
+			"arg": "openai compile a comprehensive code review report with the analysis, suggestions, and test coverage",
+			"fl": "",
+			"st": ""
+		},
+		{
+			"fn": "chatgpt.xfrm",
+			"mt": "text/javascript transformer",
+			"mte": "text",
+			"ln": null,
+			"pl": "",
+			"arg": "",
+			"fl": "",
+			"st": ""
+		}
+	]
+}

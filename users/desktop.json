@@ -1,0 +1,45 @@
+{
+    "jsonversion": 1,
+    "username": "desktop",
+    "password": "5fc1b40a6dc04bdf030d8a79cea380495bb94e29614beb851db27cc6f354d8ce",
+    "alias": "Desktop",
+    "emailaddress": "",
+    "about": "The desktop's readable sources (shared with the maintainers only)",
+    "datetime": "2026-11-08 13:24:36",
+    "issysadmin": false,
+    "isadmin": false,
+    "isactive": true,
+    "isonline": false,
+    "userkey": "desktop",
+    "devicekeys": [],
+    "sharekeys": [
+        {
+            "key": "desktopshare-302413fe13bc",
+            "alias": "desktopshare",
+            "datetime": "2026-11-08 13:24:36",
+            "isactive": true
+        }
+    ],
+    "shares": [
+        {
+            "key": "67f541ffb8b0e3-56110558",
+            "alias": "PrimalNinja",
+            "datetime": "2026-11-08 13:24:36",
+            "isactive": true
+        },
+        {
+            "key": "sysadminshare-8e8b7e2616b7",
+            "alias": "SysAdmin",
+            "datetime": "2026-11-08 13:24:36",
+            "isactive": true
+        }
+    ],
+    "spaces": [
+        {
+            "key": "home",
+            "alias": "",
+            "datetime": "2026-11-08 13:24:36",
+            "isactive": true
+        }
+    ]
+}

@@ -11,8 +11,10 @@
 	"isactive": true,
 	"isonline": false,
 	"userkey": "public",
-	"devicekeys": [],
-	"sharekeys": [],
+	"devicekeys": [
+	],
+	"sharekeys": [
+	],
 	"shares": [
 		{
 			"key": "demoshare",

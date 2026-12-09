@@ -1,0 +1,45 @@
+{
+    "jsonversion": 1,
+    "username": "builder",
+    "password": "af6f2ff6fa4de960e0a9c51778a404cc2cf18863a0c63188933d35423546b271",
+    "alias": "Builder",
+    "emailaddress": "",
+    "about": "The Application Builder (shared with the maintainers only)",
+    "datetime": "2026-11-08 14:42:44",
+    "issysadmin": false,
+    "isadmin": false,
+    "isactive": true,
+    "isonline": false,
+    "userkey": "builder",
+    "devicekeys": [],
+    "sharekeys": [
+        {
+            "key": "buildershare-b34dc8818395",
+            "alias": "buildershare",
+            "datetime": "2026-11-08 14:42:44",
+            "isactive": true
+        }
+    ],
+    "shares": [
+        {
+            "key": "67f541ffb8b0e3-56110558",
+            "alias": "PrimalNinja",
+            "datetime": "2026-11-08 13:24:36",
+            "isactive": true
+        },
+        {
+            "key": "sysadminshare-8e8b7e2616b7",
+            "alias": "SysAdmin",
+            "datetime": "2026-11-08 13:24:36",
+            "isactive": true
+        }
+    ],
+    "spaces": [
+        {
+            "key": "home",
+            "alias": "",
+            "datetime": "2026-11-08 14:42:44",
+            "isactive": true
+        }
+    ]
+}

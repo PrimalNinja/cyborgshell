@@ -1,0 +1,62 @@
+{
+    "jsonversion": 1,
+    "username": "julian",
+    "password": "$2y$10$z4ZxdYWayod//e8ZHLd41eiz9bspvesePKelr1fTUDHNJaORvNOu6",
+    "alias": "PrimalNinja",
+    "emailaddress": "",
+    "about": "Primal Ninja",
+    "datetime": "2025-03-03 17:55:51",
+    "issysadmin": false,
+    "isadmin": false,
+    "isactive": true,
+    "isonline": true,
+    "userkey": "julian",
+    "devicekeys": [],
+    "sharekeys": [
+        {
+            "key": "67f541ffb8b0e3-56110558",
+            "alias": "manus",
+            "datetime": "2025-04-08 15:34:23",
+            "isactive": true
+        },
+        {
+            "key": "68871a5db43521-30667303",
+            "alias": "demo",
+            "datetime": "2025-07-28 06:36:13",
+            "isactive": true
+        }
+    ],
+    "shares": [],
+    "spaces": [
+        {
+            "key": "home",
+            "alias": "",
+            "datetime": "2025-03-03 17:55:51",
+            "isactive": true
+        },
+        {
+            "key": "public",
+            "alias": "",
+            "datetime": "2025-03-03 17:55:51",
+            "isactive": true
+        },
+        {
+            "key": "demo",
+            "alias": "Demo",
+            "datetime": "2025-07-28 06:38:15",
+            "isactive": true
+        },
+        {
+            "key": "desktop",
+            "alias": "Desktop",
+            "datetime": "2026-11-08 13:24:36",
+            "isactive": true
+        },
+        {
+            "key": "builder",
+            "alias": "Builder",
+            "datetime": "2026-11-08 14:42:44",
+            "isactive": true
+        }
+    ]
+}

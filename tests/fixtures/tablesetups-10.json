@@ -1,0 +1,113 @@
+[
+  {
+    "name": "10 Participants",
+    "saved": "2026-11-07 11:16",
+    "seats": {
+      "top": [
+        {
+          "id": "9b998743-baa6-4469-ba73-75b3e72052ff",
+          "name": "P4",
+          "orientation": "v"
+        },
+        {
+          "id": "e619b139-ec9d-4c8d-94a8-b2fe7d0b2d61",
+          "name": "P5",
+          "orientation": "v"
+        },
+        {
+          "id": "852d7318-d196-4802-9c43-00584ea3b597",
+          "name": "P6",
+          "orientation": "v"
+        }
+      ],
+      "right": [
+        {
+          "id": "7c1d4d90-d0b0-496f-a9bb-51718e4f3910",
+          "name": "P7",
+          "orientation": "<"
+        },
+        {
+          "id": "7fe82ce5-6eda-4d54-9f30-e9648c7f74b4",
+          "name": "P8",
+          "orientation": "<"
+        }
+      ],
+      "bottom": [
+        {
+          "id": "45569062-7a67-4a91-89d0-aeabbafffdc9",
+          "name": "P1",
+          "orientation": "^"
+        },
+        {
+          "root": true
+        },
+        {
+          "id": "704b24ce-7704-4424-b4ef-3e04ff59735d",
+          "name": "P9",
+          "orientation": "^"
+        }
+      ],
+      "left": [
+        {
+          "id": "aa94f361-0054-4f52-ab8b-cbfb5abd86d3",
+          "name": "P3",
+          "orientation": ">"
+        },
+        {
+          "id": "b328e423-efae-4291-823a-c6f818c6e081",
+          "name": "P2",
+          "orientation": ">"
+        }
+      ]
+    },
+    "root": {
+      "name": "Root",
+      "orientation": "^",
+      "tablePosition": "Side"
+    }
+  },
+  {
+    "name": "Default",
+    "saved": "2026-11-07 11:16",
+    "seats": {
+      "top": [],
+      "right": [],
+      "bottom": [
+        {
+          "root": true
+        }
+      ],
+      "left": []
+    },
+    "root": {
+      "name": "Root",
+      "orientation": "^",
+      "tablePosition": "Side"
+    }
+  },
+  {
+    "name": "2 Participants",
+    "saved": "2026-11-07 11:16",
+    "seats": {
+      "top": [
+        {
+          "id": "64bc4063-3880-4ae9-9440-8e8d9d4fc43c",
+          "name": "P1",
+          "orientation": "v"
+        }
+      ],
+      "right": [],
+      "bottom": [
+        {
+          "root": true
+        }
+      ],
+      "left": []
+    },
+    "root": {
+      "name": "Root",
+      "orientation": "^",
+      "tablePosition": "Side"
+    }
+  }
+]

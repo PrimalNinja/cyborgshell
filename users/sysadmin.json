@@ -1,7 +1,7 @@
 {
     "jsonversion": 1,
     "username": "sysadmin",
-    "password": "$2y$10$tadBoHupyh6Pq.nzp9Qd.uu0to6.qBY0xcK1qDrT85zaAmOkMpz2K",
+    "password": "$2y$10$bKmQ5fb5ZZbt5qntoZ3Rrei3SdMQgD2FdHJwnRPQcvvl6CDBCE.W6",
     "alias": "SysAdmin",
     "emailaddress": "",
     "about": "",
@@ -32,6 +32,18 @@
             "key": "public",
             "alias": "",
             "datetime": "2025-03-03 17:55:20",
+            "isactive": true
+        },
+        {
+            "key": "desktop",
+            "alias": "Desktop",
+            "datetime": "2026-11-08 13:24:36",
+            "isactive": true
+        },
+        {
+            "key": "builder",
+            "alias": "Builder",
+            "datetime": "2026-11-08 14:42:44",
             "isactive": true
         }
     ]

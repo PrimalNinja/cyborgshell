@@ -1,0 +1,238 @@
+[
+   {
+      "id":"section-receiver-header",
+      "caption":"Form Header",
+      "containers":[
+         {
+            "id":"container-receiver-header",
+            "type":"verticalcontainer",
+            "caption":"Form Header Container",
+            "name":"FORMHEADER",
+            "label":"Form Header",
+            "children":[
+               {
+                  "id":"field-receiver-entity",
+                  "type":"textbox",
+                  "caption":"Entity Name",
+                  "label":"Entity Name",
+                  "name":"ENTITYNAME",
+                  "value":"Receiver",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-formver",
+                  "type":"number",
+                  "caption":"Form Version",
+                  "label":"Form Version",
+                  "name":"FORMVERSION",
+                  "value":"1",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-receiver-data",
+      "caption":"Form Data",
+      "containers":[
+         {
+            "id":"container-receiver-info",
+            "type":"verticalcontainer",
+            "caption":"Receiver Information",
+            "name":"RECEIVERINFO",
+            "label":"Receiver Information",
+            "children":[
+               {
+                  "id":"field-receiver-code",
+                  "type":"textbox",
+                  "caption":"Receiver Code",
+                  "label":"Receiver Code",
+                  "name":"RECEIVERCODE",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-name",
+                  "type":"textbox",
+                  "caption":"Receiver Name",
+                  "label":"Receiver Name",
+                  "name":"RECEIVERNAME",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-company",
+                  "type":"textbox",
+                  "caption":"Company Name",
+                  "label":"Company Name",
+                  "name":"COMPANYNAME",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-abn",
+                  "type":"textbox",
+                  "caption":"ABN",
+                  "label":"ABN",
+                  "name":"ABN",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-email",
+                  "type":"textbox",
+                  "caption":"Email",
+                  "label":"Email",
+                  "name":"EMAIL",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-phone",
+                  "type":"textbox",
+                  "caption":"Phone",
+                  "label":"Phone",
+                  "name":"PHONE",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-mobile",
+                  "type":"textbox",
+                  "caption":"Mobile",
+                  "label":"Mobile",
+                  "name":"MOBILE",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-enabled",
+                  "type":"checkbox",
+                  "caption":"Is Enabled?",
+                  "label":"Is Enabled?",
+                  "name":"ISENABLED",
+                  "value":"yes",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   },
+   {
+      "id":"section-receiver-address",
+      "caption":"Receiver Address",
+      "containers":[
+         {
+            "id":"container-receiver-address",
+            "type":"verticalcontainer",
+            "caption":"Address Details",
+            "name":"RECEIVERADDRESS",
+            "label":"Address",
+            "children":[
+               {
+                  "id":"field-receiver-addr1",
+                  "type":"textbox",
+                  "caption":"Address Line 1",
+                  "label":"Address Line 1",
+                  "name":"ADDRESSLINE1",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-addr2",
+                  "type":"textbox",
+                  "caption":"Address Line 2",
+                  "label":"Address Line 2",
+                  "name":"ADDRESSLINE2",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-suburb",
+                  "type":"textbox",
+                  "caption":"Suburb",
+                  "label":"Suburb",
+                  "name":"SUBURB",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-state",
+                  "type":"list",
+                  "caption":"State",
+                  "label":"State",
+                  "name":"STATE",
+                  "required":"yes",
+                  "options":[
+                     {
+                        "value":"NSW",
+                        "code":"NSW",
+                        "description":"New South Wales"
+                     },
+                     {
+                        "value":"VIC",
+                        "code":"VIC",
+                        "description":"Victoria"
+                     },
+                     {
+                        "value":"QLD",
+                        "code":"QLD",
+                        "description":"Queensland"
+                     },
+                     {
+                        "value":"SA",
+                        "code":"SA",
+                        "description":"South Australia"
+                     },
+                     {
+                        "value":"WA",
+                        "code":"WA",
+                        "description":"Western Australia"
+                     },
+                     {
+                        "value":"TAS",
+                        "code":"TAS",
+                        "description":"Tasmania"
+                     },
+                     {
+                        "value":"NT",
+                        "code":"NT",
+                        "description":"Northern Territory"
+                     },
+                     {
+                        "value":"ACT",
+                        "code":"ACT",
+                        "description":"Australian Capital Territory"
+                     }
+                  ],
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-postcode",
+                  "type":"textbox",
+                  "caption":"Postcode",
+                  "label":"Postcode",
+                  "name":"POSTCODE",
+                  "length":"4",
+                  "required":"yes",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-country",
+                  "type":"textbox",
+                  "caption":"Country",
+                  "label":"Country",
+                  "name":"COUNTRY",
+                  "value":"Australia",
+                  "container":false
+               },
+               {
+                  "id":"field-receiver-instructions",
+                  "type":"multilinetextbox",
+                  "caption":"Delivery Instructions",
+                  "label":"Delivery Instructions",
+                  "name":"DELIVERYINSTRUCTIONS",
+                  "container":false
+               }
+            ]
+         }
+      ]
+   }
+]

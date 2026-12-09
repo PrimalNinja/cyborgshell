@@ -1248,7 +1248,8 @@ function cmdLogin($strUsername_a, $strPassword_a)
 
 // what a login grants, however it was proved (name and password here, a signature in inc-keylogin.php): a device key
 // on the account and, across related sites, the token. How the member connected is kept on the device key and, for the
-// latest login, on the account ("connected"): connection = dh (the sealed connection, its keys exchanged) or plain,
+// latest login, on the account ("connected"): connection = dh (the sealed connection, its keys exchanged), psk (the
+// sealed connection under the pre-shared key) or plain,
 // provedby = password, keys (the signature) or token (a login passed on by a related site)
 function cmdLoginGrant($strUserFilename_a, $arrJSON_a, $strProvedBy_a)
 {
@@ -1258,7 +1259,7 @@ function cmdLoginGrant($strUserFilename_a, $arrJSON_a, $strProvedBy_a)
 	$arrJSON = $arrJSON_a;
 	$strDateTime = date("Y-m-d H:i:s");
 	$strDeviceKey = getGUID();
-	$strConnection = jsconnectSealed() ? 'dh' : 'plain';
+	$strConnection = jsconnectConnection();
 
 	$arrJSON["devicekeys"][] = array(
 		"key" => $strDeviceKey,
@@ -2335,9 +2336,9 @@ function cmdZwtLogin($strToken_a)
 				"ipaddress" => $g_strIPAddress,
 				"isactive" => true,
 				"zwt" => $arrSession['guid'],
-				"connection" => jsconnectSealed() ? 'dh' : 'plain',
+				"connection" => jsconnectConnection(),
 				"provedby" => 'token');
-			$arrJSON["connected"] = array("datetime" => $strDateTime, "connection" => jsconnectSealed() ? 'dh' : 'plain', "provedby" => 'token');
+			$arrJSON["connected"] = array("datetime" => $strDateTime, "connection" => jsconnectConnection(), "provedby" => 'token');
 			saveUserFile($strUserFile, $arrJSON);
 
 			$arrMetadata = array(

@@ -52,6 +52,7 @@ function pointer(objWindow_a, objTarget_a, strType_a, intID_a, intX_a, intY_a, s
 
 console.log('the root launcher');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strDesktop = g_path.join(g_strRootDir, 'home', 'desktop', 'desktop.js');
@@ -150,6 +151,7 @@ console.log('the root launcher');
 			// the real exitDesktop, its three ways out (5 Dec): the host's exitShell after a yes; in a browser on a site with a
 			// login gate the desktop shut down, the member logged out and the page loaded afresh (the gate); on any other site
 			// the desktop shut down and the shell left as it is - never without the question, never a blank page
+			// CLAUDE FUCKUP NEXT LINE: a self-running function
 			(function()
 			{
 				var objExitWindow = createWindow();

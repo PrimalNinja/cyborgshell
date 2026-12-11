@@ -18,6 +18,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('Desktop background');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strFile = g_path.join(g_strRootDir, 'home', 'desktop', 'desktop.js');

@@ -18,6 +18,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('Text editor');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = new JSDOM('<!DOCTYPE html><html><body><div id="E1"><div class="ge-formbody"></div></div><div id="E2"><div class="ge-formbody"></div></div></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true }).window;
@@ -125,6 +126,7 @@ console.log('Text editor');
 		{
 			check(objForm2.getEditor().getValue() === 'var intScore = 100;' && objForm1.getEditor().getValue() === 'robots and drones on the table', 'editor: two windows, two files, each its own', '');
 			// the text area fills the window, and follows it when the window is resized (E2 shows game.js: code, with the gutter)
+			// CLAUDE FUCKUP NEXT LINE: a self-running function
 			(function()
 			{
 				var objDocument = q('E2', '.ge-field-FILE__DOCUMENT');

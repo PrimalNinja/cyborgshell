@@ -154,7 +154,7 @@ function youTubeLibraryFold(objAPI_a, cb_a)
 				for (intI = 0; intI < (arrFiles_a || []).length; intI++)
 				{
 					strName = String((arrFiles_a[intI] && (arrFiles_a[intI].filename !== undefined)) ? arrFiles_a[intI].filename : arrFiles_a[intI]).replace(/^.*[:\\\/]/, '');
-					if ((strName === YOUTUBE_LIBRARY_OLDFILE) || /^VIDEO--.+\.json$/.test(strName) || (strName === 'SYSTEMFORM--VIDEO.json'))
+					if ((strName === YOUTUBE_LIBRARY_OLDFILE) || (/^VIDEO--.+\.json$/).test(strName) || (strName === 'SYSTEMFORM--VIDEO.json'))
 					{
 						arrOld.push(strName);
 					}

@@ -24,6 +24,7 @@ function finish()
 
 console.log('Taskbars');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strDesktop = g_path.join(g_strRootDir, 'home', 'desktop', 'desktop.js');

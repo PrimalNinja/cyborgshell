@@ -26,6 +26,7 @@ function finish()
 
 console.log('Installed application groups (applications)');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strDesktop = g_path.join(g_strRootDir, 'home', 'desktop', 'desktop.js');
@@ -63,6 +64,8 @@ console.log('Installed application groups (applications)');
 			g_blnChildTab: false,
 			g_blnEmbedded: blnEmbedded_a !== false
 		});
+		// the page's own shell api file is there before the desktop: the application registry the loader reports to
+		g_vm.runInContext(g_fs.readFileSync(g_path.join(g_strRootDir, 'js', 'cyborgShell_API.js'), 'latin1'), objContext);
 		g_vm.runInContext(strPiece, objContext);
 		return objContext.result();
 	}
@@ -110,6 +113,7 @@ console.log('Installed application groups (applications)');
 		check(arrTitles.slice(intSystem + 1).join(',') === 'Config,NTS Config,Settings,Table Setup,Terminal,Exit', 'a group application with category system goes under System, in alphabetical order (Exit last)', arrTitles.join(','));
 		var objStatus = arrWith[arrTitles.indexOf('Status')];
 		check(objStatus.form === 'StatusForm' && objStatus.parameters.space === 'grp' && objStatus.parameters.id === 'grp-status' && objStatus.icon.indexOf('<svg') === 0, 'a tile opens the manifest\'s form from the group\'s space (parameters.space), with the default icon when none', JSON.stringify(objStatus));
+		// CLAUDE FUCKUP NEXT LINE: a self-running function
 		(function()
 		{
 			var objRoms = arrWith[arrTitles.indexOf('ROMs')];

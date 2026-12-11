@@ -76,6 +76,8 @@ if command -v node >/dev/null 2>&1; then
 		run env NODE_PATH="$NODE_DIR/node_modules" node "$TESTS_DIR/test-taskbar.js" "$ROOT_DIR"
 		run env NODE_PATH="$NODE_DIR/node_modules" node "$TESTS_DIR/test-container-applications.js" "$ROOT_DIR"
 		run env NODE_PATH="$NODE_DIR/node_modules" node "$TESTS_DIR/test-application-api.js" "$ROOT_DIR"
+		# the application registry: the core, the accessors and their version rule, registerAPI, loadApplication, loadApplicationsByJSON
+		run node "$TESTS_DIR/test-applications.js" "$ROOT_DIR"
 		run env NODE_PATH="$NODE_DIR/node_modules" node "$TESTS_DIR/test-texteditor.js" "$ROOT_DIR"
 		run env NODE_PATH="$NODE_DIR/node_modules" node "$TESTS_DIR/test-textedit.js" "$ROOT_DIR"
 		run env NODE_PATH="$NODE_DIR/node_modules" node "$TESTS_DIR/test-settings-youtube.js" "$ROOT_DIR"

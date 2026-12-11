@@ -90,6 +90,7 @@ function installThree(objWindow_a)
 console.log('Cubes');
 
 // ---- the desktop's star (closed desktop source; skipped where it is not present)
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strDesktop = g_path.join(g_strRootDir, 'home', 'desktop', 'desktop.js');
@@ -143,6 +144,7 @@ console.log('Cubes');
 })();
 
 // ---- CubesForm
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = createWindow();
@@ -216,6 +218,7 @@ console.log('Cubes');
 			check(arrOwnedEls.length === 1 && arrOwnedEls[0].textContent === 'Anna', 'claim: Anna\'s star on a cube takes it out of the centre for Anna', arrOwnedEls.length + ' / ' + (arrOwnedEls[0] ? arrOwnedEls[0].textContent : ''));
 			check(objWindow.__meshes.length === 40, 'claim: the drop was tested against the 40 cubes in the centre', objWindow.__meshes.length);
 			check(arrOwnedEls[0].style.transform.indexOf('rotate(3.14') !== -1, 'claim: the cube turns to face Anna (she sits opposite)', arrOwnedEls[0].style.transform);
+			// CLAUDE FUCKUP NEXT LINE: a self-running function
 			(function()
 			{
 				var objCubeEl = arrOwnedEls[0].firstChild;

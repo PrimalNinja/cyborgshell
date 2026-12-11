@@ -69,6 +69,7 @@ function place(objRules_a, intPlayer_a, intRobot_a, intC_a, intR_a)
 console.log('Robot Battle');
 
 // ---- robot strength: how many hits a robot takes, 3 to 30 (3 as before)
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objStrong = createRules('defeat', 2, false, 10).getState().players[0].robots[0];
@@ -78,6 +79,7 @@ console.log('Robot Battle');
 })();
 
 // ---- round based: everyone plays at once, attacks fire together (in a random order) when everyone has ended
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objRules = createRules('defeat', 3, true);
@@ -132,6 +134,7 @@ console.log('Robot Battle');
 })();
 
 // ---- the rules
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objRules = createRules('defeat');
@@ -230,6 +233,7 @@ console.log('Robot Battle');
 	check(objState.winner && objState.winner.players.join(',') === '0', 'defeat all: the last player with robots wins', JSON.stringify(objState.winner));
 })();
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objRules = createRules('teams', 3);
@@ -252,6 +256,7 @@ console.log('Robot Battle');
 	check(objState.winner && objState.winner.team === 1 && objState.winner.players.length === 2, 'team play: the last team standing wins together', JSON.stringify(objState.winner));
 })();
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objRules = createRules('flag');
@@ -319,6 +324,7 @@ function createEnergyRules(strMode_a, intPlayers_a)
 	return objRules;
 }
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objRules = createEnergyRules();
@@ -465,6 +471,7 @@ function createEnergyRules(strMode_a, intPlayers_a)
 	check(objMine.ammo === 1 && objMine.energy === 6 && objResult.events.some(function(o_a) { return o_a.type === 'pillaged'; }), 'pillage: moving onto it takes the lot (the missile, the energy: 3 - 1 to move + 4)', 'ammo ' + objMine.ammo + ', energy ' + objMine.energy);
 
 	// computer players under the energy rules play games out
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var arrModes = ['defeat', 'teams', 'flag'];
@@ -505,6 +512,7 @@ function createEnergyRules(strMode_a, intPlayers_a)
 })();
 
 // ---- computer players (the rules)
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objRules = createRules('defeat');
@@ -563,6 +571,7 @@ function createEnergyRules(strMode_a, intPlayers_a)
 	check(objAction.type === 'move' && objAction.r > 3, 'CPU: carrying a flag, it heads home', JSON.stringify(objAction));
 
 	// robots each: the game's choice, 1 - 99 (6 if it made none or nonsense)
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		function robotsWith(varRobots_a)
@@ -676,6 +685,7 @@ function createAPI(objWindow_a)
 }
 
 // Game Setup
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = createWindow();
@@ -735,6 +745,7 @@ function createAPI(objWindow_a)
 })();
 
 // Robot Battle by touch
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = createWindow();
@@ -851,6 +862,7 @@ function createAPI(objWindow_a)
 function npcFormTests(fnNext_a)
 {
 	// fingers: touch events, each finger on its own (as the desktop's windows take them)
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var objWindowT = createWindow();
@@ -918,6 +930,7 @@ function npcFormTests(fnNext_a)
 		check(objR1.c === 5 && objR1.r === 4 && objR2.c === 12 && objR2.r === 4, 'fingers: two fingers move two robots at the same time, each to its own square', objR1.c + ',' + objR1.r + ' / ' + objR2.c + ',' + objR2.r);
 
 		// a finger drags a robot onto an enemy: the attacks that reach it appear; tap one and it fires
+		// CLAUDE FUCKUP NEXT LINE: a self-running function
 		(function()
 		{
 			var objFoe = objStateT.players[1].robots[0];
@@ -950,6 +963,7 @@ function npcFormTests(fnNext_a)
 	})();
 
 	// extra CPU players always get a seat and a whole base, however many: 5 extras at a 2-person table
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var objWindowX = createWindow();
@@ -982,6 +996,7 @@ function npcFormTests(fnNext_a)
 	})();
 
 	// round based in the window: End round for every human player; ended shows a tick; the round is fought when all have
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var objWindowR = createWindow();
@@ -1002,6 +1017,7 @@ function npcFormTests(fnNext_a)
 		check(objFormR.showsTargets(), 'rounds (show targets): the aims are shown on the table', '');
 
 		// two people tap their robots: both menus open at once (each closes only itself)
+		// CLAUDE FUCKUP NEXT LINE: a self-running function
 		(function()
 		{
 			var objStateR = objFormR.getRules().getState();
@@ -1046,6 +1062,7 @@ function npcFormTests(fnNext_a)
 	})();
 
 	// round based, targets hidden: played the same, but no aim lines and the log doesn't give the aim away
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var objWindowH = createWindow();
@@ -1063,6 +1080,7 @@ function npcFormTests(fnNext_a)
 	})();
 
 	// the game's own table: an arrangement chosen in Game Setup is played - the desktop's seats stay as they are
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var objWindowA = createWindow();
@@ -1098,6 +1116,7 @@ function npcFormTests(fnNext_a)
 	})();
 
 	// Root's End (a short edge of the screen) or Side (a long one): landscape, End is the left edge, Side the bottom
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		['End', 'Side'].forEach(function(strPosition_a)
@@ -1121,6 +1140,7 @@ function npcFormTests(fnNext_a)
 
 	// an arrangement with Root at an End turns the whole table a quarter turn right: Root bottom -> left, the seat
 	// opposite top -> right (and their facing with them); at a Side it is played as arranged
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		['End', 'Side'].forEach(function(strPosition_a)
@@ -1146,6 +1166,7 @@ function npcFormTests(fnNext_a)
 
 	// seats in turn order clockwise from Root (the desktop's order); a seat the computer plays is "CPU 1" while the
 	// game runs (its label named through the desktop), a person's seat keeps its name; extras number on from them
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var objWindowS = createWindow();
@@ -1204,6 +1225,7 @@ function npcFormTests(fnNext_a)
 	check(arrHUDs[0].style.background === 'rgba(0, 0, 0, 0.3)', 'see-through panels: glass like the desktop\'s forms (30% dark; the blur is for real browsers)', arrHUDs[0].style.background);
 
 	// pyrotechnics: what each thing that happens puts on the board
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var arrKinds = null;

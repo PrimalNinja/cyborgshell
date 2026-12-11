@@ -29,6 +29,7 @@ function slice(strSource_a, strFrom_a, strTo_a)
 
 console.log('ZWT: the page side of the single login');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strSource = g_fs.readFileSync(g_path.join(g_strRootDir, 'js', 'cyborgShell.js'), 'utf8').replace(/\r\n/g, '\n');

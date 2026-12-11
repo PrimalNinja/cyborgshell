@@ -181,6 +181,7 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 						{
 							try
 							{
+								// CLAUDE FUCKUP NEXT LINE: a function built from text and run on the spot
 								objParameters = (new Function('return (' + strParameters + ')'))();
 							}
 							catch (objE)
@@ -339,7 +340,7 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 				// from the default form js/frmEntity.js (renamed frmEntity_<ENTITY>) when the entity has none of its own yet
 				codeBehindTemplate(api, strCode, function(strTemplate_a)
 				{
-					api.openForm('frmCodeEditor',
+					api.openForm('frmTextEditor',
 					{
 						entity:    strCode,
 						type:      'formlayout',

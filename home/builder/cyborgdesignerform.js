@@ -41,7 +41,7 @@ function CyborgDesignerForm(strFormID_a, objAPI_a, objParameters_a)
 		'space:frmLayoutLister.js',
 		'space:frmFormDesigner.js',
 		'space:frmMenuDesigner.js',
-		'space:frmCodeEditor.js',
+		'space:frmTextEditor.js',
 		'space:frmProject.js',
 		'space:frmBuild.js'
 	];
@@ -549,7 +549,7 @@ function CyborgDesignerForm(strFormID_a, objAPI_a, objParameters_a)
 			'frmLayoutLister.js': 'frmLayoutLister',
 			'frmFormDesigner.js': 'frmFormDesigner',
 			'frmMenuDesigner.js': 'frmMenuDesigner',
-			'frmCodeEditor.js': 'frmCodeEditor',
+			'frmTextEditor.js': 'frmTextEditor',
 			'frmProject.js': 'frmProject',
 			'frmBuild.js': 'frmBuild'
 		};

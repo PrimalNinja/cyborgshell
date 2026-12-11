@@ -125,7 +125,7 @@ function splitOutputLines(strHTML_a)
 
 	while (intI < strHTML.length)
 	{
-		if ((strHTML.substr(intI, 4).toLowerCase() === '<div') && /[\s>]/.test(strHTML.charAt(intI + 4)))
+		if ((strHTML.substr(intI, 4).toLowerCase() === '<div') && (/[\s>]/).test(strHTML.charAt(intI + 4)))
 		{
 			intTagEnd = strHTML.indexOf('>', intI);
 			if (intDepth === 0)
@@ -1048,6 +1048,14 @@ function installEnvironment(strURL_a, strStateDir_a)
 
 	// CyborgShell's own JS, included as is
 	setGlobal('cyborgShell_API', require('../js/cyborgShell_API.js').cyborgShell_API);
+	// the application registry's entry points are globals in a page; here they are made so, from the same file (the
+	// shell builds the registry and registers its own api as it starts)
+	setGlobal('getApplicationByCode', require('../js/cyborgShell_API.js').getApplicationByCode);
+	setGlobal('getApplicationByName', require('../js/cyborgShell_API.js').getApplicationByName);
+	setGlobal('loadApplication', require('../js/cyborgShell_API.js').loadApplication);
+	setGlobal('loadApplicationsByJSON', require('../js/cyborgShell_API.js').loadApplicationsByJSON);
+	setGlobal('registerAPI', require('../js/cyborgShell_API.js').registerAPI);
+	setGlobal('registerApplications', require('../js/cyborgShell_API.js').registerApplications);
 	objEnvironment.cyborgShell = require('../js/cyborgShell.js');
 
 	return objEnvironment;

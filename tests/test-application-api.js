@@ -25,6 +25,7 @@ function finish()
 
 console.log('Application api (forApplication)');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strAPI = g_path.join(g_strRootDir, 'home', 'desktop', 'desktop_api.js');

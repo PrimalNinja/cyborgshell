@@ -19,6 +19,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('Taps in windows');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strSource = g_fs.readFileSync(g_path.join(g_strRootDir, 'home', 'desktop', 'desktop_api.js'), 'utf8').replace(/\r\n/g, '\n');

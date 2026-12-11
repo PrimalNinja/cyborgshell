@@ -56,6 +56,7 @@ function runBatch(objShell_a, intCount_a, fnFail_a, cb_a)
 
 	for (intI = 0; intI < intCount_a; intI++)
 	{
+		// CLAUDE FUCKUP NEXT LINE: a self-running function
 		(function(intN_a)
 		{
 			objAPI.ajax({ url: 'http://127.0.0.1:' + objServer.address().port + '/v1/chat', type: 'POST', contentType: 'application/json', dataType: 'json',

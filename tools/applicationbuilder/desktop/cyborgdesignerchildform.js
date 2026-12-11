@@ -1,6 +1,6 @@
 // desktop/cyborgdesignerchildform.js
 // CyborgDesignerChildForm - a CyborgDesktop window holding one of Cyborg Designer's forms (frmEntity,
-// frmEntityLister, frmLayoutLister, frmFormDesigner, frmCodeEditor, frmProject). CyborgDesignerForm opens it
+// frmEntityLister, frmLayoutLister, frmFormDesigner, frmTextEditor, frmProject). CyborgDesignerForm opens it
 // with { formName, parameters, host }: the designer's form is constructed with the designer's host api (so its
 // loadFile / saveFile go to the project store and its openForm opens more of these windows), and every
 // Form_ event the desktop raises on this window is passed on to it.

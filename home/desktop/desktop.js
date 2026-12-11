@@ -112,6 +112,17 @@ function Desktop()
 	api.desktop.forms = [];
 	api.desktop.users = [];
 
+	// the desktop registers its own api with the application registry (the shell built the registry at page load); a
+	// desktop made again in the same page finds the first one's registration and says so
+	if (getApplicationByCode('DESKTOP') === null)
+	{
+		registerAPI({ code: 'DESKTOP', api: api.desktop });
+	}
+	else
+	{
+		api.print('Applications: DESKTOP is already registered by an earlier desktop of this page');
+	}
+
 	api.desktop.toporder = [];
 	api.desktop.rightorder = [];
 	api.desktop.bottomorder = [];
@@ -2233,9 +2244,18 @@ function Desktop()
 			var objEntry = null;
 			var objParameters = null;
 			var strKey = '';
+			var arrProblems = [];
 
 			m_arrContainerApplications = [];
 			m_arrHiddenTiles = [];
+
+			// the application registry: every installed application registered after the core; what it refused or could
+			// not compare is said in the shell
+			arrProblems = registerApplications(arrGroups_a || []);
+			for (intI = 0; intI < arrProblems.length; intI++)
+			{
+				api.print('Applications: ' + arrProblems[intI]);
+			}
 
 			for (intI = 0; intI < (arrGroups_a || []).length; intI++)
 			{

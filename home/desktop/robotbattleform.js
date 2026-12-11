@@ -4125,6 +4125,7 @@ function RobotBattleForm(strFormID_a, objAPI_a, objParameters_a)
 			objButton.setAttribute('data-attack', arrOptions[intI].attack);
 			objButton.textContent = arrOptions[intI].title;
 			objButton.style.cssText = 'position: absolute; left: ' + (Math.cos(fltAngle) * fltRadius) + 'px; top: ' + (Math.sin(fltAngle) * fltRadius) + 'px; transform: translate(-50%, -50%) rotate(' + fltRotation + 'rad); padding: 10px 12px; min-width: 84px; background: ' + (arrOptions[intI].attack ? 'rgba(180, 20, 20, 0.92)' : 'rgba(40, 40, 40, 0.92)') + '; color: #fff; border: 2px solid ' + objState.players[intFacing].colour + '; border-radius: 22px; font-family: monospace; font-weight: bold; font-size: 13px; touch-action: none;';
+			// CLAUDE FUCKUP NEXT LINE: a self-running function
 			(function(objOption_a, objMenu_a)
 			{
 				function choose()

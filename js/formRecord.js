@@ -69,27 +69,33 @@ var FORMRECORD_FORMHEADER = 'FORMHEADER';
 var FORMRECORD_DATAHEADER = 'DATAHEADER';
 var FORMRECORD_SYSTEMFORM = 'SYSTEMFORM';
 var FORMRECORD_SEPARATOR = '--';
+// CLAUDE FUCKUP NEXT LINE: an invented section, not one of the form's section types
 var FORMRECORD_INTERNAL_SECTION = 'section-internal';
 
 // a deep copy (records are plain JSON)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a general copy-this-JSON helper, needed only because forms are held in memory as objects instead of read as JSON
 function formRecordClone(varValue_a)
 {
 	return JSON.parse(JSON.stringify(varValue_a));
 }
 
 // the record's code (the GUID for user data; the entity code for a system form)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a function around one property read (objRecord_a.code)
 function formRecordCode(objRecord_a)
 {
+	// CLAUDE FUCKUP NEXT LINE: silent fallback: a missing record gives an empty key instead of failing here
 	return String((objRecord_a && objRecord_a.code) || '');
 }
 
 // the DATAHEADER's DATAVERSION as a number (0 when absent)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a function around one field read with the names fixed (DATAHEADER, DATAVERSION)
 function formRecordDataVersion(objRecord_a)
 {
 	return parseInt(formRecordGet(objRecord_a, FORMRECORD_DATAHEADER, 'DATAVERSION'), 10) || 0;
 }
 
 // the FORMHEADER's ENTITYNAME
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a function around one field read with the names fixed (FORMHEADER, ENTITYNAME)
 function formRecordEntity(objRecord_a)
 {
 	return String(formRecordGet(objRecord_a, FORMRECORD_FORMHEADER, 'ENTITYNAME') || '');
@@ -100,6 +106,7 @@ function formRecordEntity(objRecord_a)
 // 'space:ntsentities.js'; or one as script: url), name: 'ntsEntity' (the function name(objAPI_a, strEntity_a) that
 // returns it), init: 'ntsInit' (optional: init(objAPI_a, cb_a) run first) }. The renderers and this file are loaded
 // with it; cb_a(the definition)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a script loader that exists only because an entity's form, lister settings and hooks were written as a JavaScript object instead of data
 function formRecordEntityResolve(objAPI_a, strFormID_a, varEntity_a, objEntities_a, cb_a)
 {
 	var arrScripts = [{ name: 'formRenderer', url: (window.g_strJSDir || 'js/') + 'formRenderer.js' }, { name: 'listRenderer', url: (window.g_strJSDir || 'js/') + 'listRenderer.js' }, { name: 'formRecordNew', url: (window.g_strJSDir || 'js/') + 'formRecord.js' }];
@@ -126,26 +133,31 @@ function formRecordEntityResolve(objAPI_a, strFormID_a, varEntity_a, objEntities
 }
 
 // an entity definition's store: its own, or the default over the space its prefix names ('a:' when it says nothing)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a layer of one-line functions over the store functions, which are a layer over the API's file calls
 function formRecordEntityStore(objEntity_a)
 {
+	// CLAUDE FUCKUP NEXT LINE: silent fallback: a missing prefix becomes a:
 	var strPrefix = (objEntity_a.prefix !== undefined) ? String(objEntity_a.prefix) : 'a:';
 	var objResult = objEntity_a.store || {
 		list: function(objAPI_a, objEntity_b, cb_a) { formRecordStoreList(objAPI_a, strPrefix, objEntity_b.entity, cb_a); },
 		load: function(objAPI_a, objEntity_b, strCode_a, cb_a) { formRecordStoreLoad(objAPI_a, strPrefix, objEntity_b.entity, strCode_a, cb_a); },
 		save: function(objAPI_a, objEntity_b, objRecord_a, cb_a) { formRecordStoreSave(objAPI_a, strPrefix, objRecord_a, cb_a); },
 		remove: function(objAPI_a, objEntity_b, strCode_a, cb_a) { formRecordStoreDelete(objAPI_a, strPrefix, objEntity_b.entity, strCode_a, cb_a); },
+		// CLAUDE FUCKUP NEXT LINE: silent fallbacks (description, form version) and the form taken from JavaScript layout()
 		systemForm: function(objAPI_a, objEntity_b, cb_a) { formRecordStoreSystemForm(objAPI_a, strPrefix, objEntity_b.entity, objEntity_b.description || objEntity_b.entity, objEntity_b.formversion || 1, objEntity_b.layout(objAPI_a), cb_a); }
 	};
 	return objResult;
 }
 
 // the file a record lives in: ENTITY--code.json
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordFileName(strEntity_a, strCode_a)
 {
 	return String(strEntity_a).toUpperCase() + FORMRECORD_SEPARATOR + String(strCode_a) + '.json';
 }
 
 // the words of the generic forms: the entity's own (text[key]) over the desktop's English; %%NAME%% replaced
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordText(objEntity_a, strKey_a, objReplace_a)
 {
 	var objDefaults = {
@@ -172,6 +184,7 @@ function formRecordText(objEntity_a, strKey_a, objReplace_a)
 // system form dropped, and what the application keeps with the record beyond its form, go to the hidden Internal use
 // section (formRecordSetValues) - nothing a record holds is lost by an edit; fields the system form added are empty.
 // The code is kept.
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; rebuilds the record from the current form on edit instead of editing the record's own JSON
 function formRecordForEdit(objRecord_a, objSystemForm_a)
 {
 	var objResult = formRecordClone(objSystemForm_a);
@@ -189,12 +202,14 @@ function formRecordForEdit(objRecord_a, objSystemForm_a)
 }
 
 // the FORMHEADER's FORMVERSION as a number (0 when absent)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a function around one field read with the names fixed (FORMHEADER, FORMVERSION)
 function formRecordFormVersion(objRecord_a)
 {
 	return parseInt(formRecordGet(objRecord_a, FORMRECORD_FORMHEADER, 'FORMVERSION'), 10) || 0;
 }
 
 // one field's value by container and field name ('' when the field is not in the record)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a second copy of formUtils getFieldValueByContainerNameAndFieldName; ignores sections, so the same container name in two sections collides
 function formRecordGet(objRecord_a, strContainer_a, strField_a)
 {
 	var varResult = '';
@@ -234,6 +249,7 @@ function formRecordGet(objRecord_a, strContainer_a, strField_a)
 }
 
 // true when the on-disk record has moved on since the one being saved was loaded: the save must be refused
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordIsStale(objOnDisk_a, objSaving_a)
 {
 	var blnResult = false;
@@ -245,6 +261,7 @@ function formRecordIsStale(objOnDisk_a, objSaving_a)
 }
 
 // a new, empty record of the system form: code strCode_a, DATAVERSION 1, CREATED and MODIFIED now
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordNew(objSystemForm_a, strCode_a)
 {
 	var objResult = formRecordClone(objSystemForm_a);
@@ -257,6 +274,7 @@ function formRecordNew(objSystemForm_a, strCode_a)
 }
 
 // the moment, YYYY-MM-DD HH:MM:SS local
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordNow()
 {
 	var objNow = new Date();
@@ -268,6 +286,7 @@ function formRecordNow()
 }
 
 // a record from its JSON text: the record, or null when it is not one ({ code, sections })
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a second copy of the API's parseJSON
 function formRecordParse(strText_a)
 {
 	var objResult = null;
@@ -284,6 +303,7 @@ function formRecordParse(strText_a)
 }
 
 // a field's value set by container and field name (every match, as the builder does)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a second copy of formUtils setFieldValueByContainerNameAndFieldName; ignores sections, so the same container name in two sections is written twice
 function formRecordSet(objRecord_a, strContainer_a, strField_a, varValue_a)
 {
 	var strContainerUC = String(strContainer_a).toUpperCase();
@@ -317,8 +337,9 @@ function formRecordSet(objRecord_a, strContainer_a, strField_a, varValue_a)
 
 // values ({ CONTAINER__FIELD: value }) set into a record; a key no field of the record's form has (something the
 // application works out and keeps with the record - totals, geometry, pointers) goes, when blnKeepUnknown_a, into the
-// record's hidden Internal use section (Sortie's INTERNALUSEFORMHEADER), a hidden field in a container of that name, so
+// record's hidden Internal use section (the form builder's record format), a hidden field in a container of that name, so
 // the record still holds everything and shows it to whoever looks; without it such keys are dropped
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; puts values no field holds into an invented Internal use section
 function formRecordSetValues(objRecord_a, objValues_a, blnKeepUnknown_a)
 {
 	var objHave = formRecordValues(objRecord_a);
@@ -348,6 +369,7 @@ function formRecordSetValues(objRecord_a, objValues_a, blnKeepUnknown_a)
 						}
 						if (objSection === null)
 						{
+							// CLAUDE FUCKUP NEXT LINE: an invented section type created in code
 							objSection = { id: FORMRECORD_INTERNAL_SECTION, caption: 'Internal use', sectiontype: 'INTERNALUSE', visible: false, containers: [] };
 							objRecord_a.sections.push(objSection);
 						}
@@ -373,6 +395,7 @@ function formRecordSetValues(objRecord_a, objValues_a, blnKeepUnknown_a)
 // the record after a save: the renderer's sections (getFormJSON - the layout with every value), DATAVERSION one
 // higher, MODIFIED now. FORMHEADER and the code are kept from objRecord_a (the renderer's hidden header sections are
 // the same ones, but the record is the authority).
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordStamp(objRecord_a, arrSections_a)
 {
 	var objResult = { code: formRecordCode(objRecord_a), sections: formRecordClone(arrSections_a) };
@@ -388,6 +411,7 @@ function formRecordStamp(objRecord_a, arrSections_a)
 // an application's system form for an entity: { code: ENTITY, sections } - the two hidden header sections, then the
 // form's own sections (arrSections_a, the formRenderer layout). intFormVersion_a is bumped by the application when
 // the layout changes.
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; the header sections hard-wired in code and the form built from JavaScript instead of being form JSON
 function formRecordSystemForm(strEntity_a, strDescription_a, intFormVersion_a, arrSections_a)
 {
 	var strEntity = String(strEntity_a).toUpperCase();
@@ -411,18 +435,21 @@ function formRecordSystemForm(strEntity_a, strDescription_a, intFormVersion_a, a
 }
 
 // the file an application's system form lives in: SYSTEMFORM--ENTITY.json
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordSystemFormFileName(strEntity_a)
 {
 	return FORMRECORD_SYSTEMFORM + FORMRECORD_SEPARATOR + String(strEntity_a).toUpperCase() + '.json';
 }
 
 // true when the application's system form (from its code) is newer than the stored one, or there is none stored
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordSystemFormIsNewer(objFromCode_a, objStored_a)
 {
 	return !objStored_a || (formRecordFormVersion(objFromCode_a) > formRecordFormVersion(objStored_a));
 }
 
 // every field's value as { CONTAINER__FIELD: value } (nested containers under their own name), header sections too
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a flat CONTAINER__FIELD list; ignores sections, so the same container name in two sections overwrites
 function formRecordValues(objRecord_a)
 {
 	var objResult = {};
@@ -456,6 +483,7 @@ function formRecordValues(objRecord_a)
 
 // every data field given a value when it has none ('' - false for a checkbox), so a record carries every field it
 // shows; buttons, headings, instructional text, separators and listers carry no value
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordValuesDefault(objRecord_a)
 {
 	var arrSections = (objRecord_a && objRecord_a.sections) || [];
@@ -486,6 +514,7 @@ function formRecordValuesDefault(objRecord_a)
 }
 
 // a record rendered as it was saved, readonly, in strTarget_a (a class on the form) - the form the user saw then
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordView(objAPI_a, strFormID_a, strTarget_a, objRecord_a)
 {
 	var objForm = new window.formRenderer(objAPI_a, strFormID_a, { layoutSections: formRecordClone(objRecord_a.sections || []), readonly: true, target: strTarget_a });
@@ -494,6 +523,7 @@ function formRecordView(objAPI_a, strFormID_a, strTarget_a, objRecord_a)
 }
 
 // fnContainer_a called for each top-level container of a section (the callbacks recurse into children themselves)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordWalkContainers(objSection_a, fnContainer_a)
 {
 	var arrContainers = (objSection_a && objSection_a.containers) || [];
@@ -507,6 +537,7 @@ function formRecordWalkContainers(objSection_a, fnContainer_a)
 // ---- the store: records in a space through the shell's api
 
 // a record deleted from the space: cb_a(blnOk)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a layer over the API's deleteFile
 function formRecordStoreDelete(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	formRecordRelationCacheDrop(strEntity_a);
@@ -517,6 +548,7 @@ function formRecordStoreDelete(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb
 }
 
 // every record of an entity in the space: cb_a([records]) in no order (the caller sorts)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a layer over the API's listFiles and loadFile
 function formRecordStoreList(objAPI_a, strPrefix_a, strEntity_a, cb_a)
 {
 	var strEntity = String(strEntity_a).toUpperCase();
@@ -555,6 +587,7 @@ function formRecordStoreList(objAPI_a, strPrefix_a, strEntity_a, cb_a)
 }
 
 // one record of the space: cb_a(the record, or null)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a layer over the API's loadFile
 function formRecordStoreLoad(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	objAPI_a.loadFile(strPrefix_a + formRecordFileName(strEntity_a, strCode_a), function(objResponse_a)
@@ -566,6 +599,7 @@ function formRecordStoreLoad(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a
 // a record saved to the space, stamped (DATAVERSION + 1, MODIFIED now; the caller's record is updated to what was
 // written): cb_a('') when written, cb_a('stale') when the file's DATAVERSION has moved on since this record was loaded
 // (another window saved - nothing is written, nothing lost silently), cb_a('failed') when the write failed
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a layer over the API's saveFile
 function formRecordStoreSave(objAPI_a, strPrefix_a, objRecord_a, cb_a)
 {
 	var strEntity = formRecordEntity(objRecord_a);
@@ -593,6 +627,7 @@ function formRecordStoreSave(objAPI_a, strPrefix_a, objRecord_a, cb_a)
 
 // an application's system form for an entity (formRecordSystemForm), kept in the space as SYSTEMFORM--ENTITY.json when
 // newer than what is there (or nothing is): cb_a(the system form)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; writes a form that was built from JavaScript and returns the from-code one
 function formRecordStoreSystemForm(objAPI_a, strPrefix_a, strEntity_a, strDescription_a, intFormVersion_a, arrLayout_a, cb_a)
 {
 	var objResult = formRecordSystemForm(strEntity_a, strDescription_a, intFormVersion_a, arrLayout_a);
@@ -633,6 +668,7 @@ var g_objFormRecordRelationCache = {};
 
 // a field's relation: its relation block, or the same from the builder's flat properties (relationentity, relationdisplay
 // "A__B, C__D", relationfilter "THEIRFIELD=MYFIELD, ...", relationenabled, relationondelete); null when the field has none
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationOf(objField_a)
 {
 	var objResult = null;
@@ -665,6 +701,7 @@ function formRecordRelationOf(objField_a)
 }
 
 // the layout's fields that carry a relation, and the unique ones: [{ container, name, fullName, type, required, unique, relation }]
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationFields(arrLayout_a)
 {
 	var arrResult = [];
@@ -688,6 +725,7 @@ function formRecordRelationFields(arrLayout_a)
 }
 
 // a record's value of a full field name (CONTAINER__FIELD)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a function around formRecordGet taking the two names as one string
 function formRecordGetFull(objRecord_a, strFullName_a)
 {
 	var arrParts = String(strFullName_a || '').split('__');
@@ -695,6 +733,7 @@ function formRecordGetFull(objRecord_a, strFullName_a)
 }
 
 // the values a relation field holds, as an array of codes (one for a list / radio / selector, any number for a multilist)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationCodes(varValue_a)
 {
 	var arrResult = [];
@@ -720,6 +759,7 @@ function formRecordRelationCodes(varValue_a)
 }
 
 // the records of an entity, from the page's cache (read once through the store; dropped by a save or delete): cb_a([records])
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationRecords(objAPI_a, strPrefix_a, strEntity_a, cb_a)
 {
 	var strKey = strPrefix_a + String(strEntity_a).toUpperCase();
@@ -738,6 +778,7 @@ function formRecordRelationRecords(objAPI_a, strPrefix_a, strEntity_a, cb_a)
 }
 
 // the cache dropped: one entity's entry (every prefix), or all of it
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationCacheDrop(strEntity_a)
 {
 	var strKey = '';
@@ -749,6 +790,7 @@ function formRecordRelationCacheDrop(strEntity_a)
 }
 
 // what a related record is called: its display field(s) joined with a space
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationLabel(objRelation_a, objRecord_a)
 {
 	var arrDisplay = (Object.prototype.toString.call(objRelation_a.display) === '[object Array]') ? objRelation_a.display : [objRelation_a.display];
@@ -766,6 +808,7 @@ function formRecordRelationLabel(objRelation_a, objRecord_a)
 
 // the label(s) of what a field points at, from the cache (preloaded: formRecordRelationPreload) - '' when none or gone;
 // a multilist's labels joined with ", "
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationLabelOf(strPrefix_a, objRelation_a, varValue_a)
 {
 	var arrCodes = formRecordRelationCodes(varValue_a);
@@ -784,6 +827,7 @@ function formRecordRelationLabelOf(strPrefix_a, objRelation_a, varValue_a)
 }
 
 // true when a related record passes the relation's filter against this form's values
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationPasses(objRelation_a, objRecord_a, objValues_a)
 {
 	var blnResult = true;
@@ -802,6 +846,7 @@ function formRecordRelationPasses(objRelation_a, objRecord_a, objValues_a)
 
 // the options a relation field offers: a blank entry first, then the related records that pass the filter against this
 // form's values (objValues_a: full field name -> value), enabled ones first, by label; cb_a([{ value, description }])
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationOptions(objAPI_a, strPrefix_a, objField_a, objValues_a, cb_a)
 {
 	var objRelation = objField_a.relation;
@@ -831,6 +876,7 @@ function formRecordRelationOptions(objAPI_a, strPrefix_a, objField_a, objValues_
 
 // the cache filled for every entity a layout's relations point at (and the entity itself when a field is unique), so
 // labels and checks can be had without waiting: cb_a()
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationPreload(objAPI_a, strPrefix_a, strEntity_a, arrLayout_a, cb_a)
 {
 	var arrFields = formRecordRelationFields(arrLayout_a);
@@ -858,6 +904,7 @@ function formRecordRelationPreload(objAPI_a, strPrefix_a, strEntity_a, arrLayout
 }
 
 // every relation field's options for a form, against its current values: cb_a({ fullName: [options] })
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationAllOptions(objAPI_a, strPrefix_a, arrLayout_a, objValues_a, cb_a)
 {
 	var arrFields = formRecordRelationFields(arrLayout_a).filter(function(objField_a) { return objField_a.relation !== null; });
@@ -884,6 +931,7 @@ function formRecordRelationAllOptions(objAPI_a, strPrefix_a, arrLayout_a, objVal
 
 // the relation fields whose filter names a form field: { thatField: [relation fields] } - which lists to offer again when
 // that field changes
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationDependents(arrLayout_a)
 {
 	var arrFields = formRecordRelationFields(arrLayout_a);
@@ -909,6 +957,7 @@ function formRecordRelationDependents(arrLayout_a)
 // the checks at save, from the cache (preloaded): '' or what refuses it - a value that is not a current record of the
 // related entity, one that fails the filter against the record's own values, a record pointing at itself, a unique
 // field's value held by another record of the entity
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationValidate(strPrefix_a, strEntity_a, arrLayout_a, objRecord_a)
 {
 	var arrFields = formRecordRelationFields(arrLayout_a);
@@ -952,6 +1001,7 @@ function formRecordRelationValidate(strPrefix_a, strEntity_a, arrLayout_a, objRe
 }
 
 // the system forms in the space (SYSTEMFORM--*.json; each names its entity in its FORMHEADER): cb_a([system forms])
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordStoreSystemForms(objAPI_a, strPrefix_a, cb_a)
 {
 	objAPI_a.listFiles(strPrefix_a + FORMRECORD_SYSTEMFORM + FORMRECORD_SEPARATOR + '*.json', function(arrFiles_a)
@@ -990,6 +1040,7 @@ function formRecordStoreSystemForms(objAPI_a, strPrefix_a, cb_a)
 
 // what points at a record: every entity whose system form (in the space) has a relation to its entity, with the records
 // that hold its code; cb_a([{ entity, description (the system form's), field (formRecordRelationFields entry), records }])
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationReferrers(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	var strEntity = String(strEntity_a).toUpperCase();
@@ -1038,6 +1089,7 @@ function formRecordRelationReferrers(objAPI_a, strPrefix_a, strEntity_a, strCode
 // whether a record may go, nothing written: its referrers and, through the cascades, theirs - cb_a('') or the first
 // refusal; what formRecordRelationDelete asks before it writes anything, so a refusal deep in a cascade leaves nothing
 // half done
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationDeleteCheck(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	formRecordRelationReferrers(objAPI_a, strPrefix_a, strEntity_a, strCode_a, function(arrReferrers_a)
@@ -1084,6 +1136,7 @@ function formRecordRelationDeleteCheck(objAPI_a, strPrefix_a, strEntity_a, strCo
 // with what still points at it, clear takes the code out of them (saved), cascade deletes them (their own referrers
 // likewise); checked right through before anything is written (formRecordRelationDeleteCheck); cb_a('') when the
 // record may go, else the refusal
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationDelete(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	formRecordRelationDeleteCheck(objAPI_a, strPrefix_a, strEntity_a, strCode_a, function(strChecked_a)
@@ -1094,6 +1147,7 @@ function formRecordRelationDelete(objAPI_a, strPrefix_a, strEntity_a, strCode_a,
 }
 
 // the writes of formRecordRelationDelete, after the check
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationDeleteApply(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	formRecordRelationReferrers(objAPI_a, strPrefix_a, strEntity_a, strCode_a, function(arrReferrers_a)

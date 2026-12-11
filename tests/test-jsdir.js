@@ -19,6 +19,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('JS folder');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strHTML = g_fs.readFileSync(g_path.join(g_strRootDir, 'inc-html.php'), 'utf8');
@@ -58,6 +59,7 @@ console.log('JS folder');
 	check(arrAjax.length > 0 && arrAjax[0].indexOf('js20261106/') === 0, 'config (built): with the folder renamed, its helpers load from the renamed folder', arrAjax.join(', '));
 
 	// js/ is CyborgShell's own libraries only: the desktop is an application, its libraries live in the spaces
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var arrShell = ['cyborgShell', 'cyborgShell_API', 'startup', 'formRenderer', 'listRenderer', 'cyborgWiki', 'formRecord', 'mapLayers', 'mapProviders', 'trits', 'zoscii', 'jsconnect', 'lss', 'assets', 'bundle', 'cyborgUI'];	// cyborgUI: a window resized by its edges, in jQuery UI's place (4 Dec)
@@ -97,6 +99,7 @@ console.log('JS folder');
 
 	// text handed to eval in a minified build must not name local variables (the minifier renames them): any
 	// eval('...xxx_a...') in a built file is a ReferenceError waiting to happen
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var arrBad = [];

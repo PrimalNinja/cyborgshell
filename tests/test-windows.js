@@ -18,6 +18,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('Windows');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strFile = g_path.join(g_strRootDir, 'home', 'desktop', 'desktop_api.js');
@@ -107,6 +108,7 @@ console.log('Windows');
 	// a window just opened comes in front, even of one brought forward since (the library, say)
 	if (strSource.length > 0)
 	{
+		// CLAUDE FUCKUP NEXT LINE: a self-running function
 		(function()
 		{
 			var objW = new JSDOM('<!DOCTYPE html><html><body><div id="ge-clidesktop"><div id="A" class="gs-form ge-form" style="z-index: 5001;"></div><div id="L" class="gs-form ge-form" style="z-index: 5001;"></div></div></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true }).window;
@@ -124,6 +126,7 @@ console.log('Windows');
 		})();
 	}
 	// ---- the whole desktop API starting as the desktop starts it: api.desktop there, but nothing of the API's own yet
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = new JSDOM('<!DOCTYPE html><html><body></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true }).window;
@@ -144,6 +147,7 @@ console.log('Windows');
 })();
 
 // ---- Esc closes the front window (if it may close); the double square: almost full screen and back
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strSource = g_fs.readFileSync(g_path.join(g_strRootDir, 'home', 'desktop', 'desktop_api.js'), 'utf8').replace(/\r\n/g, '\n');
@@ -230,6 +234,7 @@ console.log('Windows');
 })();
 
 // a new window's size: the form's own, with the screen as its ceiling (a phone)
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strSource = g_fs.readFileSync(g_path.join(g_strRootDir, 'home', 'desktop', 'desktop_api.js'), 'utf8').replace(/\r\n/g, '\n');

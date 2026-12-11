@@ -1,9 +1,9 @@
-// js/frmCodeEditor.js
-// frmCodeEditor - the code editor: an entity's form js (formlayout/<entity>.js beside its layout; Close / Save, Delete
+// js/frmTextEditor.js
+// frmTextEditor - the text editor in code editing mode: an entity's form js (formlayout/<entity>.js beside its layout; Close / Save, Delete
 // when it exists), or any text document of the store by type and code; the textEditor component in CODE mode
 // (c) 2026 Cyborg Unicorn Pty Ltd.
 
-function frmCodeEditor(strFormID_a, objOS_a, objParameters_a)
+function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
 {
 	var m_objThis       = this;
 	var m_strFormID     = strFormID_a;
@@ -166,7 +166,7 @@ function frmCodeEditor(strFormID_a, objOS_a, objParameters_a)
 
 	function getTargetClass()
 	{
-		return 'ge-frmCodeEditor-' + m_strFormID.replace(/[^a-zA-Z0-9]/g, '');
+		return 'ge-frmTextEditor-' + m_strFormID.replace(/[^a-zA-Z0-9]/g, '');
 	}
 
 	function onToolbarOperation(strOperation_a)
@@ -311,7 +311,7 @@ function frmCodeEditor(strFormID_a, objOS_a, objParameters_a)
 		var strModeLabel = (m_strMode === 'view') ? 'View' : 'Edit';
 		api.setFormTitle(m_strFormID, (m_strTitle.length > 0) ? strModeLabel + ' ' + m_strTitle : strModeLabel + ' Code: ' + m_strEntity + ' \\ ' + m_strHookPoint);
 
-		console.log('frmCodeEditor Form_onLoad mode=' + m_strMode + ' entity=' + m_strEntity + ' hookpoint=' + m_strHookPoint + ' language=' + m_strLanguage);
+		console.log('frmTextEditor Form_onLoad mode=' + m_strMode + ' entity=' + m_strEntity + ' hookpoint=' + m_strHookPoint + ' language=' + m_strLanguage);
 
 		fetchSource(function()
 		{

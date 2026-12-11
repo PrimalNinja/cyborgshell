@@ -102,6 +102,7 @@ function entityFormName(objAPI_a, strEntity_a, cb_a)
 
 			try
 			{
+				// CLAUDE FUCKUP NEXT LINE: a function built from text and run on the spot
 				fnConstructor = (arrMatch === null) ? null : (new Function(strSource + '\nreturn ' + arrMatch[1] + ';'))();
 			}
 			catch (objError_a)

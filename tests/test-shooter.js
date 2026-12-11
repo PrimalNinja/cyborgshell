@@ -19,6 +19,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('Shooter');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = new JSDOM('<!DOCTYPE html><html><body></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true }).window;

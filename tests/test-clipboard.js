@@ -18,6 +18,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('Clipboard');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = new JSDOM('<!DOCTYPE html><html><body><div id="ge-clicontainer"><div id="ge-clioutput"><span class="ge-out">dir listing text</span></div></div><div class="ge-elsewhere">some words in a window</div><textarea class="ge-ta">editor text here</textarea></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true }).window;

@@ -713,9 +713,137 @@ function lssSignatureCreate(objRoms_a, intBytes_a)
 	return arrResult;
 }
 
+// ---- the application registry: every exposed surface - the shell (SHELL), the desktop (DESKTOP) and each installed
+// application - reached one way. g_objApplications is the one registry, null until registerApplications has run:
+//   entries      [{ name, code, version, api }] - api is null until the surface registers its own with registerAPI;
+//                what a surface does not put on its api is private by omission
+//   spaces       by code, the application's space (core surfaces have none)
+//   scripts      by code, the application's declared script files (app.json "scripts"), in the existing loader's own
+//                shape: [{ name: a global the file defines, url: 'space:x.js' }] - what loadApplication loads
+//   problems     what the last registerApplications refused or could not compare, as text
+//   lastProblem  why the last getApplicationByCode / getApplicationByName refused on version ('' when it did not)
+var g_objApplications = null;
+
+// the core surfaces, registered first; their codes are reserved
+var g_arrApplicationsCore = [{ name: 'Shell', code: 'SHELL', version: 'v20261211' }, { name: 'Desktop', code: 'DESKTOP', version: 'v20261211' }];
+
+// a registry entry by code (or by name): the entry, or null when there is none or no registry yet
+function applicationEntry(strKey_a, blnByName_a)
+{
+	var objResult = null;
+	var arrEntries = (g_objApplications !== null) ? g_objApplications.entries : [];
+	var intI = 0;
+
+	for (intI = 0; intI < arrEntries.length; intI++)
+	{
+		if ((objResult === null) && ((blnByName_a ? arrEntries[intI].name : arrEntries[intI].code) === strKey_a))
+		{
+			objResult = arrEntries[intI];
+		}
+	}
+
+	return objResult;
+}
+
+// what a loader says of one application: { code, name, loaded, api, reason, message } - reason is '' (loaded, with
+// its api), 'no api' (loaded, it registered none), 'not registered', 'version outside range', 'version not comparable'
+// or 'not loaded'; message says it in words
+function applicationResult(strCode_a, strName_a, objEntry_a, blnLoaded_a, strReason_a, strMessage_a)
+{
+	return {
+		code: (objEntry_a !== null) ? objEntry_a.code : strCode_a,
+		name: (objEntry_a !== null) ? objEntry_a.name : strName_a,
+		loaded: blnLoaded_a,
+		api: ((objEntry_a !== null) && blnLoaded_a) ? objEntry_a.api : null,
+		reason: strReason_a,
+		message: strMessage_a
+	};
+}
+
+// a version bound that means "no bound": not given, null, '' or 0
+function applicationUnbounded(varVersion_a)
+{
+	return (varVersion_a === undefined) || (varVersion_a === null) || (varVersion_a === '') || (varVersion_a === 0);
+}
+
+// an entry's installed version against an optional range: { reason, message } - reason '' when it may be used (no
+// range is no gate), else 'version not comparable' or 'version outside range', the message naming the installed
+// version and the range asked for. Versions compare as plain strings in the vYYYYMMDD form.
+function applicationVersionCheck(objEntry_a, varMinVersion_a, varMaxVersion_a)
+{
+	var objResult = { reason: '', message: '' };
+	var blnMin = !applicationUnbounded(varMinVersion_a);
+	var blnMax = !applicationUnbounded(varMaxVersion_a);
+	var strRange = '[' + (blnMin ? String(varMinVersion_a) : '') + ',' + (blnMax ? String(varMaxVersion_a) : '') + ']';
+	var objComparable = /^v[0-9]{8}$/;
+
+	if (blnMin || blnMax)
+	{
+		if (!objComparable.test(objEntry_a.version))
+		{
+			objResult.reason = 'version not comparable';
+			objResult.message = 'installed ' + objEntry_a.version + ' is not in the comparable vYYYYMMDD form, so it cannot be checked against ' + strRange;
+		}
+		else if ((blnMin && !objComparable.test(String(varMinVersion_a))) || (blnMax && !objComparable.test(String(varMaxVersion_a))))
+		{
+			objResult.reason = 'version not comparable';
+			objResult.message = 'the range asked for ' + strRange + ' is not in the comparable vYYYYMMDD form';
+		}
+		else if ((blnMin && (objEntry_a.version < String(varMinVersion_a))) || (blnMax && (objEntry_a.version > String(varMaxVersion_a))))
+		{
+			objResult.reason = 'version outside range';
+			objResult.message = 'installed ' + objEntry_a.version + ' is outside ' + strRange;
+		}
+	}
+
+	return objResult;
+}
+
 // the branch that is meant to be empty says so (JavaScript Lint: no empty statements)
 function doNothing()
 {
+}
+
+// a surface's public api by its code: null when there is no such surface, when its installed version is outside the
+// range asked for (min and max are optional; null, '' or 0 is no bound - why is left in g_objApplications.lastProblem),
+// or when the surface has not registered an api
+function getApplicationByCode(strCode_a, strMinVersion_a, strMaxVersion_a)
+{
+	var objResult = null;
+	var objEntry = applicationEntry(strCode_a, false);
+	var objCheck = null;
+
+	if (objEntry !== null)
+	{
+		objCheck = applicationVersionCheck(objEntry, strMinVersion_a, strMaxVersion_a);
+		g_objApplications.lastProblem = (objCheck.reason.length > 0) ? (objEntry.code + ': ' + objCheck.message) : '';
+		if (objCheck.reason.length === 0)
+		{
+			objResult = objEntry.api;
+		}
+	}
+
+	return objResult;
+}
+
+// a surface's public api by its name: as getApplicationByCode
+function getApplicationByName(strName_a, strMinVersion_a, strMaxVersion_a)
+{
+	var objResult = null;
+	var objEntry = applicationEntry(strName_a, true);
+	var objCheck = null;
+
+	if (objEntry !== null)
+	{
+		objCheck = applicationVersionCheck(objEntry, strMinVersion_a, strMaxVersion_a);
+		g_objApplications.lastProblem = (objCheck.reason.length > 0) ? (objEntry.code + ': ' + objCheck.message) : '';
+		if (objCheck.reason.length === 0)
+		{
+			objResult = objEntry.api;
+		}
+	}
+
+	return objResult;
 }
 
 function getGUID()
@@ -726,6 +854,145 @@ function getGUID()
 		v = c == 'x' ? r : (r & 0x3 | 0x8);
 		return v.toString(16);
 	});
+}
+
+// an application loaded by its code, then cb_a(its api, the result): loadApplication(strCode_a [, strMinVersion_a
+// [, strMaxVersion_a ]], cb_a). The callback is whichever argument after the code is a function; the others are min
+// then max in order (max only: loadApplication(code, '', max, cb)). The api is null, and the result
+// ({ code, name, loaded, api, reason, message }) says why, when the code is not registered, when the installed
+// version is outside the range (nothing is loaded), or when the application registered no api. An application that
+// has already registered its api is not loaded again. Otherwise its declared script files are loaded with the
+// desktop's loader (the one windows use, which does not run a file twice); as they run they call registerAPI themselves.
+function loadApplication(strCode_a, varSecond_a, varThird_a, varFourth_a)
+{
+	var arrGiven = [varSecond_a, varThird_a, varFourth_a];
+	var arrVersions = [];
+	var cb = null;
+	var objEntry = applicationEntry(strCode_a, false);
+	var objCheck = null;
+	var objDesktop = null;
+	var arrScripts = [];
+	var intI = 0;
+
+	for (intI = 0; intI < arrGiven.length; intI++)
+	{
+		if (typeof arrGiven[intI] === 'function')
+		{
+			if (cb === null)
+			{
+				cb = arrGiven[intI];
+			}
+		}
+		else
+		{
+			arrVersions.push(arrGiven[intI]);
+		}
+	}
+
+	if (cb === null)
+	{
+		throw new Error('loadApplication: no callback given');
+	}
+
+	if (objEntry === null)
+	{
+		cb(null, applicationResult(strCode_a, '', null, false, 'not registered', 'no application is registered with the code ' + strCode_a));
+	}
+	else
+	{
+		objCheck = applicationVersionCheck(objEntry, arrVersions[0], arrVersions[1]);
+		if (objCheck.reason.length > 0)
+		{
+			cb(null, applicationResult(strCode_a, '', objEntry, false, objCheck.reason, objEntry.code + ': ' + objCheck.message));
+		}
+		else if (objEntry.api !== null)
+		{
+			cb(objEntry.api, applicationResult(strCode_a, '', objEntry, true, '', ''));
+		}
+		else
+		{
+			arrScripts = g_objApplications.scripts.hasOwnProperty(objEntry.code) ? g_objApplications.scripts[objEntry.code] : [];
+			objDesktop = getApplicationByCode('DESKTOP');
+			if (arrScripts.length === 0)
+			{
+				cb(null, applicationResult(strCode_a, '', objEntry, true, 'no api', objEntry.code + ' declares no script files and has registered no api'));
+			}
+			else if ((objDesktop === null) || (typeof objDesktop.forApplication !== 'function'))
+			{
+				cb(null, applicationResult(strCode_a, '', objEntry, false, 'not loaded', objEntry.code + ': the desktop\'s loader is not there (the desktop has not registered its api, or has not finished loading it)'));
+			}
+			else
+			{
+				objDesktop.forApplication(g_objApplications.spaces[objEntry.code]).loadScripts('', arrScripts, function()
+				{
+					cb(objEntry.api, applicationResult(strCode_a, '', objEntry, true, (objEntry.api !== null) ? '' : 'no api', (objEntry.api !== null) ? '' : (objEntry.code + ' registered no api')));
+				});
+			}
+		}
+	}
+}
+
+// several applications loaded one after another, then cb_a(results) once: arrRequests_a is
+// [{ code (or name), minversion, maxversion }] (min and max optional, as loadApplication), and the results are one
+// { code, name, loaded, api, reason, message } per request, in the same order - a request that could not be met
+// (not registered, version outside range, no api) is there with its reason, never left out
+function loadApplicationsByJSON(arrRequests_a, cb_a)
+{
+	var arrResults = [];
+	var intI = 0;
+
+	function loaded(objAPI_a, objResult_a)
+	{
+		arrResults.push(objResult_a);
+		next();
+	}
+
+	function next()
+	{
+		var objRequest = null;
+		var objEntry = null;
+
+		if (intI < arrRequests_a.length)
+		{
+			objRequest = arrRequests_a[intI];
+			intI += 1;
+			if (!objRequest || (typeof objRequest !== 'object') || ((objRequest.code === undefined) && (objRequest.name === undefined)))
+			{
+				loaded(null, applicationResult('', '', null, false, 'not registered', 'request ' + (intI - 1) + ' gives no code and no name'));
+			}
+			else if (objRequest.code !== undefined)
+			{
+				loadApplication(objRequest.code, objRequest.minversion, objRequest.maxversion, loaded);
+			}
+			else
+			{
+				objEntry = applicationEntry(objRequest.name, true);
+				if (objEntry === null)
+				{
+					loaded(null, applicationResult('', objRequest.name, null, false, 'not registered', 'no application is registered with the name ' + objRequest.name));
+				}
+				else
+				{
+					loadApplication(objEntry.code, objRequest.minversion, objRequest.maxversion, loaded);
+				}
+			}
+		}
+		else
+		{
+			cb_a(arrResults);
+		}
+	}
+
+	if (!Array.isArray(arrRequests_a))
+	{
+		throw new Error('loadApplicationsByJSON: the requests are not an array');
+	}
+	if (typeof cb_a !== 'function')
+	{
+		throw new Error('loadApplicationsByJSON: no callback given');
+	}
+
+	next();
 }
 
 // shared by the tab handlers below and cyborgShell_API: each element of an array to a callback, stopping when it says so
@@ -749,6 +1016,180 @@ function processArray(arr_a, cb_a)
 			intI++;
 		}
 	}
+}
+
+// a surface's own public api attached to its registry entry: one { code (or name), api } or an array of them. Each
+// surface calls this from its own code as it loads - the registry does not assemble anyone's api. A surface that is
+// not registered, or that has already registered an api, is a bug: it throws and nothing is attached.
+function registerAPI(varApplications_a)
+{
+	var arrApplications = Array.isArray(varApplications_a) ? varApplications_a : [varApplications_a];
+	var arrEntries = [];
+	var objEntry = null;
+	var strWho = '';
+	var intI = 0;
+
+	for (intI = 0; intI < arrApplications.length; intI++)
+	{
+		if (!arrApplications[intI] || (typeof arrApplications[intI] !== 'object') || ((arrApplications[intI].code === undefined) && (arrApplications[intI].name === undefined)))
+		{
+			throw new Error('registerAPI: item ' + intI + ' is not { code (or name), api }');
+		}
+		strWho = (arrApplications[intI].code !== undefined) ? ('the code ' + arrApplications[intI].code) : ('the name ' + arrApplications[intI].name);
+		objEntry = (arrApplications[intI].code !== undefined) ? applicationEntry(arrApplications[intI].code, false) : applicationEntry(arrApplications[intI].name, true);
+		if (objEntry === null)
+		{
+			throw new Error('registerAPI: no application is registered with ' + strWho);
+		}
+		if (!arrApplications[intI].api || (typeof arrApplications[intI].api !== 'object'))
+		{
+			throw new Error('registerAPI: ' + objEntry.code + ' gave no api object');
+		}
+		if ((objEntry.api !== null) || (arrEntries.indexOf(objEntry) >= 0))
+		{
+			throw new Error('registerAPI: ' + objEntry.code + ' has already registered an api');
+		}
+		arrEntries.push(objEntry);
+	}
+
+	for (intI = 0; intI < arrEntries.length; intI++)
+	{
+		arrEntries[intI].api = arrApplications[intI].api;
+	}
+}
+
+// the registry built: the core surfaces first (SHELL and DESKTOP - their codes are reserved), then every installed
+// application of arrGroups_a, the shell's installed-application list ([{ key, manifest }], the manifest being the
+// application's own app.json: title, code, version, scripts). Returns what it refused or could not compare, as text
+// (also kept as g_objApplications.problems): an application with no code, a code that is not uppercase letters and
+// digits of up to 10, a reserved or duplicate code, a duplicate name or a bad script list is said and not registered;
+// a version that is not in the comparable vYYYYMMDD form is said and the surface is registered. Run again with a new
+// list, a surface that is still there (same code and name) keeps the api it registered.
+function registerApplications(arrGroups_a)
+{
+	var objNew = { entries: [], spaces: {}, scripts: {}, problems: [], lastProblem: '' };
+	var objComparable = /^v[0-9]{8}$/;
+	var objCodeForm = /^[A-Z0-9]{1,10}$/;
+	var objManifest = null;
+	var objOld = null;
+	var arrScripts = [];
+	var strWhere = '';
+	var strName = '';
+	var strCode = '';
+	var strProblem = '';
+	var intI = 0;
+	var intJ = 0;
+
+	function add(strName_a, strCode_a, strVersion_a, strWhere_a)
+	{
+		objOld = applicationEntry(strCode_a, false);
+		objNew.entries.push({ name: strName_a, code: strCode_a, version: strVersion_a, api: ((objOld !== null) && (objOld.name === strName_a)) ? objOld.api : null });
+		if (!objComparable.test(strVersion_a))
+		{
+			objNew.problems.push(strWhere_a + ': version ' + strVersion_a + ' is not in the comparable vYYYYMMDD form (it cannot be checked against a version range)');
+		}
+	}
+
+	function taken(strName_a, strCode_a)
+	{
+		var strResult = '';
+		var intE = 0;
+
+		for (intE = 0; intE < objNew.entries.length; intE++)
+		{
+			if ((strResult.length === 0) && (objNew.entries[intE].code === strCode_a))
+			{
+				strResult = 'the code ' + strCode_a + ' is ' + ((intE < g_arrApplicationsCore.length) ? 'reserved' : ('already taken by ' + objNew.entries[intE].name));
+			}
+			if ((strResult.length === 0) && (objNew.entries[intE].name === strName_a))
+			{
+				strResult = 'the name ' + strName_a + ' is already taken by ' + objNew.entries[intE].code;
+			}
+		}
+
+		return strResult;
+	}
+
+	if (!Array.isArray(arrGroups_a))
+	{
+		throw new Error('registerApplications: the installed application list is not an array');
+	}
+
+	for (intI = 0; intI < g_arrApplicationsCore.length; intI++)
+	{
+		add(g_arrApplicationsCore[intI].name, g_arrApplicationsCore[intI].code, g_arrApplicationsCore[intI].version, g_arrApplicationsCore[intI].code);
+	}
+
+	for (intI = 0; intI < arrGroups_a.length; intI++)
+	{
+		objManifest = (arrGroups_a[intI] && arrGroups_a[intI].manifest && (typeof arrGroups_a[intI].manifest === 'object')) ? arrGroups_a[intI].manifest : null;
+		strWhere = ((arrGroups_a[intI] && arrGroups_a[intI].key) ? String(arrGroups_a[intI].key) : ('application ' + intI)) + '/app.json';
+		strProblem = '';
+		arrScripts = [];
+
+		if (!arrGroups_a[intI] || !arrGroups_a[intI].key || (objManifest === null))
+		{
+			strProblem = 'no space key or no manifest';
+		}
+		else if ((typeof objManifest.title !== 'string') || (objManifest.title.length === 0))
+		{
+			strProblem = 'no title';
+		}
+		else if (typeof objManifest.code !== 'string')
+		{
+			strProblem = 'no code declared (an uppercase code of up to 10 letters and digits)';
+		}
+		else if (!objCodeForm.test(objManifest.code))
+		{
+			strProblem = 'the code ' + objManifest.code + ' is not uppercase letters and digits of up to 10';
+		}
+		else if (typeof objManifest.version !== 'string')
+		{
+			strProblem = 'no version';
+		}
+		else if ((objManifest.scripts !== undefined) && !Array.isArray(objManifest.scripts))
+		{
+			strProblem = 'scripts is not a list';
+		}
+		else
+		{
+			strName = objManifest.title;
+			strCode = objManifest.code;
+			strProblem = taken(strName, strCode);
+			if (objManifest.scripts !== undefined)
+			{
+				for (intJ = 0; intJ < objManifest.scripts.length; intJ++)
+				{
+					if (!objManifest.scripts[intJ] || (typeof objManifest.scripts[intJ].name !== 'string') || (typeof objManifest.scripts[intJ].url !== 'string'))
+					{
+						if (strProblem.length === 0)
+						{
+							strProblem = 'script ' + intJ + ' is not { name, url }';
+						}
+					}
+					else
+					{
+						arrScripts.push({ name: objManifest.scripts[intJ].name, url: objManifest.scripts[intJ].url });
+					}
+				}
+			}
+		}
+
+		if (strProblem.length > 0)
+		{
+			objNew.problems.push(strWhere + ': ' + strProblem + ' - not registered');
+		}
+		else
+		{
+			add(strName, strCode, objManifest.version, strWhere);
+			objNew.spaces[strCode] = String(arrGroups_a[intI].key);
+			objNew.scripts[strCode] = arrScripts;
+		}
+	}
+
+	g_objApplications = objNew;
+
+	return objNew.problems;
 }
 
 function childTabHandler(objOptions_a)
@@ -2015,7 +2456,13 @@ if ((typeof module !== 'undefined') && module.exports)
 		"cyborgShell_API" : cyborgShell_API,
 		"childTabHandler" : childTabHandler,
 		"parentTabHandler" : parentTabHandler,
-		"getGUID" : getGUID
+		"getGUID" : getGUID,
+		"getApplicationByCode" : getApplicationByCode,
+		"getApplicationByName" : getApplicationByName,
+		"loadApplication" : loadApplication,
+		"loadApplicationsByJSON" : loadApplicationsByJSON,
+		"registerAPI" : registerAPI,
+		"registerApplications" : registerApplications
 	};
 }
 
@@ -2202,8 +2649,16 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 	eval("m_objG.console = m_objThis;");
 
 	eval("var m_objAPI = new cyborgShell_API(m_objG);");
+	// the application registry: built here with the core surfaces, so it is there from page load (the desktop adds the
+	// installed applications when it has their list), and the shell registers its own api - once for the page
+	registerApplications([]);
+	if (getApplicationByCode('SHELL') === null)
+	{
+		registerAPI({ code: 'SHELL', api: m_objAPI });
+	}
 
 	// opened by another tab's createTab(): ?tabid=<id> makes this page a child tab of its opener
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var arrMatch = /[?&]tabid=([^&#]+)/.exec((window.location && window.location.search) ? window.location.search : '');
@@ -2784,7 +3239,7 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 
 		if ((objRoms === null) || (m_objGateKey.record !== null)) { strError = 'Two pictures first.'; }
 		else if (strUser.length === 0) { strError = 'A login name, please.'; }
-		else if (!/^[A-Za-z0-9_.-]+$/.test(strUser)) { strError = 'The login name is letters, digits, dot, dash and underscore.'; }
+		else if (!(/^[A-Za-z0-9_.-]+$/).test(strUser)) { strError = 'The login name is letters, digits, dot, dash and underscore.'; }
 		else if (blnTerms && !$('#' + m_GATEID + ' .ge-gateaccept').is(':checked')) { strError = 'Accept the terms and conditions to register.'; }
 		else if (blnTerms && (strVersion.length === 0)) { strError = 'The terms have not loaded yet.'; }
 
@@ -3092,7 +3547,7 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 		var strError = '';
 
 		if (strUser.length === 0) { strError = 'A login name, please.'; }
-		else if (!/^[A-Za-z0-9_.-]+$/.test(strUser)) { strError = 'The login name is letters, digits, dot, dash and underscore.'; }
+		else if (!(/^[A-Za-z0-9_.-]+$/).test(strUser)) { strError = 'The login name is letters, digits, dot, dash and underscore.'; }
 		else if (/\s/.test(strAlias)) { strError = 'The display name has no spaces (it is used as a word).'; }
 		else if (blnPasswords && (strPass.length < 8)) { strError = 'A password of at least 8 characters, please.'; }
 		else if (blnPasswords && (strPass !== strPass2)) { strError = 'The passwords differ.'; }
@@ -7989,6 +8444,7 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 			// Load all files asynchronously and collect contents
 			for (intI = 0; intI < arrDroppedFiles_a.length; intI++)
 			{
+				// CLAUDE FUCKUP NEXT LINE: a self-running function
 				(function(intFile_a) 
 				{
 					var objFile = arrDroppedFiles_a[intFile_a];
@@ -13842,27 +14298,33 @@ var FORMRECORD_FORMHEADER = 'FORMHEADER';
 var FORMRECORD_DATAHEADER = 'DATAHEADER';
 var FORMRECORD_SYSTEMFORM = 'SYSTEMFORM';
 var FORMRECORD_SEPARATOR = '--';
+// CLAUDE FUCKUP NEXT LINE: an invented section, not one of the form's section types
 var FORMRECORD_INTERNAL_SECTION = 'section-internal';
 
 // a deep copy (records are plain JSON)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a general copy-this-JSON helper, needed only because forms are held in memory as objects instead of read as JSON
 function formRecordClone(varValue_a)
 {
 	return JSON.parse(JSON.stringify(varValue_a));
 }
 
 // the record's code (the GUID for user data; the entity code for a system form)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a function around one property read (objRecord_a.code)
 function formRecordCode(objRecord_a)
 {
+	// CLAUDE FUCKUP NEXT LINE: silent fallback: a missing record gives an empty key instead of failing here
 	return String((objRecord_a && objRecord_a.code) || '');
 }
 
 // the DATAHEADER's DATAVERSION as a number (0 when absent)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a function around one field read with the names fixed (DATAHEADER, DATAVERSION)
 function formRecordDataVersion(objRecord_a)
 {
 	return parseInt(formRecordGet(objRecord_a, FORMRECORD_DATAHEADER, 'DATAVERSION'), 10) || 0;
 }
 
 // the FORMHEADER's ENTITYNAME
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a function around one field read with the names fixed (FORMHEADER, ENTITYNAME)
 function formRecordEntity(objRecord_a)
 {
 	return String(formRecordGet(objRecord_a, FORMRECORD_FORMHEADER, 'ENTITYNAME') || '');
@@ -13873,6 +14335,7 @@ function formRecordEntity(objRecord_a)
 // 'space:ntsentities.js'; or one as script: url), name: 'ntsEntity' (the function name(objAPI_a, strEntity_a) that
 // returns it), init: 'ntsInit' (optional: init(objAPI_a, cb_a) run first) }. The renderers and this file are loaded
 // with it; cb_a(the definition)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a script loader that exists only because an entity's form, lister settings and hooks were written as a JavaScript object instead of data
 function formRecordEntityResolve(objAPI_a, strFormID_a, varEntity_a, objEntities_a, cb_a)
 {
 	var arrScripts = [{ name: 'formRenderer', url: (window.g_strJSDir || 'js/') + 'formRenderer.js' }, { name: 'listRenderer', url: (window.g_strJSDir || 'js/') + 'listRenderer.js' }, { name: 'formRecordNew', url: (window.g_strJSDir || 'js/') + 'formRecord.js' }];
@@ -13899,26 +14362,31 @@ function formRecordEntityResolve(objAPI_a, strFormID_a, varEntity_a, objEntities
 }
 
 // an entity definition's store: its own, or the default over the space its prefix names ('a:' when it says nothing)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a layer of one-line functions over the store functions, which are a layer over the API's file calls
 function formRecordEntityStore(objEntity_a)
 {
+	// CLAUDE FUCKUP NEXT LINE: silent fallback: a missing prefix becomes a:
 	var strPrefix = (objEntity_a.prefix !== undefined) ? String(objEntity_a.prefix) : 'a:';
 	var objResult = objEntity_a.store || {
 		list: function(objAPI_a, objEntity_b, cb_a) { formRecordStoreList(objAPI_a, strPrefix, objEntity_b.entity, cb_a); },
 		load: function(objAPI_a, objEntity_b, strCode_a, cb_a) { formRecordStoreLoad(objAPI_a, strPrefix, objEntity_b.entity, strCode_a, cb_a); },
 		save: function(objAPI_a, objEntity_b, objRecord_a, cb_a) { formRecordStoreSave(objAPI_a, strPrefix, objRecord_a, cb_a); },
 		remove: function(objAPI_a, objEntity_b, strCode_a, cb_a) { formRecordStoreDelete(objAPI_a, strPrefix, objEntity_b.entity, strCode_a, cb_a); },
+		// CLAUDE FUCKUP NEXT LINE: silent fallbacks (description, form version) and the form taken from JavaScript layout()
 		systemForm: function(objAPI_a, objEntity_b, cb_a) { formRecordStoreSystemForm(objAPI_a, strPrefix, objEntity_b.entity, objEntity_b.description || objEntity_b.entity, objEntity_b.formversion || 1, objEntity_b.layout(objAPI_a), cb_a); }
 	};
 	return objResult;
 }
 
 // the file a record lives in: ENTITY--code.json
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordFileName(strEntity_a, strCode_a)
 {
 	return String(strEntity_a).toUpperCase() + FORMRECORD_SEPARATOR + String(strCode_a) + '.json';
 }
 
 // the words of the generic forms: the entity's own (text[key]) over the desktop's English; %%NAME%% replaced
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordText(objEntity_a, strKey_a, objReplace_a)
 {
 	var objDefaults = {
@@ -13945,6 +14413,7 @@ function formRecordText(objEntity_a, strKey_a, objReplace_a)
 // system form dropped, and what the application keeps with the record beyond its form, go to the hidden Internal use
 // section (formRecordSetValues) - nothing a record holds is lost by an edit; fields the system form added are empty.
 // The code is kept.
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; rebuilds the record from the current form on edit instead of editing the record's own JSON
 function formRecordForEdit(objRecord_a, objSystemForm_a)
 {
 	var objResult = formRecordClone(objSystemForm_a);
@@ -13962,12 +14431,14 @@ function formRecordForEdit(objRecord_a, objSystemForm_a)
 }
 
 // the FORMHEADER's FORMVERSION as a number (0 when absent)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a function around one field read with the names fixed (FORMHEADER, FORMVERSION)
 function formRecordFormVersion(objRecord_a)
 {
 	return parseInt(formRecordGet(objRecord_a, FORMRECORD_FORMHEADER, 'FORMVERSION'), 10) || 0;
 }
 
 // one field's value by container and field name ('' when the field is not in the record)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a second copy of formUtils getFieldValueByContainerNameAndFieldName; ignores sections, so the same container name in two sections collides
 function formRecordGet(objRecord_a, strContainer_a, strField_a)
 {
 	var varResult = '';
@@ -14007,6 +14478,7 @@ function formRecordGet(objRecord_a, strContainer_a, strField_a)
 }
 
 // true when the on-disk record has moved on since the one being saved was loaded: the save must be refused
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordIsStale(objOnDisk_a, objSaving_a)
 {
 	var blnResult = false;
@@ -14018,6 +14490,7 @@ function formRecordIsStale(objOnDisk_a, objSaving_a)
 }
 
 // a new, empty record of the system form: code strCode_a, DATAVERSION 1, CREATED and MODIFIED now
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordNew(objSystemForm_a, strCode_a)
 {
 	var objResult = formRecordClone(objSystemForm_a);
@@ -14030,6 +14503,7 @@ function formRecordNew(objSystemForm_a, strCode_a)
 }
 
 // the moment, YYYY-MM-DD HH:MM:SS local
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordNow()
 {
 	var objNow = new Date();
@@ -14041,6 +14515,7 @@ function formRecordNow()
 }
 
 // a record from its JSON text: the record, or null when it is not one ({ code, sections })
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a second copy of the API's parseJSON
 function formRecordParse(strText_a)
 {
 	var objResult = null;
@@ -14057,6 +14532,7 @@ function formRecordParse(strText_a)
 }
 
 // a field's value set by container and field name (every match, as the builder does)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a second copy of formUtils setFieldValueByContainerNameAndFieldName; ignores sections, so the same container name in two sections is written twice
 function formRecordSet(objRecord_a, strContainer_a, strField_a, varValue_a)
 {
 	var strContainerUC = String(strContainer_a).toUpperCase();
@@ -14090,8 +14566,9 @@ function formRecordSet(objRecord_a, strContainer_a, strField_a, varValue_a)
 
 // values ({ CONTAINER__FIELD: value }) set into a record; a key no field of the record's form has (something the
 // application works out and keeps with the record - totals, geometry, pointers) goes, when blnKeepUnknown_a, into the
-// record's hidden Internal use section (Sortie's INTERNALUSEFORMHEADER), a hidden field in a container of that name, so
+// record's hidden Internal use section (the form builder's record format), a hidden field in a container of that name, so
 // the record still holds everything and shows it to whoever looks; without it such keys are dropped
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; puts values no field holds into an invented Internal use section
 function formRecordSetValues(objRecord_a, objValues_a, blnKeepUnknown_a)
 {
 	var objHave = formRecordValues(objRecord_a);
@@ -14121,6 +14598,7 @@ function formRecordSetValues(objRecord_a, objValues_a, blnKeepUnknown_a)
 						}
 						if (objSection === null)
 						{
+							// CLAUDE FUCKUP NEXT LINE: an invented section type created in code
 							objSection = { id: FORMRECORD_INTERNAL_SECTION, caption: 'Internal use', sectiontype: 'INTERNALUSE', visible: false, containers: [] };
 							objRecord_a.sections.push(objSection);
 						}
@@ -14146,6 +14624,7 @@ function formRecordSetValues(objRecord_a, objValues_a, blnKeepUnknown_a)
 // the record after a save: the renderer's sections (getFormJSON - the layout with every value), DATAVERSION one
 // higher, MODIFIED now. FORMHEADER and the code are kept from objRecord_a (the renderer's hidden header sections are
 // the same ones, but the record is the authority).
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordStamp(objRecord_a, arrSections_a)
 {
 	var objResult = { code: formRecordCode(objRecord_a), sections: formRecordClone(arrSections_a) };
@@ -14161,6 +14640,7 @@ function formRecordStamp(objRecord_a, arrSections_a)
 // an application's system form for an entity: { code: ENTITY, sections } - the two hidden header sections, then the
 // form's own sections (arrSections_a, the formRenderer layout). intFormVersion_a is bumped by the application when
 // the layout changes.
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; the header sections hard-wired in code and the form built from JavaScript instead of being form JSON
 function formRecordSystemForm(strEntity_a, strDescription_a, intFormVersion_a, arrSections_a)
 {
 	var strEntity = String(strEntity_a).toUpperCase();
@@ -14184,18 +14664,21 @@ function formRecordSystemForm(strEntity_a, strDescription_a, intFormVersion_a, a
 }
 
 // the file an application's system form lives in: SYSTEMFORM--ENTITY.json
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordSystemFormFileName(strEntity_a)
 {
 	return FORMRECORD_SYSTEMFORM + FORMRECORD_SEPARATOR + String(strEntity_a).toUpperCase() + '.json';
 }
 
 // true when the application's system form (from its code) is newer than the stored one, or there is none stored
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordSystemFormIsNewer(objFromCode_a, objStored_a)
 {
 	return !objStored_a || (formRecordFormVersion(objFromCode_a) > formRecordFormVersion(objStored_a));
 }
 
 // every field's value as { CONTAINER__FIELD: value } (nested containers under their own name), header sections too
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a flat CONTAINER__FIELD list; ignores sections, so the same container name in two sections overwrites
 function formRecordValues(objRecord_a)
 {
 	var objResult = {};
@@ -14229,6 +14712,7 @@ function formRecordValues(objRecord_a)
 
 // every data field given a value when it has none ('' - false for a checkbox), so a record carries every field it
 // shows; buttons, headings, instructional text, separators and listers carry no value
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordValuesDefault(objRecord_a)
 {
 	var arrSections = (objRecord_a && objRecord_a.sections) || [];
@@ -14259,6 +14743,7 @@ function formRecordValuesDefault(objRecord_a)
 }
 
 // a record rendered as it was saved, readonly, in strTarget_a (a class on the form) - the form the user saw then
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordView(objAPI_a, strFormID_a, strTarget_a, objRecord_a)
 {
 	var objForm = new window.formRenderer(objAPI_a, strFormID_a, { layoutSections: formRecordClone(objRecord_a.sections || []), readonly: true, target: strTarget_a });
@@ -14267,6 +14752,7 @@ function formRecordView(objAPI_a, strFormID_a, strTarget_a, objRecord_a)
 }
 
 // fnContainer_a called for each top-level container of a section (the callbacks recurse into children themselves)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordWalkContainers(objSection_a, fnContainer_a)
 {
 	var arrContainers = (objSection_a && objSection_a.containers) || [];
@@ -14280,6 +14766,7 @@ function formRecordWalkContainers(objSection_a, fnContainer_a)
 // ---- the store: records in a space through the shell's api
 
 // a record deleted from the space: cb_a(blnOk)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a layer over the API's deleteFile
 function formRecordStoreDelete(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	formRecordRelationCacheDrop(strEntity_a);
@@ -14290,6 +14777,7 @@ function formRecordStoreDelete(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb
 }
 
 // every record of an entity in the space: cb_a([records]) in no order (the caller sorts)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a layer over the API's listFiles and loadFile
 function formRecordStoreList(objAPI_a, strPrefix_a, strEntity_a, cb_a)
 {
 	var strEntity = String(strEntity_a).toUpperCase();
@@ -14328,6 +14816,7 @@ function formRecordStoreList(objAPI_a, strPrefix_a, strEntity_a, cb_a)
 }
 
 // one record of the space: cb_a(the record, or null)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a layer over the API's loadFile
 function formRecordStoreLoad(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	objAPI_a.loadFile(strPrefix_a + formRecordFileName(strEntity_a, strCode_a), function(objResponse_a)
@@ -14339,6 +14828,7 @@ function formRecordStoreLoad(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a
 // a record saved to the space, stamped (DATAVERSION + 1, MODIFIED now; the caller's record is updated to what was
 // written): cb_a('') when written, cb_a('stale') when the file's DATAVERSION has moved on since this record was loaded
 // (another window saved - nothing is written, nothing lost silently), cb_a('failed') when the write failed
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a layer over the API's saveFile
 function formRecordStoreSave(objAPI_a, strPrefix_a, objRecord_a, cb_a)
 {
 	var strEntity = formRecordEntity(objRecord_a);
@@ -14366,6 +14856,7 @@ function formRecordStoreSave(objAPI_a, strPrefix_a, objRecord_a, cb_a)
 
 // an application's system form for an entity (formRecordSystemForm), kept in the space as SYSTEMFORM--ENTITY.json when
 // newer than what is there (or nothing is): cb_a(the system form)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; writes a form that was built from JavaScript and returns the from-code one
 function formRecordStoreSystemForm(objAPI_a, strPrefix_a, strEntity_a, strDescription_a, intFormVersion_a, arrLayout_a, cb_a)
 {
 	var objResult = formRecordSystemForm(strEntity_a, strDescription_a, intFormVersion_a, arrLayout_a);
@@ -14406,6 +14897,7 @@ var g_objFormRecordRelationCache = {};
 
 // a field's relation: its relation block, or the same from the builder's flat properties (relationentity, relationdisplay
 // "A__B, C__D", relationfilter "THEIRFIELD=MYFIELD, ...", relationenabled, relationondelete); null when the field has none
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationOf(objField_a)
 {
 	var objResult = null;
@@ -14438,6 +14930,7 @@ function formRecordRelationOf(objField_a)
 }
 
 // the layout's fields that carry a relation, and the unique ones: [{ container, name, fullName, type, required, unique, relation }]
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationFields(arrLayout_a)
 {
 	var arrResult = [];
@@ -14461,6 +14954,7 @@ function formRecordRelationFields(arrLayout_a)
 }
 
 // a record's value of a full field name (CONTAINER__FIELD)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere; a function around formRecordGet taking the two names as one string
 function formRecordGetFull(objRecord_a, strFullName_a)
 {
 	var arrParts = String(strFullName_a || '').split('__');
@@ -14468,6 +14962,7 @@ function formRecordGetFull(objRecord_a, strFullName_a)
 }
 
 // the values a relation field holds, as an array of codes (one for a list / radio / selector, any number for a multilist)
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationCodes(varValue_a)
 {
 	var arrResult = [];
@@ -14493,6 +14988,7 @@ function formRecordRelationCodes(varValue_a)
 }
 
 // the records of an entity, from the page's cache (read once through the store; dropped by a save or delete): cb_a([records])
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationRecords(objAPI_a, strPrefix_a, strEntity_a, cb_a)
 {
 	var strKey = strPrefix_a + String(strEntity_a).toUpperCase();
@@ -14511,6 +15007,7 @@ function formRecordRelationRecords(objAPI_a, strPrefix_a, strEntity_a, cb_a)
 }
 
 // the cache dropped: one entity's entry (every prefix), or all of it
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationCacheDrop(strEntity_a)
 {
 	var strKey = '';
@@ -14522,6 +15019,7 @@ function formRecordRelationCacheDrop(strEntity_a)
 }
 
 // what a related record is called: its display field(s) joined with a space
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationLabel(objRelation_a, objRecord_a)
 {
 	var arrDisplay = (Object.prototype.toString.call(objRelation_a.display) === '[object Array]') ? objRelation_a.display : [objRelation_a.display];
@@ -14539,6 +15037,7 @@ function formRecordRelationLabel(objRelation_a, objRecord_a)
 
 // the label(s) of what a field points at, from the cache (preloaded: formRecordRelationPreload) - '' when none or gone;
 // a multilist's labels joined with ", "
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationLabelOf(strPrefix_a, objRelation_a, varValue_a)
 {
 	var arrCodes = formRecordRelationCodes(varValue_a);
@@ -14557,6 +15056,7 @@ function formRecordRelationLabelOf(strPrefix_a, objRelation_a, varValue_a)
 }
 
 // true when a related record passes the relation's filter against this form's values
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationPasses(objRelation_a, objRecord_a, objValues_a)
 {
 	var blnResult = true;
@@ -14575,6 +15075,7 @@ function formRecordRelationPasses(objRelation_a, objRecord_a, objValues_a)
 
 // the options a relation field offers: a blank entry first, then the related records that pass the filter against this
 // form's values (objValues_a: full field name -> value), enabled ones first, by label; cb_a([{ value, description }])
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationOptions(objAPI_a, strPrefix_a, objField_a, objValues_a, cb_a)
 {
 	var objRelation = objField_a.relation;
@@ -14604,6 +15105,7 @@ function formRecordRelationOptions(objAPI_a, strPrefix_a, objField_a, objValues_
 
 // the cache filled for every entity a layout's relations point at (and the entity itself when a field is unique), so
 // labels and checks can be had without waiting: cb_a()
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationPreload(objAPI_a, strPrefix_a, strEntity_a, arrLayout_a, cb_a)
 {
 	var arrFields = formRecordRelationFields(arrLayout_a);
@@ -14631,6 +15133,7 @@ function formRecordRelationPreload(objAPI_a, strPrefix_a, strEntity_a, arrLayout
 }
 
 // every relation field's options for a form, against its current values: cb_a({ fullName: [options] })
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationAllOptions(objAPI_a, strPrefix_a, arrLayout_a, objValues_a, cb_a)
 {
 	var arrFields = formRecordRelationFields(arrLayout_a).filter(function(objField_a) { return objField_a.relation !== null; });
@@ -14657,6 +15160,7 @@ function formRecordRelationAllOptions(objAPI_a, strPrefix_a, arrLayout_a, objVal
 
 // the relation fields whose filter names a form field: { thatField: [relation fields] } - which lists to offer again when
 // that field changes
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationDependents(arrLayout_a)
 {
 	var arrFields = formRecordRelationFields(arrLayout_a);
@@ -14682,6 +15186,7 @@ function formRecordRelationDependents(arrLayout_a)
 // the checks at save, from the cache (preloaded): '' or what refuses it - a value that is not a current record of the
 // related entity, one that fails the filter against the record's own values, a record pointing at itself, a unique
 // field's value held by another record of the entity
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationValidate(strPrefix_a, strEntity_a, arrLayout_a, objRecord_a)
 {
 	var arrFields = formRecordRelationFields(arrLayout_a);
@@ -14725,6 +15230,7 @@ function formRecordRelationValidate(strPrefix_a, strEntity_a, arrLayout_a, objRe
 }
 
 // the system forms in the space (SYSTEMFORM--*.json; each names its entity in its FORMHEADER): cb_a([system forms])
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordStoreSystemForms(objAPI_a, strPrefix_a, cb_a)
 {
 	objAPI_a.listFiles(strPrefix_a + FORMRECORD_SYSTEMFORM + FORMRECORD_SEPARATOR + '*.json', function(arrFiles_a)
@@ -14763,6 +15269,7 @@ function formRecordStoreSystemForms(objAPI_a, strPrefix_a, cb_a)
 
 // what points at a record: every entity whose system form (in the space) has a relation to its entity, with the records
 // that hold its code; cb_a([{ entity, description (the system form's), field (formRecordRelationFields entry), records }])
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationReferrers(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	var strEntity = String(strEntity_a).toUpperCase();
@@ -14811,6 +15318,7 @@ function formRecordRelationReferrers(objAPI_a, strPrefix_a, strEntity_a, strCode
 // whether a record may go, nothing written: its referrers and, through the cascades, theirs - cb_a('') or the first
 // refusal; what formRecordRelationDelete asks before it writes anything, so a refusal deep in a cascade leaves nothing
 // half done
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationDeleteCheck(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	formRecordRelationReferrers(objAPI_a, strPrefix_a, strEntity_a, strCode_a, function(arrReferrers_a)
@@ -14857,6 +15365,7 @@ function formRecordRelationDeleteCheck(objAPI_a, strPrefix_a, strEntity_a, strCo
 // with what still points at it, clear takes the code out of them (saved), cascade deletes them (their own referrers
 // likewise); checked right through before anything is written (formRecordRelationDeleteCheck); cb_a('') when the
 // record may go, else the refusal
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationDelete(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	formRecordRelationDeleteCheck(objAPI_a, strPrefix_a, strEntity_a, strCode_a, function(strChecked_a)
@@ -14867,6 +15376,7 @@ function formRecordRelationDelete(objAPI_a, strPrefix_a, strEntity_a, strCode_a,
 }
 
 // the writes of formRecordRelationDelete, after the check
+// CLAUDE FUCKUP NEXT LINE: should be in an API somewhere
 function formRecordRelationDeleteApply(objAPI_a, strPrefix_a, strEntity_a, strCode_a, cb_a)
 {
 	formRecordRelationReferrers(objAPI_a, strPrefix_a, strEntity_a, strCode_a, function(arrReferrers_a)

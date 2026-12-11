@@ -862,7 +862,7 @@ function plainText(objAPI_a, strFormID_a, objParameters_a)
 	{
 		var strResult = String(strText_a);
 
-		if ((strResult.length === 0) || /[\s"']/.test(strResult))
+		if ((strResult.length === 0) || (/[\s"']/).test(strResult))
 		{
 			strResult = (strResult.indexOf('"') < 0) ? ('"' + strResult + '"') : ('\'' + strResult + '\'');
 		}
@@ -2427,10 +2427,10 @@ function plainText(objAPI_a, strFormID_a, objParameters_a)
 		{
 			strHTML = wikiToHTML(strContent_a);
 		}
-		else if ((strFormat_a !== 'txt') && /<\w+[^>]*>/.test(strContent_a))
+		else if ((strFormat_a !== 'txt') && (/<\w+[^>]*>/).test(strContent_a))
 		{
 			// a page: what is in its body
-			strHTML = /<body[^>]*>([\s\S]*)<\/body>/i.test(strContent_a) ? /<body[^>]*>([\s\S]*)<\/body>/i.exec(strContent_a)[1] : strContent_a;
+			strHTML = /<body[^>]*>([\s\S]*)<\/body>/i.test(strContent_a) ? (/<body[^>]*>([\s\S]*)<\/body>/i).exec(strContent_a)[1] : strContent_a;
 		}
 		else
 		{

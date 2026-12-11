@@ -19,6 +19,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('Demo');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = new JSDOM('<!DOCTYPE html><html><body><div id="F9"><div class="ge-formbody" style="width: 800px; height: 500px;"></div></div></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true }).window;

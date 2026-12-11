@@ -18,6 +18,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('Settings, file lister and YouTube');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var arrForms = ['S1', 'F1', 'F2', 'Y1', 'Y2', 'Y3', 'Y4', 'V1', 'V2', 'P1'];
@@ -247,6 +248,7 @@ console.log('Settings, file lister and YouTube');
 			check(opened('YouTubePlayerForm').length === 0, 'youtube: one tap only selects it (no playing)', JSON.stringify(opened('YouTubePlayerForm')));
 			click(q('#Y1 .ge-rllist tr.ge-list-row[data-id="' + strCode + '"]'));
 			check(opened('YouTubePlayerForm').length === 1 && opened('YouTubePlayerForm')[0].user === 'root1' && opened('YouTubePlayerForm')[0].parameters.videoid === strVideo, 'youtube: double-tap it and it plays in a window of its own, facing whoever tapped', JSON.stringify(opened('YouTubePlayerForm')));
+			// CLAUDE FUCKUP NEXT LINE: a self-running function
 			(function()
 			{
 				var objPlayer = new objWindow.YouTubePlayerForm('P1', objAPI, opened('YouTubePlayerForm')[0].parameters);
@@ -287,6 +289,7 @@ console.log('Settings, file lister and YouTube');
 
 			check(objTube.getLister().getRecords().length === 1 && objWindow.formRecordGet(objSaved, 'VIDEO', 'DESCRIPTION') === 'A real classic' && objWindow.formRecordDataVersion(objSaved) === 3 && objWindow.formRecordGet(objSaved, 'DATAHEADER', 'CREATED') === objWindow.formRecordGet(objVideoForm.getRecord(), 'DATAHEADER', 'CREATED'), 'youtube: Save changes it in place (still one, data version 3, same date created)', JSON.stringify(objSaved).substring(0, 100));
 			// a stale save: an older copy of the record saved again is refused
+			// CLAUDE FUCKUP NEXT LINE: a self-running function
 			(function()
 			{
 				var objOld = (function() { var o = JSON.parse(objFiles['u:youtube-library.json'] || '{"videos":[]}'); var r = null; o.videos.forEach(function(v_a) { if (v_a.id === strCode) { r = objWindow.youTubeVideoRecord(objWindow.youTubeVideoSystemForm(objAPI), v_a); } }); return r; })();
@@ -388,6 +391,7 @@ console.log('Settings, file lister and YouTube');
 
 			check(arrRows.length === 11 && arrRows.every(function(s_a) { return /Cat 2/.test(s_a); }), 'youtube: a search (Cat 2) shows just those', arrRows.length + ' rows');
 			click(q('#Y3 .ge-operation-RECORD-ADD'));
+			// CLAUDE FUCKUP NEXT LINE: a self-running function
 			(function()
 			{
 				var objAdd = new objWindow.RecordForm('V1', objAPI, opened('RecordForm').slice(-1)[0].parameters);

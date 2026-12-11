@@ -18,6 +18,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('formRecord relations');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objSandbox = { console: console, setTimeout: setTimeout, JSON: JSON };

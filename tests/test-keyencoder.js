@@ -19,6 +19,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('API key encoder');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strHTML = g_fs.readFileSync(g_path.join(g_strRootDir, 'tools', 'cyborgshellapikeyencoder.html'), 'utf8').replace(/<script[^>]*src=[^>]*><\/script>/g, '');

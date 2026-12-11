@@ -47,6 +47,7 @@ function insideDesktop(cbDone_a)
 	objWindow.eval(g_fs.readFileSync(g_path.join(g_strRootDir, '3p', 'jquery-2.2.4.js'), 'utf8'));
 	// what the real page already has when the builder starts: the shell's getGUID and processArray (cyborgShell_API.js) and the
 	// desktop's textEditor (d:) - so a builder file isn't wrongly taken for loaded because the page has one of its names
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var strShellAPI = g_fs.readFileSync(g_path.join(g_strRootDir, 'js', 'cyborgShell_API.js'), 'utf8').replace(/\r\n/g, '\n');

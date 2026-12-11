@@ -18,6 +18,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('formRenderer datatypes: fileselecter, texteditor, lister; collapsible sections');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = new JSDOM('<!DOCTYPE html><html><body><div id="F1" style="width: 600px; height: 500px;"><div class="ge-formbody"><div class="ge-target"></div></div></div></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/' }).window;

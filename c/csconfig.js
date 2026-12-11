@@ -764,6 +764,7 @@ function addUpdateServiceDetails()
 
 			for (var intI = 0; intI < m_arrConfigKeys.length; intI++)
 			{
+				// CLAUDE FUCKUP NEXT LINE: a self-running function
 				(function(strKey_a)
 				{
 					api.loadLocalData(strServiceName + "-" + strKey_a, function(strValue_a)

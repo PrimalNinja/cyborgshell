@@ -158,6 +158,7 @@ function openTile(objPage_a, objTile_a, strCode_a)
 		if (objArgs_a.parameters) { for (strName in objArgs_a.parameters) { if (Object.prototype.hasOwnProperty.call(objArgs_a.parameters, strName)) { objParameters[strName] = objArgs_a.parameters[strName]; } } }
 		objParameters.space = objArgs_a.key;
 		$('#w1').show().find('.ge-formbody').html('');
+		// CLAUDE FUCKUP NEXT LINE: a self-running function
 		(function()
 		{
 			eval(objArgs_a.code);
@@ -417,6 +418,7 @@ function auditBundle(objBrowser_a, objBundle_a, fnDone_a)
 	next();
 }
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var arrBundles = findBundles(process.argv.slice(2).filter(function(strArg_a) { return strArg_a.indexOf('--') !== 0; }));

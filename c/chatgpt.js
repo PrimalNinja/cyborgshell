@@ -566,6 +566,7 @@ function chatgpt(strPrompt_a)
 						else
 						{
 							// File reference - load and train
+							// CLAUDE FUCKUP NEXT LINE: a self-running function
 							(function(strFile) {
 								api.loadFile(strFile, function(objResponse_a)
 								{

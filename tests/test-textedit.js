@@ -18,6 +18,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('textedit');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = new JSDOM('<!DOCTYPE html><html><body><div id="ge-clicontainer">shell</div></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true }).window;

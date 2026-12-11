@@ -19,6 +19,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('formRenderer datatypes: list, radio, multilist, selector');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = new JSDOM('<!DOCTYPE html><html><body><div id="F1"><div class="ge-formbody"><div class="ge-target"></div></div></div><div id="F2"><div class="ge-formbody"><div class="ge-target"></div></div></div></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/' }).window;

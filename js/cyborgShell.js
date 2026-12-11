@@ -181,8 +181,16 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 	eval("m_objG.console = m_objThis;");
 
 	eval("var m_objAPI = new cyborgShell_API(m_objG);");
+	// the application registry: built here with the core surfaces, so it is there from page load (the desktop adds the
+	// installed applications when it has their list), and the shell registers its own api - once for the page
+	registerApplications([]);
+	if (getApplicationByCode('SHELL') === null)
+	{
+		registerAPI({ code: 'SHELL', api: m_objAPI });
+	}
 
 	// opened by another tab's createTab(): ?tabid=<id> makes this page a child tab of its opener
+	// CLAUDE FUCKUP NEXT LINE: a self-running function
 	(function()
 	{
 		var arrMatch = /[?&]tabid=([^&#]+)/.exec((window.location && window.location.search) ? window.location.search : '');
@@ -763,7 +771,7 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 
 		if ((objRoms === null) || (m_objGateKey.record !== null)) { strError = 'Two pictures first.'; }
 		else if (strUser.length === 0) { strError = 'A login name, please.'; }
-		else if (!/^[A-Za-z0-9_.-]+$/.test(strUser)) { strError = 'The login name is letters, digits, dot, dash and underscore.'; }
+		else if (!(/^[A-Za-z0-9_.-]+$/).test(strUser)) { strError = 'The login name is letters, digits, dot, dash and underscore.'; }
 		else if (blnTerms && !$('#' + m_GATEID + ' .ge-gateaccept').is(':checked')) { strError = 'Accept the terms and conditions to register.'; }
 		else if (blnTerms && (strVersion.length === 0)) { strError = 'The terms have not loaded yet.'; }
 
@@ -1071,7 +1079,7 @@ function cyborgShell(strContainer_a, strInput_a, strOutput_a, blnShowStartupText
 		var strError = '';
 
 		if (strUser.length === 0) { strError = 'A login name, please.'; }
-		else if (!/^[A-Za-z0-9_.-]+$/.test(strUser)) { strError = 'The login name is letters, digits, dot, dash and underscore.'; }
+		else if (!(/^[A-Za-z0-9_.-]+$/).test(strUser)) { strError = 'The login name is letters, digits, dot, dash and underscore.'; }
 		else if (/\s/.test(strAlias)) { strError = 'The display name has no spaces (it is used as a word).'; }
 		else if (blnPasswords && (strPass.length < 8)) { strError = 'A password of at least 8 characters, please.'; }
 		else if (blnPasswords && (strPass !== strPass2)) { strError = 'The passwords differ.'; }
@@ -5968,6 +5976,7 @@ console.log('eval plugin exception, end of executePlugin about to callback');
 			// Load all files asynchronously and collect contents
 			for (intI = 0; intI < arrDroppedFiles_a.length; intI++)
 			{
+				// CLAUDE FUCKUP NEXT LINE: a self-running function
 				(function(intFile_a) 
 				{
 					var objFile = arrDroppedFiles_a[intFile_a];

@@ -19,6 +19,7 @@ function check(blnCondition_a, strName_a, strDetail_a)
 
 console.log('Word processor');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWindow = new JSDOM('<!DOCTYPE html><html><body><div id="W1"><div class="ge-formbody"></div></div><div id="W2"><div class="ge-formbody"></div></div><div id="W3"><div class="ge-formbody"></div></div><div id="W4"><div class="ge-formbody"></div></div></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true }).window;
@@ -426,6 +427,7 @@ console.log('Word processor');
 			check(arrListed.join('|') === 'a:' && qa('W4', '.ge-wpchooserlist tr.ge-list-row').map(function(o_a) { return o_a.getAttribute('data-id'); }).join(',') === 'to the bank.cdoc', 'as an application: Open lists the documents of the application\'s space, not its kept ticks', arrListed.join('|') + ' / ' + qa('W4', '.ge-wpchooserlist tr.ge-list-row').map(function(o_a) { return o_a.getAttribute('data-id'); }).join(','));
 			objWindow.$(q('W4', '.ge-wpchoosercancel')).trigger('click');
 			// the application project beside the checkout (..\\plaintext, a Cyborg NTS bundle) carries the same three files
+			// CLAUDE FUCKUP NEXT LINE: a self-running function
 			(function()
 			{
 				var arrDirs = [g_path.join(g_strRootDir, '..', 'plaintext', 'app', 'plaintext'), g_path.join(g_strRootDir, '..', '..', 'plaintext', 'app', 'plaintext')].filter(function(strDir_a) { return g_fs.existsSync(strDir_a); });

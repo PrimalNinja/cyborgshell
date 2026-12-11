@@ -33,6 +33,7 @@ function createWorld(objOptions_a)
 
 console.log('JObj3D');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWorld = createWorld({ nobj: 8 });
@@ -103,6 +104,7 @@ console.log('JObj3D');
 	objWorld.clear();
 })();
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWorld = createWorld({ nobj: 32 });
@@ -167,6 +169,7 @@ console.log('JObj3D');
 	check(objWorld.count(objWorld.CL_DEBRIS) === 0, 'the fireball and debris burn out (their lives)', objWorld.count(objWorld.CL_DEBRIS) + ' left');
 })();
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var objWorld = createWorld({ nobj: 8, container: { clientWidth: 800, clientHeight: 600, appendChild: function() {} }, renderer: false });
@@ -199,6 +202,7 @@ console.log('JObj3D');
 })();
 
 // ---- the standalone JSound / JMusic
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var arrAdded = [];

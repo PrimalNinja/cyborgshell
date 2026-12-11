@@ -25,6 +25,7 @@ function finish()
 
 console.log('Keyboard');
 
+// CLAUDE FUCKUP NEXT LINE: a self-running function
 (function()
 {
 	var strDesktop = g_path.join(g_strRootDir, 'home', 'desktop', 'desktop.js');
@@ -159,6 +160,7 @@ console.log('Keyboard');
 				check(objWindow.__users[1].name === 'Zoe' && objWindow.document.getElementById('ge-label-anna').textContent === 'Zoe (v)' && objWindow.__renders === 1, 'Done renames you: your label shows your name', objWindow.__users[1].name + ' / ' + objWindow.document.getElementById('ge-label-anna').textContent);
 
 				// Take keyboard: the button on the on-screen keyboard routes the physical keyboard's keys into it
+				// CLAUDE FUCKUP NEXT LINE: a self-running function
 				(function()
 				{
 					var arrTaken = [];

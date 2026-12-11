@@ -255,3 +255,40 @@ on file order, no stray `<?php ... ?>` pairs. Standalone endpoints (`policy.php`
   made after a yes.
 - Hand over the whole tree (every folder, built `d/`, `home/builder`), zipped with a `yyyymmddhhnnss` suffix.
 - Keep the owner's name out of titles, credits and code comments; the copyright line is Cyborg Unicorn Pty Ltd.
+
+## The application registry
+
+Every exposed surface - the shell (`SHELL`), the desktop (`DESKTOP`) and each installed application - has one entry
+in the registry (`g_objApplications`, in `js/cyborgShell_API.js`): `{ name, code, version, api }`. The shell builds it
+at page load with the two core surfaces and registers its own api; the desktop registers its own, and registers the
+installed applications when it has their list. What `registerApplications` refuses or cannot compare is printed in the
+shell, starting `Applications:`.
+
+An application's `app.json` gives the registry four things: `title` (its name), `code`, `version` and `scripts`.
+
+- `code`: declared, unique, uppercase letters and digits, up to 10, and it does not change when the title does.
+  `SHELL` and `DESKTOP` are reserved. An application with no code, or a code or title already taken, is not registered
+  (it still runs as before).
+- `version`: compared as a plain string in the `vYYYYMMDD` form. A version in another form is reported; it can be used
+  with no range but not checked against one.
+- `scripts`: the script files `loadApplication` loads, in the loader's own shape
+  `[{ "name": a global the file defines, "url": "space:file.js" }]` - the name is how the loader knows not to run a
+  file twice. `app.json` does not list function names.
+
+A surface's public api is declared in its own code: as its script runs it calls
+`registerAPI({ code: 'ITSCODE', api: objItsAPI })`, once. What it does not put on that object is private. Registering
+twice, or for a code that is not registered, throws.
+
+The entry points, all global:
+
+- `getApplicationByCode(code [, min [, max]])`, `getApplicationByName(name [, min [, max]])`: the api, or null when
+  there is no such surface, its version is outside the range, or it has registered no api.
+- `registerAPI(one { code (or name), api } or an array of them)`.
+- `loadApplication(code [, min [, max]], cb)`: `cb(api, result)`. The callback is found by its type; the others are
+  min then max (max only: `loadApplication(code, '', max, cb)`).
+- `loadApplicationsByJSON([{ code (or name), minversion, maxversion }], cb)`: `cb(results)`, one result per request in
+  order.
+
+A result is `{ code, name, loaded, api, reason, message }`; `reason` is `''`, `'no api'`, `'not registered'`,
+`'version outside range'`, `'version not comparable'` or `'not loaded'`. In a range, null, `''` or 0 is no bound, and
+no range is no gate: `installed v20270115 is outside [,v20261231]`.
